@@ -1,0 +1,12 @@
+"""Routes de l'API versionnée 1. Les modules de domaine seront inclus au fur et à mesure."""
+from django.urls import path
+
+from apps.accounts.views import GoogleLoginView, LogoutView, MeView, RecoverConfirmView, RecoverView
+
+urlpatterns = [
+    path("auth/google/", GoogleLoginView.as_view(), name="auth-google"),
+    path("auth/logout/", LogoutView.as_view(), name="auth-logout"),
+    path("auth/me/", MeView.as_view(), name="auth-me"),
+    path("auth/recover/", RecoverView.as_view(), name="auth-recover"),
+    path("auth/recover/confirm/", RecoverConfirmView.as_view(), name="auth-recover-confirm"),
+]
