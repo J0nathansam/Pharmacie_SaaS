@@ -2,12 +2,22 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+import pytest
 from django.urls import reverse
 from django.utils import timezone
 from django.core.cache import cache
 from rest_framework.test import APIClient
 
 from apps.accounts.models import AccountRecoveryToken, User
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture(autouse=True)
+def clean_throttle_cache():
+    """Isole le rate limit entre les tests (sinon le 429 contamine les suivants)."""
+    cache.clear()
+
 
 # Résolution différée des URLs : le RED doit venir de l'absence d'implémentation,
 # pas d'un NoReverseMatch pendant la collecte des tests.

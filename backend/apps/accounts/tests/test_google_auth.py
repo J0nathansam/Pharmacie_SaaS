@@ -7,6 +7,8 @@ from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 
+pytestmark = pytest.mark.django_db
+
 # Les noms d'URL sont résolus dans les tests (et non au chargement du module) pour que
 # le RED provienne de l'absence d'implémentation, pas d'une erreur d'import.
 URL_NAME = "auth-google"

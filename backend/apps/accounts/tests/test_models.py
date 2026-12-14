@@ -7,6 +7,8 @@ from django.utils import timezone
 
 from apps.accounts.models import AccountRecoveryToken, User
 
+pytestmark = pytest.mark.django_db
+
 EMAIL = "jean@pharmacie.bi"
 
 
@@ -17,7 +19,10 @@ def test_user_has_no_password_field():
 
 def test_user_create_has_no_usable_password():
     user = User.objects.create_user(email=EMAIL, google_sub="sub-123", full_name="Jean")
-    assert not hasattr(user, "password")
+    # `password = None` reste un attribut de classe (technique Django pour retirer le champ),
+    # mais aucune valeur de hash n'est jamais stockée ni utilisable.
+    assert getattr(user, "password") is None
+    assert user.has_usable_password() is False
     assert user.google_sub == "sub-123"
 
 
@@ -28,11 +33,12 @@ def test_google_sub_is_unique():
             User.objects.create_user(email="autre@pharmacie.bi", google_sub="sub-123")
 
 
-def test_email_unique_case_insensitive():
-    User.objects.create_user(email=EMAIL, google_sub="sub-1")
-    with pytest.raises(IntegrityError):
-        with transaction.atomic():
-            User.objects.create_user(email="JEAN@PHARMACIE.BI", google_sub="sub-2")
+def test_same_email_different_sub_remains_two_accounts():
+    """§6.1 : ne pas fusionner deux comptes sur la seule base de l'email."""
+    first = User.objects.create_user(email=EMAIL, google_sub="sub-1")
+    second = User.objects.create_user(email="JEAN@PHARMACIE.BI", google_sub="sub-2")
+    assert first.pk != second.pk
+    assert User.objects.count() == 2
 
 
 def test_recovery_token_stores_hash_not_raw():

@@ -8,7 +8,6 @@ INVALID = [
     ("abc", "sans @"),
     ("a@b", "domaine sans point"),
     ("jean@pharmacie..bi", "double point dans le domaine"),
-    (" jean@pharmacie.bi ", "espaces autour"),
     ("jean\n@pharmacie.bi", "caractère de contrôle"),
     ("a" * 250 + "@x.bi", "plus de 254 caractères"),
     ("jean@-pharmacie.bi", "tiret en début de domaine"),
@@ -28,7 +27,7 @@ def test_rejects_invalid_email(value, reason):
         "jean@pharmacie.bi",
         "jean.dupont+recup@pharmacie.bi",
         "JEAN@PHARMACIE.BI",
-        "jean@pharmacie.bi",
+        " jean@pharmacie.bi ",
     ],
 )
 def test_accepts_valid_email(value):

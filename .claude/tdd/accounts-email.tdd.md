@@ -1,6 +1,6 @@
 # Rapport de preuve TDD — accounts / email / auth Google
 
-**Statut :** EN COURS — phase RED en préparation (installation des dépendances en attente).
+**Statut :** EN COURS — **RED validé**, phase GREEN en cours.
 **Branche :** `backend/fondations` (départ `main` @ `9ac5c51`).
 
 ## 1. Source plan
@@ -19,15 +19,14 @@
 
 | Étape | Commande | Résultat | Preuve |
 |---|---|---|---|
-| RED validateur | `cd backend && .venv/bin/pytest apps/accounts/tests/test_validators.py -q` | À exécuter | À remplir |
-| RED modèles | `cd backend && .venv/bin/pytest apps/accounts/tests/test_models.py -q` | À exécuter | À remplir |
-| RED API Google | `cd backend && .venv/bin/pytest apps/accounts/tests/test_google_auth.py -q` | À exécuter | À remplir |
-| RED récupération | `cd backend && .venv/bin/pytest apps/accounts/tests/test_recovery.py -q` | À exécuter | À remplir |
+| RED suite complète | `cd backend && .venv/bin/pytest -q --no-cov` | **RED** — `Interrupted: 4 errors during collection`, `ModuleNotFoundError: apps.accounts.models` / `apps.accounts.validators` | 4 erreurs de collecte pour absence d'implémentation, aucune erreur de syntaxe ni de setup |
+| RED validateur | (inclus dans la suite) | RED par import manquant | `test_validators.py:4` |
+| RED modèles | (inclus dans la suite) | RED par import manquant | `test_models.py:8`, `test_recovery.py:10`, `test_google_auth.py:8` |
 | GREEN complet | `cd backend && .venv/bin/pytest -q` | À exécuter | À remplir |
 | Couverture | `cd backend && .venv/bin/pytest --cov=apps/accounts --cov-report=term-missing` | À exécuter | À remplir |
 
 ## 4. Checkpoints Git
-- RED : commit `test: add email validation and Google auth reproducers` — **à créer**.
+- RED : commit `d8f52ce` — `test: add email validation and Google auth reproducers` (66 fichiers, **aucun frontend**, aucun `.pyc`).
 - GREEN : commit `fix: validate and normalize pharmacist email, add Google-only auth` — **à créer**.
 - Refactor : commit `refactor: extract email normalization, token verification and sender` — **à créer**.
 
