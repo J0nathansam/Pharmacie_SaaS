@@ -1,0 +1,10 @@
+from django.urls import path
+
+from apps.frontend import views
+
+urlpatterns = [
+    path("", views.accueil, name="frontend-accueil"),
+    path("espace-pharmacie/", views.espace_pharmacie, name="frontend-espace"),
+    path("pages-legales/", views.pages_legales, name="frontend-legales"),
+    path("mentions-legales/", views.index_legales, name="frontend-index-legales"),
+]

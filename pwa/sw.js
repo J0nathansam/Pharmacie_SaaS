@@ -1,6 +1,6 @@
 /* Service worker prudent : jamais de cache de données API ni de données sensibles. */
 const CACHE = "pharmacie-static-v1";
-const ASSETS = ["/static/pwa/icon.svg", "/static/pwa/icon-maskable.svg", "/static/pwa/manifest.json"];
+const ASSETS = ["/static/icon.svg", "/static/icon-maskable.svg", "/static/manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

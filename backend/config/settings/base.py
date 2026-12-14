@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "apps.subscriptions",
     "apps.payments",
     "apps.audit",
+    "apps.frontend",
 ]
 
 MIDDLEWARE = [
@@ -97,7 +98,12 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_DIRS = [BASE_DIR.parent / "static"] if (BASE_DIR.parent / "static").is_dir() else []
+STATICFILES_DIRS = [
+    BASE_DIR.parent / "templates",
+    BASE_DIR.parent / "pwa",
+]
+# Les assets PWA sont servis sous /static/ : manifest.json, sw.js, icon.svg ...
+STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
