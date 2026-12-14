@@ -1,4 +1,6 @@
 """Validation des paiements et activation des abonnements."""
+from datetime import timedelta
+
 from django.db import transaction
 from django.utils import timezone
 
@@ -23,9 +25,12 @@ def validate_payment(payment, validator, reason=""):
     payment.reason = reason
     payment.save(update_fields=["status", "validator", "validated_at", "reason"])
     Receipt.objects.create(payment=payment, number=next_receipt_number())
-    Subscription.objects.filter(pharmacy=payment.subscription.pharmacy).update(
-        status=Subscription.Status.ACTIVE, updated_at=timezone.now()
-    )
+    subscription = payment.subscription
+    # D4 : on prolonge sans perdre les jours restants.
+    base = max(subscription.ends_at, timezone.now())
+    subscription.ends_at = base + timedelta(days=subscription.plan.duration_days)
+    subscription.status = Subscription.Status.ACTIVE
+    subscription.save(update_fields=["ends_at", "status", "updated_at"])
     AuditLog.objects.create(
         actor=validator, action="payment_validated", object_type="payment",
         object_id=str(payment.pk), result=Payment.Status.VALIDATED, reason=reason,

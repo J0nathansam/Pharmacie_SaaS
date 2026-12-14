@@ -20,30 +20,24 @@ class Plan(models.Model):
 
 
 class SubscriptionQuerySet(models.QuerySet):
+    HIDDEN_STATUSES = ("expired", "suspended", "closed")
+
+    def _publishable_queryset(self):
+        now = timezone.now()
+        # La grâce est propre à chaque abonnement : comparison en Python.
+        candidates = self.filter(starts_at__lte=now).exclude(status__in=self.HIDDEN_STATUSES)
+        return [
+            sub for sub in candidates
+            if sub.ends_at >= now - timedelta(days=sub.grace_days)
+        ]
+
     def is_publicly_visible(self, pharmacy):
         """Visible publiquement si active ou dans sa période de grâce (§4.3)."""
-        now = timezone.now()
-        return self.filter(
-            pharmacy=pharmacy,
-            starts_at__lte=now,
-            ends_at__gte=now - timedelta(days=7),
-        ).exclude(status__in=[
-            Subscription.Status.EXPIRED,
-            Subscription.Status.SUSPENDED,
-            Subscription.Status.CLOSED,
-        ]).exists()
+        return any(sub.pharmacy_id == pharmacy.pk for sub in self._publishable_queryset())
 
     def publicly_visible_pharmacies(self):
         """Pharmacies dont l'abonnement autorise la publication."""
-        now = timezone.now()
-        ids = self.filter(
-            starts_at__lte=now,
-            ends_at__gte=now - timedelta(days=7),
-        ).exclude(status__in=[
-            Subscription.Status.EXPIRED,
-            Subscription.Status.SUSPENDED,
-            Subscription.Status.CLOSED,
-        ]).values_list("pharmacy_id", flat=True)
+        ids = {sub.pharmacy_id for sub in self._publishable_queryset()}
         return Pharmacy.objects.filter(pk__in=ids)
 
 
