@@ -110,14 +110,16 @@ def test_price_hidden_when_pharmacy_does_not_show_prices():
     para = _medicine("Paracétamol")
     a = _pharmacy("A", show_prices=False)
     _stock(a, para, price=1500)
-    assert "price" not in search_medicines(["Paracétamol"])[0]
+    row = list(search_medicines(["Paracétamol"])[0]["s"].values())[0]
+    assert row == [True]
 
 
 def test_price_shown_when_allowed():
     para = _medicine("Paracétamol")
     a = _pharmacy("A", show_prices=True)
     _stock(a, para, price=1500)
-    assert search_medicines(["Paracétamol"])[0]["price"] == 1500
+    row = list(search_medicines(["Paracétamol"])[0]["s"].values())[0]
+    assert row[1] == 1500
 
 
 def test_stable_tiebreak_on_id():

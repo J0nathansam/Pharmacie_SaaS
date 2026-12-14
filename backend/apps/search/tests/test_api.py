@@ -72,4 +72,6 @@ def test_search_log_records_unknown_term_without_identity():
     assert response.status_code == 200
     log = SearchLog.objects.get()
     assert log.results_count == 0
-    assert str(log.term)[:12] in "introuvablexyz"
+    # Anonymat : seul le hash est stocké, jamais le terme brut.
+    assert log.term != "introuvablexyz"
+    assert len(log.term) == 64
