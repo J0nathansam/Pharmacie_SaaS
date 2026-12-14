@@ -131,6 +131,16 @@ def test_audit_log_is_read_only():
     assert client.delete(reverse("audit-log-detail", args=[log.pk])).status_code in (403, 405)
 
 
+def test_public_profile_hidden_when_subscription_expired():
+    from apps.pharmacies.views import PharmacyPublicView
+    from django.urls import reverse as rev
+
+    a = _pharmacy("A")
+    _subscription(a, _plan(), days_left=-10, status=Subscription.Status.EXPIRED)
+    response = APIClient().get(rev("pharmacy-public", args=[a.pk]))
+    assert response.status_code == 404
+
+
 def test_search_excludes_pharmacy_with_expired_subscription():
     a = _pharmacy("A")
     para = Medicine.objects.create(generic_name="Paracétamol")

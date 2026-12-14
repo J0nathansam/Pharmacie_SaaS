@@ -97,7 +97,11 @@ class PharmacyPublicView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, pk):
-        pharmacy = Pharmacy.objects.publicly_visible().filter(pk=pk).first()
+        from apps.subscriptions.models import Subscription
+
+        pharmacy = Subscription.objects.publicly_visible_pharmacies().filter(
+            pk=pk, status=Pharmacy.Status.VALIDEE
+        ).first()
         if pharmacy is None:
             return Response(fail("Ressource introuvable.", "not_found"), status.HTTP_404_NOT_FOUND)
         return Response(ok(PharmacyPublicSerializer(pharmacy).data), status.HTTP_200_OK)
