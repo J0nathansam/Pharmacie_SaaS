@@ -64,5 +64,11 @@
 - **D3 distance** : Haversine depuis centre Bujumbura configurable, `?lat=&lon=` prioritaire et jamais journalisé, sentinelle `999.0`, plancher `0.05 km` (commit `6b6a840`).
 - **D4 fautes** : seuil 0.90, longueur min 6, rejet par compétiteur (marge 0.15), suffixe forme/dosage en égalité stricte, synonymes validés seulement, clé `ambiguous` rétro-compatible (même commit).
 
-## 8. Merge evidence
-2 commits non squashés pour ce lot. Aucun fichier frontend modifié ni commité.
+## 8. D12 — restriction par rôle (résolu après ce lot)
+- RED `05b237e`, GREEN `6a048a2`.
+- `lecture_seule` → **403** sur create/patch/confirm-all/import preview+apply ; lecture toujours autorisée.
+- Seuls `titulaire` et `gestionnaire_stock` peuvent modifier le stock.
+- **178 tests verts, couverture 91 %.**
+
+## 9. Merge evidence
+Commits non squashés. Aucun fichier frontend modifié ni commité.
