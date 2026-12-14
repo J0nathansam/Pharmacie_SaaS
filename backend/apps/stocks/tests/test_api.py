@@ -110,6 +110,52 @@ def test_confirm_all_updates_timestamp_and_actor():
     assert item.confirmed_by_id == user.pk
 
 
+def test_confirm_all_only_touches_active_pharmacy():
+    a = _pharmacy("A")
+    b = _pharmacy("B")
+    para = Medicine.objects.create(generic_name="Paracétamol")
+    item_a = _stock(a, para)
+    item_b = _stock(b, para)
+    _member("a@b.bi", "a", a)
+    client = APIClient()
+    _login(client, "a@b.bi")
+    old_b = item_b.last_confirmed_at
+    client.post(reverse("stock-confirm-all"), {}, format="json")
+    item_a.refresh_from_db()
+    item_b.refresh_from_db()
+    assert item_a.last_confirmed_at > old_b
+    assert item_b.last_confirmed_at == old_b
+
+
+def test_confirm_all_writes_audit_log():
+    from apps.pharmacies.models import AuditLog
+
+    a = _pharmacy("A")
+    para = Medicine.objects.create(generic_name="Paracétamol")
+    _stock(a, para)
+    _member("a@b.bi", "a", a)
+    client = APIClient()
+    _login(client, "a@b.bi")
+    client.post(reverse("stock-confirm-all"), {}, format="json")
+    log = AuditLog.objects.get(action="stock_confirm_all")
+    assert log.actor.email == "a@b.bi"
+    assert log.result == "1 lignes confirmées"
+
+
+def test_patch_changes_freshness_when_availability_changes():
+    a = _pharmacy("A")
+    para = Medicine.objects.create(generic_name="Paracétamol")
+    item = _stock(a, para)
+    old = item.last_confirmed_at
+    _member("a@b.bi", "a", a)
+    client = APIClient()
+    _login(client, "a@b.bi")
+    client.patch(reverse("stock-detail", args=[item.pk]), {"available": False}, format="json")
+    item.refresh_from_db()
+    assert item.last_confirmed_at >= old
+    assert item.confirmed_by is not None
+
+
 def test_confirm_all_requires_explicit_post():
     a = _pharmacy("A")
     para = Medicine.objects.create(generic_name="Paracétamol")
