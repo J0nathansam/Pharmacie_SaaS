@@ -161,6 +161,43 @@ def test_admin_status_change_requires_staff():
     assert response.status_code == 403
 
 
+def test_owner_can_patch_and_close_his_pharmacy():
+    a = _pharmacy("Pharmacie A")
+    _member("a@pharmacie.bi", "sub-a", a)
+    client = APIClient()
+    _login(client, "a@pharmacie.bi", "sub-a")
+    assert client.patch(reverse("pharmacy-detail", args=[a.pk]), {"address": "Rue"}, format="json").status_code == 200
+    assert client.delete(reverse("pharmacy-detail", args=[a.pk])).status_code == 200
+    a.refresh_from_db()
+    assert a.address == "Rue"
+    assert a.status == Pharmacy.Status.CLOTUREE
+
+
+def test_admin_can_change_status_with_reason():
+    a = _pharmacy("Pharmacie A")
+    admin = User.objects.create_user(email="admin@b.bi", google_sub="admin", is_staff=True)
+    client = APIClient()
+    _login(client, "admin@b.bi", "admin")
+    response = client.patch(
+        reverse("admin-pharmacy-status", args=[a.pk]),
+        {"status": "suspendue", "reason": "Vérification en cours"}, format="json",
+    )
+    assert response.status_code == 200
+    a.refresh_from_db()
+    assert a.status == Pharmacy.Status.SUSPENDUE
+
+
+def test_admin_status_change_rejects_invalid_status():
+    a = _pharmacy("Pharmacie A")
+    admin = User.objects.create_user(email="admin@b.bi", google_sub="admin", is_staff=True)
+    client = APIClient()
+    _login(client, "admin@b.bi", "admin")
+    response = client.patch(
+        reverse("admin-pharmacy-status", args=[a.pk]), {"status": "inconnu"}, format="json"
+    )
+    assert response.status_code == 400
+
+
 def test_member_of_two_pharmacies_uses_active_one():
     a = _pharmacy("Pharmacie A")
     b = _pharmacy("Pharmacie B")

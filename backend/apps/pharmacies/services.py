@@ -30,7 +30,7 @@ def active_pharmacy_for(user, session=None):
     """
     memberships = Membership.objects.filter(
         user=user, status=Membership.Status.ACCEPTE
-    ).select_related("pharmacy")
+    ).select_related("pharmacy").order_by("pk")
     if not memberships.exists():
         return None
     if session:
