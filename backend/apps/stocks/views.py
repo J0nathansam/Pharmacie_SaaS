@@ -29,6 +29,17 @@ class _StockMixin:
             return None, None, Response(fail("Aucune pharmacie associée.", "forbidden"), status.HTTP_403_FORBIDDEN)
         return user, pharmacy, None
 
+    def _require_write(self, user, pharmacy):
+        """D12 : lecture_seule ne peut pas modifier le stock."""
+        from apps.pharmacies.models import Membership
+
+        membership = Membership.objects.filter(
+            user=user, pharmacy=pharmacy, status=Membership.Status.ACCEPTE
+        ).first()
+        if membership is None or membership.role == Membership.Role.LECTURE:
+            return Response(fail("Accès en lecture seule.", "forbidden"), status.HTTP_403_FORBIDDEN)
+        return None
+
 
 class StockListView(_StockMixin, APIView):
     def get(self, request):
@@ -39,9 +50,12 @@ class StockListView(_StockMixin, APIView):
         return Response(ok(StockItemSerializer(items, many=True).data), status.HTTP_200_OK)
 
     def post(self, request):
-        _, pharmacy, error = self._context(request)
+        user, pharmacy, error = self._context(request)
         if error:
             return error
+        denied = self._require_write(user, pharmacy)
+        if denied:
+            return denied
         data = {**request.data, "pharmacy_id": pharmacy.pk}
         serializer = StockItemSerializer(data=data)
         serializer.is_valid(raise_exception=True)
@@ -54,6 +68,9 @@ class StockDetailView(_StockMixin, APIView):
         user, pharmacy, error = self._context(request)
         if error:
             return error
+        denied = self._require_write(user, pharmacy)
+        if denied:
+            return denied
         item = StockItem.objects.filter(pk=pk, pharmacy=pharmacy).first()
         if item is None:
             return Response(fail("Ressource introuvable.", "not_found"), status.HTTP_404_NOT_FOUND)
@@ -68,6 +85,9 @@ class StockConfirmAllView(_StockMixin, APIView):
         user, pharmacy, error = self._context(request)
         if error:
             return error
+        denied = self._require_write(user, pharmacy)
+        if denied:
+            return denied
         now = timezone.now()
         count = StockItem.objects.filter(pharmacy=pharmacy).update(
             last_confirmed_at=now, confirmed_by=user, updated_at=now
@@ -81,9 +101,12 @@ class StockConfirmAllView(_StockMixin, APIView):
 
 class StockImportPreviewView(_StockMixin, APIView):
     def post(self, request):
-        _, pharmacy, error = self._context(request)
+        user, pharmacy, error = self._context(request)
         if error:
             return error
+        denied = self._require_write(user, pharmacy)
+        if denied:
+            return denied
         uploaded = request.FILES.get("file")
         if uploaded is None:
             return Response(fail("Fichier requis.", "validation"), status.HTTP_400_BAD_REQUEST)
@@ -98,6 +121,9 @@ class StockImportApplyView(_StockMixin, APIView):
         user, pharmacy, error = self._context(request)
         if error:
             return error
+        denied = self._require_write(user, pharmacy)
+        if denied:
+            return denied
         preview = request.data.get("preview")
         if not isinstance(preview, dict) or not verify_preview(preview):
             return Response(fail("Aperçu invalide ou modifié.", "validation"), status.HTTP_400_BAD_REQUEST)
