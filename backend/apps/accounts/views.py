@@ -87,7 +87,14 @@ class MeView(APIView):
         user = get_user(request._request)
         if user is None or not user.is_authenticated:
             return Response(fail("Authentification requise.", "authentication"), status=status.HTTP_401_UNAUTHORIZED)
-        return Response(ok(UserSerializer(user).data), status=status.HTTP_200_OK)
+        # Import local pour éviter un cycle accounts.views <-> pharmacies.services.
+        from apps.pharmacies.serializers import PharmacyPrivateSerializer
+        from apps.pharmacies.services import active_pharmacy_for
+
+        data = UserSerializer(user).data
+        pharmacy = active_pharmacy_for(user, session=request.session)
+        data["pharmacy"] = PharmacyPrivateSerializer(pharmacy).data if pharmacy else None
+        return Response(ok(data), status=status.HTTP_200_OK)
 
 
 class RecoverView(APIView):

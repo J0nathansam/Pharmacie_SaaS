@@ -21,11 +21,8 @@ def _member(email, sub, pharmacy, role=Membership.Role.TITULAIRE):
 
 def _login(client, email, sub):
     """Connecte un user via le backend Google simulé (session, pas de mot de passe)."""
-    from apps.accounts.backends import GoogleOIDCBackend
-
     user = User.objects.get(email=email)
-    user.backend = "apps.accounts.backends.GoogleOIDCBackend"
-    client.force_login(user, backend=GoogleOIDCBackend)
+    client.force_login(user, backend="apps.accounts.backends.GoogleOIDCBackend")
     return user
 
 
@@ -120,11 +117,56 @@ def test_ordinary_user_cannot_access_admin_endpoint():
     assert response.status_code == 403
 
 
+def test_invited_member_has_no_access_until_accepted():
+    a = _pharmacy("Pharmacie A")
+    user = User.objects.create_user(email="invite@pharmacie.bi", google_sub="sub-i")
+    membership = Membership.objects.create(user=user, pharmacy=a, role=Membership.Role.TITULAIRE)
+    client = APIClient()
+    _login(client, "invite@pharmacie.bi", "sub-i")
+    assert client.get(reverse("pharmacy-me")).status_code == 403
+    membership.status = Membership.Status.ACCEPTE
+    membership.save(update_fields=["status"])
+    assert client.get(reverse("pharmacy-me")).status_code == 200
+
+
+def test_session_cannot_point_to_other_pharmacy():
+    a = _pharmacy("Pharmacie A")
+    b = _pharmacy("Pharmacie B")
+    _member("a@pharmacie.bi", "sub-a", a)
+    client = APIClient()
+    _login(client, "a@pharmacie.bi", "sub-a")
+    session = client.session
+    session["active_pharmacy_id"] = b.pk
+    session.save()
+    response = client.get(reverse("pharmacy-me"))
+    assert response.status_code == 200
+    assert response.data["data"]["id"] == a.pk
+
+
+def test_unauthenticated_patch_and_delete_return_401():
+    a = _pharmacy("Pharmacie A")
+    client = APIClient()
+    assert client.patch(reverse("pharmacy-detail", args=[a.pk]), {}, format="json").status_code in (401, 403)
+    assert client.delete(reverse("pharmacy-detail", args=[a.pk])).status_code in (401, 403)
+
+
+def test_admin_status_change_requires_staff():
+    a = _pharmacy("Pharmacie A")
+    _member("a@pharmacie.bi", "sub-a", a)
+    client = APIClient()
+    _login(client, "a@pharmacie.bi", "sub-a")
+    response = client.patch(
+        reverse("admin-pharmacy-status", args=[a.pk]), {"status": "suspendue"}, format="json"
+    )
+    assert response.status_code == 403
+
+
 def test_member_of_two_pharmacies_uses_active_one():
     a = _pharmacy("Pharmacie A")
     b = _pharmacy("Pharmacie B")
-    _member("multi@pharmacie.bi", "sub-m", a)
-    _member("multi@pharmacie.bi", "sub-m", b, role=Membership.Role.GESTIONNAIRE)
+    user = _member("multi@pharmacie.bi", "sub-m", a)
+    Membership.objects.create(user=user, pharmacy=b, role=Membership.Role.GESTIONNAIRE,
+                              status=Membership.Status.ACCEPTE)
     client = APIClient()
     _login(client, "multi@pharmacie.bi", "sub-m")
     session = client.session
