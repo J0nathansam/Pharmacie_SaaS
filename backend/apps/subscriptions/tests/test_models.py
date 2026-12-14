@@ -32,6 +32,7 @@ def test_subscription_defaults_to_grace_period():
 def test_expired_subscription_is_not_publicly_visible():
     pharmacy = Pharmacy.objects.create(name="A", status=Pharmacy.Status.VALIDEE)
     plan = Plan.objects.create(code="mensuel", price_bif=10000, duration_days=30)
+    Subscription.objects.filter(pharmacy=pharmacy).delete()
     Subscription.objects.create(
         pharmacy=pharmacy, plan=plan,
         starts_at=timezone.now() - timedelta(days=40),

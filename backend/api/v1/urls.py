@@ -11,5 +11,8 @@ urlpatterns = [
     path("auth/recover/confirm/", RecoverConfirmView.as_view(), name="auth-recover-confirm"),
     path("", include("apps.pharmacies.urls")),
     path("pharmacies/me/stocks/", include("apps.stocks.urls")),
+    path("subscriptions/", include("apps.subscriptions.urls")),
+    path("payments/", include("apps.payments.urls")),
+    path("admin/audit/", include("apps.audit.urls")),
     path("search/", include("apps.search.urls")),
 ]

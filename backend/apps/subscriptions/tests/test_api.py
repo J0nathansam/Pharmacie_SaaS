@@ -34,10 +34,14 @@ def _login(email):
 
 
 def _plan():
-    return Plan.objects.create(code="pilote", price_bif=0, duration_days=60)
+    plan, _ = Plan.objects.get_or_create(
+        code="pilote", defaults={"price_bif": 0, "duration_days": 60}
+    )
+    return plan
 
 
 def _subscription(pharmacy, plan, days_left=10, status=Subscription.Status.ACTIVE):
+    Subscription.objects.filter(pharmacy=pharmacy).delete()
     return Subscription.objects.create(
         pharmacy=pharmacy, plan=plan, starts_at=timezone.now() - timedelta(days=1),
         ends_at=timezone.now() + timedelta(days=days_left), status=status,

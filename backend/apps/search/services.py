@@ -33,9 +33,12 @@ def search_medicines(terms, now=None, lat=None, lon=None):
         empty = _wrap([], ambiguous)
         return empty
     ids = [m.pk for m in medicines]
-    items = visible_stock_items(now=now).filter(medicine_id__in=ids).select_related(
-        "pharmacy", "medicine"
-    )
+    from apps.subscriptions.models import Subscription
+
+    publishable = set(Subscription.objects.publicly_visible_pharmacies().values_list("id", flat=True))
+    items = visible_stock_items(now=now).filter(
+        medicine_id__in=ids, pharmacy_id__in=publishable
+    ).select_related("pharmacy", "medicine")
 
     grouped = {}
     for item in items:
@@ -93,9 +96,11 @@ def _wrap(results, ambiguous):
 
 
 def search_pharmacies(query):
-    """Recherche d'une pharmacie par nom (parmi les établissements validés)."""
+    """Recherche d'une pharmacie par nom (validée ET abonnement actif)."""
+    from apps.subscriptions.models import Subscription
+
     return list(
-        Pharmacy.objects.publicly_visible()
+        Subscription.objects.publicly_visible_pharmacies()
         .filter(name__icontains=query)
         .order_by("pk")
         .values("id", "name", "address", "phone", "whatsapp")

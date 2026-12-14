@@ -78,18 +78,6 @@ class Membership(models.Model):
         return self.status == self.Status.ACCEPTE
 
 
-class AuditLog(models.Model):
-    """Journal append-only des actions sensibles (§12)."""
-
-    actor = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
-    )
-    action = models.CharField(max_length=100)
-    object_type = models.CharField(max_length=100, blank=True)
-    object_id = models.CharField(max_length=100, blank=True)
-    result = models.CharField(max_length=100, blank=True)
-    reason = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-created_at"]
+# Le journal d'audit a été déplacé vers apps.audit (table conservée).
+# Réexport de compatibilité pour les imports existants.
+from apps.audit.models import AuditLog  # noqa: E402,F401
