@@ -1,7 +1,8 @@
 """Vues d'authentification Google-only et de récupération de compte."""
-from django.contrib.auth import login, logout
+from django.contrib.auth import get_user, login, logout
+from django.utils import timezone
 from rest_framework import status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -71,8 +72,6 @@ class LogoutView(APIView):
     def post(self, request):
         # `authentication_classes = []` : on lit l'utilisateur depuis la session
         # (plutôt que `request.user`, qui reste AnonymousUser quand DRF n'authentifie pas).
-        from django.contrib.auth import get_user
-
         user = get_user(request._request)
         if user is None or not user.is_authenticated:
             return Response(fail("Authentification requise.", "authentication"), status=status.HTTP_401_UNAUTHORIZED)
@@ -85,8 +84,6 @@ class MeView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        from django.contrib.auth import get_user
-
         user = get_user(request._request)
         if user is None or not user.is_authenticated:
             return Response(fail("Authentification requise.", "authentication"), status=status.HTTP_401_UNAUTHORIZED)
@@ -127,8 +124,6 @@ class RecoverConfirmView(APIView):
         token = AccountRecoveryToken.objects.find_valid(raw)
         if token is None:
             return Response(fail("Lien invalide ou expiré.", "invalid_token"), status=status.HTTP_400_BAD_REQUEST)
-        from django.utils import timezone
-
         token.used_at = timezone.now()
         token.save(update_fields=["used_at"])
         return Response(ok(), status=status.HTTP_202_ACCEPTED)
