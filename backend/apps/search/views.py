@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.views import ok
 from apps.search.models import SearchLog
+from apps.search.geo import origin_from
 from apps.search.services import search_medicines, search_pharmacies
 
 
@@ -20,10 +21,18 @@ class SearchView(APIView):
         terms_raw = request.query_params.get("medicaments") or request.query_params.get("q") or ""
         terms = [t.strip() for t in terms_raw.split(",") if t.strip()]
         pharmacy_query = request.query_params.get("pharmacie", "").strip()
+        ambiguous = []
         if pharmacy_query:
             results = search_pharmacies(pharmacy_query)
         elif terms:
-            results = search_medicines(terms)
+            lat, lon = origin_from(request.query_params)
+            # `origin_from` replie sur le centre : on ne transmet la position patient
+            # que si elle etait valide, afin de ne pas la journaliser ni la persister.
+            supplied = request.query_params.get("lat") is not None and request.query_params.get("lon") is not None
+            results = search_medicines(
+                terms, lat=lat if supplied else None, lon=lon if supplied else None
+            )
+            ambiguous = getattr(results, "ambiguous", [])
         else:
             results = []
 
@@ -35,7 +44,7 @@ class SearchView(APIView):
         return Response(
             {
                 "success": True,
-                "data": {"results": results, "count": len(results)},
+                "data": {"results": results, "count": len(results), "ambiguous": ambiguous},
                 "error": None,
                 "meta": {"requested": len(terms)},
             }

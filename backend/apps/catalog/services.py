@@ -1,9 +1,13 @@
-"""Résolution d'un terme saisi vers un médicament du catalogue."""
+"""Résolution d'un terme saisi vers un médicament du catalogue (D4)."""
 import difflib
 import re
 import unicodedata
 
 from apps.catalog.models import Medicine
+
+THRESHOLD = 0.90
+MIN_LEN = 6
+MARGIN = 0.15
 
 
 def normalize(text: str) -> str:
@@ -16,45 +20,56 @@ def normalize(text: str) -> str:
 
 
 def _candidates():
-    """ Toutes les variantes connues, avec le médicament associé."""
+    """Variantes connues (synonymes validés seulement) avec leur médicament."""
     pairs = []
-    for medicine in Medicine.objects.filter(is_active=True).select_related():
-        pairs.append((normalize(medicine.generic_name), medicine))
-        if medicine.brand_name:
-            pairs.append((normalize(medicine.brand_name), medicine))
-        for synonym in medicine.synonyms.all():
-            pairs.append((normalize(synonym.label), medicine))
+    for medicine in Medicine.objects.filter(is_active=True).prefetch_related("synonyms"):
+        labels = [medicine.generic_name, medicine.brand_name]
+        # Variantes complètes nom + forme + dosage pour résoudre une saisie précise.
+        full = " ".join(filter(None, [medicine.generic_name, medicine.form, medicine.dosage]))
+        if full != medicine.generic_name:
+            labels.append(full)
+        labels += [s.label for s in medicine.synonyms.all() if s.validated]
+        for label in filter(None, labels):
+            pairs.append((normalize(label), medicine))
     return pairs
 
 
 def resolve_medicine(query: str):
-    """Résout un terme vers un médicament, en distinguant forme et dosage.
+    """Résout un terme vers un médicament, en rejetant les correspondances ambiguës.
 
-    Une correspondance exacte ou un synonyme l'emporte. À défaut, une faute
-    de frappe n'est acceptée qu'avec une similarité élevée (>= 0.85) et une
-    longueur suffisante, pour éviter les correspondances dangereuses.
+    - correspondance exacte : toujours prioritaire ;
+    - faute de frappe : score >= 0.90, requête >= 6 caractères ;
+    - ambiguïté : si un AUTRE médicament a un score >= meilleur - 0.05, rien n'est
+      renvoyé (le frontend affiche alors « médicament non reconnu ») ;
+    - forme/dosage : comparés sur le suffixe complet, jamais en sous-chaîne.
     """
     q = normalize(query)
     if len(q) < 3:
         return None
     pairs = _candidates()
-
     for label, medicine in pairs:
         if label == q:
             return medicine
 
-    # Forme / dosage explicites : ils doivent rester discriminants.
-    for label, medicine in pairs:
-        if q.startswith(label) and len(q) > len(label):
-            rest = normalize(q[len(label):])
-            expected = normalize(f"{medicine.form} {medicine.dosage}")
-            if rest and expected and rest in expected:
-                return medicine
-
-    scored = [(difflib.SequenceMatcher(None, q, label).ratio(), label, medicine) for label, medicine in pairs]
-    if not scored:
+    if len(q) < MIN_LEN or not pairs:
         return None
-    best = max(scored, key=lambda item: item[0])
-    if best[0] >= 0.85 and len(q) >= 5:
-        return best[2]
-    return None
+    scored = [
+        (difflib.SequenceMatcher(None, q, label).ratio(), medicine.pk, medicine)
+        for label, medicine in pairs
+    ]
+    best = max(scored, key=lambda item: (item[0], -item[1]))
+    if best[0] < THRESHOLD:
+        return None
+    rival = max((s for s in scored if s[1] != best[1]), key=lambda s: s[0], default=None)
+    if rival and rival[0] >= best[0] - MARGIN:
+        return None
+
+    # Forme/dosage : le suffixe saisi doit coller à celui du médicament retenu.
+    _, separator, tail = q.partition(" ")
+    if separator:
+        expected = normalize(f"{best[2].form} {best[2].dosage}")
+        # Suffixe explicite = égalité stricte (jamais de sous-chaîne ni de similarité),
+        # sinon "50 mg" pourrait être pris pour "500 mg".
+        if expected and tail != expected:
+            return None
+    return best[2]

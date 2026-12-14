@@ -10,16 +10,28 @@ from apps.stocks.services import age_days, stock_status, visible_stock_items
 
 
 def search_medicines(terms, now=None, lat=None, lon=None):
-    """Recherche multi-médicaments : seules les pharmacies validées et au stock frais.
+    """Recherche multi-médicaments : pharmacies validées au stock frais.
 
-    Le tri applique : nb trouvés → fraîcheur → distance → id (départage stable).
-    La distance est omise tant qu'aucune position n'est fournie (D3).
+    Tri serveur : nb trouvés → fraîcheur → distance → id. La distance est
+    calculée depuis `lat/lon` si fournis, sinon depuis le centre configuré.
     """
     now = now or timezone.now()
-    medicines = [resolve_medicine(term) for term in terms]
-    medicines = [m for m in medicines if m is not None]
+    origin = (lat, lon) if lat is not None and lon is not None else None
+    from apps.search.geo import distance_for, origin_from, sort_key
+
+    origin = origin or origin_from({})
+    ambiguous = []
+    resolved = []
+    for term in terms:
+        medicine = resolve_medicine(term)
+        if medicine is None and term.strip():
+            ambiguous.append(term.strip())
+        elif medicine is not None:
+            resolved.append(medicine)
+    medicines = resolved
     if not medicines:
-        return []
+        empty = _wrap([], ambiguous)
+        return empty
     ids = [m.pk for m in medicines]
     items = visible_stock_items(now=now).filter(medicine_id__in=ids).select_related(
         "pharmacy", "medicine"
@@ -56,7 +68,7 @@ def search_medicines(terms, now=None, lat=None, lon=None):
             "total": len(medicines),
             "freshness": freshness,
             "f": freshness == "ok",
-            "d": None,
+            "d": distance_for(pharmacy, *origin),
             "g": pharmacy.on_duty,
             "h": [
                 pharmacy.opening_hour.hour if pharmacy.opening_hour else None,
@@ -66,11 +78,18 @@ def search_medicines(terms, now=None, lat=None, lon=None):
             "s": stock,
         })
 
-    # nb trouvés (desc) → fraîcheur (desc) → distance (asc, absente ici) → id (asc)
-    results.sort(
-        key=lambda r: (-r["found"], 0 if r["f"] else 1, r["d"] if r["d"] is not None else 0, r["id"])
-    )
-    return results
+    results.sort(key=sort_key)
+    return _wrap(results, ambiguous)
+
+
+class SearchResults(list):
+    """Liste de résultats portant les termes ambigus (rétro-compatible)."""
+
+
+def _wrap(results, ambiguous):
+    wrapped = SearchResults(results)
+    wrapped.ambiguous = ambiguous
+    return wrapped
 
 
 def search_pharmacies(query):

@@ -14,7 +14,7 @@ def test_resolve_by_generic_name_case_and_accents_insensitive():
 
 def test_resolve_by_synonym_english():
     medicine = Medicine.objects.create(generic_name="Paracétamol")
-    MedicineSynonym.objects.create(medicine=medicine, label="Acetaminophen", language="en")
+    MedicineSynonym.objects.create(medicine=medicine, label="Acetaminophen", language="en", validated=True)
     assert resolve_medicine("acetaminophen").pk == medicine.pk
 
 
