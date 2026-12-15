@@ -1,0 +1,98 @@
+"""Inscriptions : demande d'inscription pharmacie et bootstrap administrateur."""
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.accounts.models import User
+from apps.accounts.serializers import UserSerializer
+from apps.accounts.views import fail, ok
+from apps.accounts.validators import validate_pharmacist_email
+from apps.pharmacies.models import Membership, Pharmacy
+from apps.subscriptions.models import Plan, Subscription
+
+
+class PharmacyRegistrationView(APIView):
+    """Crée une pharmacie en brouillon + son responsable (membership titulaire)."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        data = request.data
+        try:
+            email = validate_pharmacist_email(data.get("email", ""))
+        except ValueError:
+            return Response(fail("Adresse email invalide.", "validation"), status=400)
+        sub = (data.get("google_sub") or "").strip()
+        name = (data.get("pharmacy_name") or "").strip()
+        if not sub or not name:
+            return Response(fail("google_sub et pharmacy_name requis.", "validation"), status=400)
+
+        existing = User.objects.filter(google_sub=sub).first()
+        created = existing is None
+        if existing is not None and Pharmacy.objects.filter(
+            name=name, memberships__user=existing
+        ).exists():
+            return Response(ok({"google_sub": sub, "already_registered": True}), status=200)
+        if existing is None:
+            existing = User.objects.create_user(
+                email=email, google_sub=sub, full_name=data.get("full_name", "")
+            )
+        pharmacy = Pharmacy.objects.create(
+            name=name,
+            address=data.get("address", ""),
+            phone=data.get("phone", ""),
+            license_number=data.get("license_number", ""),
+            status=Pharmacy.Status.BROUILLON,
+        )
+        Membership.objects.create(
+            user=existing, pharmacy=pharmacy,
+            role=Membership.Role.TITULAIRE, status=Membership.Status.ACCEPTE,
+        )
+        plan, _ = Plan.objects.get_or_create(
+            code="pilote", defaults={"price_bif": 0, "duration_days": 60}
+        )
+        from django.utils import timezone
+        from datetime import timedelta
+
+        Subscription.objects.create(
+            pharmacy=pharmacy, plan=plan,
+            starts_at=timezone.now(), ends_at=timezone.now() + timedelta(days=60),
+            status=Subscription.Status.ACTIVE,
+        )
+        payload = {
+            "user": UserSerializer(existing).data,
+            "pharmacy_id": pharmacy.pk,
+            "status": pharmacy.status,
+        }
+        return Response(ok(payload), status=201 if created else 200)
+
+
+class AdminCreateView(APIView):
+    """Bootstrap d'un compte administrateur (à désactiver hors développement)."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        from django.conf import settings
+
+        if not settings.DEBUG:
+            return Response(fail("Endpoint désactivé en production.", "forbidden"), status=403)
+        email = request.data.get("email", "")
+        sub = request.data.get("google_sub", "")
+        try:
+            email = validate_pharmacist_email(email)
+        except ValueError:
+            return Response(fail("Adresse email invalide.", "validation"), status=400)
+        if not sub:
+            return Response(fail("google_sub requis.", "validation"), status=400)
+        user, _ = User.objects.get_or_create(
+            google_sub=sub,
+            defaults={
+                "email": email,
+                "is_staff": bool(request.data.get("is_staff", False)),
+                "is_superuser": bool(request.data.get("is_staff", False)),
+            },
+        )
+        return Response(ok(UserSerializer(user).data), status=201)

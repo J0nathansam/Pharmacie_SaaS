@@ -48,8 +48,11 @@ def test_registration_is_idempotent_on_google_sub():
 
 
 def test_admin_can_create_account():
-    response = APIClient().post(reverse("auth-admin-create"), {
-        "email": "admin@pharmacie.bi", "google_sub": "admin-sub", "is_staff": True,
-    }, format="json")
+    from django.test import override_settings
+
+    with override_settings(DEBUG=True):
+        response = APIClient().post(reverse("auth-admin-create"), {
+            "email": "admin@pharmacie.bi", "google_sub": "admin-sub", "is_staff": True,
+        }, format="json")
     assert response.status_code == 201
     assert User.objects.get(email="admin@pharmacie.bi").is_staff is True
