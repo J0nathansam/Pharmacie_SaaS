@@ -9,7 +9,7 @@ async function loadCatalog(){try{const r=await fetch(API+"catalog/medicines/");i
 const mn=id=>{const m=CATALOG.find(x=>String(x.id)===String(id));return m?m.name:"Médicament "+id;};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let mode="med",sel=[],ran="",nm="",pending=[];
-const t=k=>T[L][k],nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const t=k=>T[k]||"",nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const km=d=>d===999||d==null?"—":new Intl.NumberFormat(L,{minimumFractionDigits:1}).format(d)+" km",pr=v=>new Intl.NumberFormat(L).format(v)+" FBu";
 const fx=p=>`<p class="st ${p.f?"ok":"ck"}">${t(p.f?"ok":"ck")}</p>`;
 function tags(){const u=$("#tags");u.innerHTML="";sel.forEach((name,i)=>{const li=document.createElement("li"),b=document.createElement("button");li.append(name);b.type="button";b.textContent="×";b.setAttribute("aria-label",t("rm")+" "+name);b.onclick=()=>{sel.splice(i,1);tags()};li.append(b);u.append(li)})}

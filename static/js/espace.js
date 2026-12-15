@@ -5,7 +5,7 @@ async function loadI18n(lang){const r=await fetch("/i18n/"+lang+"/");if(!r.ok)re
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const API="/api/v1/";
 let auth=0,items=[],catalog=[],pays=[],preview=null;
-const t=k=>T[L][k],nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(),nf=v=>new Intl.NumberFormat(L).format(v);
+const t=k=>T[k]||"",nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(),nf=v=>new Intl.NumberFormat(L).format(v);
 const mn=id=>{const m=catalog.find(x=>String(x.id)===String(id));return m?m.name:"#"+id};
 async function api(path,options={}){const r=await fetch(API+path,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...options});return r.json()}
 async function loadAll(){const [me,stock,cats,sub,pay]=await Promise.all([api("auth/me/"),api("pharmacies/me/stocks/"),api("catalog/medicines/"),api("subscriptions/me/"),api("payments/")]);
