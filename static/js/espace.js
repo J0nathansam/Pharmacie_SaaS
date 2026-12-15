@@ -27,9 +27,15 @@ function lang(){document.documentElement.lang=L;$$("[data-i]").forEach(e=>e.text
 $$(".lang button").forEach(b=>b.onclick=async()=>{await loadI18n(b.dataset.l);lang()});
 // Connexion Google : le jeton est vérifié côté serveur, aucun mot de passe.
 async function onGoogle(response){const d=await api("auth/google/",{method:"POST",body:JSON.stringify({id_token:response.credential})});if(d.success){auth=1;location.hash="stock";loadAll()}else $("#msg").textContent=t("perr")}
-if(window.google&&google.accounts&&window.GOOGLE_CLIENT_ID){google.accounts.id.initialize({client_id:window.GOOGLE_CLIENT_ID,callback:onGoogle});google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large"})}
-else $("#msg").textContent="Connexion Google non configurée (GOOGLE_CLIENT_ID manquant).";
-$("#lf").onsubmit=e=>{e.preventDefault();if(window.google&&google.accounts&&window.GOOGLE_CLIENT_ID)google.accounts.id.prompt();else $("#msg").textContent="Connexion Google non configurée (GOOGLE_CLIENT_ID manquant)."};
+function initGoogle(){
+if(!window.google||!google.accounts||!window.GOOGLE_CLIENT_ID){$("#msg").textContent="Connexion Google non configurée (GOOGLE_CLIENT_ID manquant).";return false}
+google.accounts.id.initialize({client_id:window.GOOGLE_CLIENT_ID,callback:onGoogle});
+google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large"});
+$("#gsubmit").hidden=true;
+return true;
+}
+if(window.google)initGoogle();else addEventListener("google-ready",initGoogle);
+$("#lf").onsubmit=e=>{e.preventDefault();if(window.google&&google.accounts&&window.GOOGLE_CLIENT_ID)google.accounts.id.prompt();else $("#msg").textContent="Veuillez utiliser le bouton Google ci-dessus."};
 $("#out").onclick=async()=>{await api("auth/logout/",{method:"POST",body:"{}"});auth=0;location.hash="connexion";view()};
 $("#cf").onclick=touch;
 $("#sq").oninput=rows;
