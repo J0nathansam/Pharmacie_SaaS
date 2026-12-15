@@ -21,6 +21,12 @@ env = environ.Env(
     SEARCH_UNKNOWN_DISTANCE_KM=(float, 999.0),
 )
 
+# Charge backend/.env (si present) avant de lire les variables.
+# Les vraies valeurs de production viennent de l'environnement de l'hebergeur.
+ENV_FILE = BASE_DIR / ".env"
+if ENV_FILE.exists():
+    env.read_env(str(ENV_FILE))
+
 SECRET_KEY = env("DJANGO_SECRET_KEY", default="dev-only-not-for-production")
 DEBUG = env("DJANGO_DEBUG")
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
