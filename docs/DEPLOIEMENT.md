@@ -48,6 +48,8 @@ Le code est sur GitHub : `https://github.com/J0nathansam/Pharmacie_SaaS.git`, br
    from django.core.wsgi import get_wsgi_application
    application = get_wsgi_application()
    ```
+⚠️ **Ne jamais copier le `backend/.env` local sur l'hébergeur** : il contient des valeurs de développement et un Client ID lié à `localhost`. Créer un **nouveau Client ID Google pour le domaine de production** (voir `GOOGLE_LOGIN.md`).
+
 4. **Variables d'environnement** (dans le fichier WSGI, avant `get_wsgi_application()`), **jamais dans Git** :
    ```python
    os.environ["DJANGO_SECRET_KEY"] = "..."
@@ -56,14 +58,26 @@ Le code est sur GitHub : `https://github.com/J0nathansam/Pharmacie_SaaS.git`, br
    os.environ["DATABASE_URL"] = "postgres://user:pass@host:5432/db"
    os.environ["DJANGO_ALLOWED_HOSTS"] = "votrecompte.pythonanywhere.com"
    os.environ["CORS_ALLOWED_ORIGINS"] = "https://votrecompte.pythonanywhere.com"
+   os.environ["DJANGO_CSRF_TRUSTED_ORIGINS"] = "https://votrecompte.pythonanywhere.com"
+   # Email SMTP OBLIGATOIRE en prod (sinon la récupération écrit dans les logs) :
+   os.environ["EMAIL_BACKEND"] = "django.core.mail.backends.smtp.EmailBackend"
+   os.environ["EMAIL_HOST"] = "smtp.votre-fournisseur.com"
+   os.environ["EMAIL_PORT"] = "587"
+   os.environ["EMAIL_HOST_USER"] = "no-reply@votre-domaine.fr"
+   os.environ["EMAIL_HOST_PASSWORD"] = "..."
+   os.environ["EMAIL_USE_TLS"] = "true"
+   os.environ["DEFAULT_FROM_EMAIL"] = "no-reply@votre-domaine.fr"
    ```
+   ⚠️ `DJANGO_SECRET_KEY` doit être généré (`python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`) et faire > 40 caractères. `prod.py` refuse une valeur faible.
 5. **Static files** dans l'onglet Web :
    - URL : `/static/` → Directory : `/home/votrecompte/Pharmacie_SaaS/backend/staticfiles`
    - puis en console : `python manage.py collectstatic --noinput`
 6. **Base de données** :
    ```bash
-   python manage.py migrate
+   DJANGO_SETTINGS_MODULE=config.settings.prod python manage.py migrate
+   DJANGO_SETTINGS_MODULE=config.settings.prod python manage.py collectstatic --noinput
    ```
+   ⚠️ Sans `DJANGO_SETTINGS_MODULE=config.settings.prod`, `manage.py` utilise `dev` et migrerait une base SQLite locale.
 7. **Redémarrer** l'application depuis l'onglet Web.
 
 ## 4. Vérifications après déploiement

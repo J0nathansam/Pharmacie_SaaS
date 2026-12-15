@@ -9,6 +9,26 @@ from apps.pharmacies.models import Membership, Pharmacy
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def dev_mode():
+    """L'inscription locale (sans Google) n'est autorisee qu'en DEBUG."""
+    from django.test import override_settings
+
+    with override_settings(DEBUG=True):
+        yield
+
+
+def test_registration_requires_google_token_in_production():
+    """En production, un google_sub fourni par le client sans jeton est refuse."""
+    from django.test import override_settings
+
+    with override_settings(DEBUG=False):
+        response = APIClient().post(reverse("auth-register-pharmacy"), {
+            "email": "a@b.bi", "google_sub": "sub-usurpe", "pharmacy_name": "X",
+        }, format="json")
+    assert response.status_code == 401
+
+
 def test_pharmacy_registration_creates_draft_and_membership():
     response = APIClient().post(reverse("auth-register-pharmacy"), {
         "email": "pharmacien@pharmacie.bi",

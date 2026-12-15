@@ -16,6 +16,7 @@ env = environ.Env(
     FRESHNESS_RECENT_DAYS=(int, 2),
     FRESHNESS_STALE_DAYS=(int, 7),
     SUBSCRIPTION_GRACE_DAYS=(int, 7),
+    DJANGO_CSRF_TRUSTED_ORIGINS=(list, []),
     SEARCH_DISTANCE_ORIGIN_LAT=(float, -3.3822),
     SEARCH_DISTANCE_ORIGIN_LON=(float, 29.3586),
     SEARCH_UNKNOWN_DISTANCE_KM=(float, 999.0),
@@ -25,7 +26,9 @@ env = environ.Env(
 # Les vraies valeurs de production viennent de l'environnement de l'hebergeur.
 ENV_FILE = BASE_DIR / ".env"
 if ENV_FILE.exists():
-    env.read_env(str(ENV_FILE))
+    # overwrite=False : les variables de l'environnement de l'hebergeur
+    # (production) priment toujours sur le fichier .env local.
+    env.read_env(str(ENV_FILE), overwrite=False)
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", default="dev-only-not-for-production")
 DEBUG = env("DJANGO_DEBUG")
@@ -50,6 +53,11 @@ INSTALLED_APPS = [
     "apps.payments",
     "apps.audit",
     "apps.frontend",
+    *(
+        ["corsheaders"]
+        if __import__("importlib").util.find_spec("corsheaders")
+        else []
+    ),
 ]
 
 MIDDLEWARE = [
@@ -57,6 +65,11 @@ MIDDLEWARE = [
     *(
         ["whitenoise.middleware.WhiteNoiseMiddleware"]
         if __import__("importlib").util.find_spec("whitenoise")
+        else []
+    ),
+    *(
+        ["corsheaders.middleware.CorsMiddleware"]
+        if __import__("importlib").util.find_spec("corsheaders")
         else []
     ),
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -107,14 +120,12 @@ TIME_ZONE = "Africa/Bujumbura"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [
     BASE_DIR.parent / "static",
     BASE_DIR.parent / "pwa",
 ]
-# Les assets PWA sont servis sous /static/ : manifest.json, sw.js, icon.svg ...
-STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
@@ -149,3 +160,4 @@ RECOVERY_TOKEN_MINUTES = 30
 RECOVERY_MAX_PER_HOUR = 3
 
 CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")
+CORS_ALLOW_CREDENTIALS = True

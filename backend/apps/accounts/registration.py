@@ -23,10 +23,27 @@ class PharmacyRegistrationView(APIView):
             email = validate_pharmacist_email(data.get("email", ""))
         except ValueError:
             return Response(fail("Adresse email invalide.", "validation"), status=400)
-        sub = (data.get("google_sub") or "").strip()
+        from django.conf import settings
+        from apps.accounts.services import InvalidGoogleToken, verify_google_token
+
         name = (data.get("pharmacy_name") or "").strip()
-        if not sub or not name:
-            return Response(fail("google_sub et pharmacy_name requis.", "validation"), status=400)
+        if not name:
+            return Response(fail("pharmacy_name requis.", "validation"), status=400)
+
+        if settings.DEBUG:
+            # Developpement : le sub est fourni (tests locaux, sans Google).
+            sub = (data.get("google_sub") or "").strip()
+            if not sub:
+                return Response(fail("google_sub requis.", "validation"), status=400)
+        else:
+            # Production : identite verifiee par Google, sub NEVER fourni par le client.
+            id_token = data.get("id_token", "")
+            try:
+                claims = verify_google_token(id_token)
+            except InvalidGoogleToken:
+                return Response(fail("Jeton Google invalide.", "invalid_token"), status=401)
+            sub = claims.sub
+            email = claims.email
 
         existing = User.objects.filter(google_sub=sub).first()
         created = existing is None
