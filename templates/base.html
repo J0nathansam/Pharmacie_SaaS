@@ -1,0 +1,22 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="{% static 'manifest.json' %}">
+<meta name="theme-color" content="#0B6B4F">
+<title>{% block title %}Médicaments à Bujumbura{% endblock %}</title>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+{% block content %}{% endblock %}
+{% block extra_script %}{% endblock %}
+<script>
+window.GOOGLE_CLIENT_ID = "{{ GOOGLE_CLIENT_ID|escapejs }}";
+window.I18N_URL = "{% url 'i18n' 'fr' %}";
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("{% static 'sw.js' %}").catch(function () {});
+}
+</script>
+</body>
+</html>

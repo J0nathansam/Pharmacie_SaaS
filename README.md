@@ -88,13 +88,16 @@ Pharmacie_SaaS/
 │   ├── CONTRAT_API_FRONTEND.md
 │   └── a_faire_avant_la_prod.md   # ⬅ checklist avant production
 ├── cahier_pharmacies/             # cahier des charges (MD), plan de création (PDF + TXT)
-├── templates/                     # frontend HTML/CSS/JS existant, câblé sur l'API
-│   ├── pharmacies-interface-v0-1.html     # recherche publique
-│   ├── pharmacies-espace-pharmacie-v0-1.html  # espace pharmacie
-│   ├── pharmacies-pages-legales-v0-1.html # pages légales
-│   ├── index.html
-│   ├── script.js
-│   └── style.css
+├── templates/                     # templates Django (héritage de base.html)
+│   ├── base.html                  # layout, {% load static %}, manifest, SW, GOOGLE_CLIENT_ID
+│   ├── recherche.html             # recherche publique
+│   ├── espace_pharmacie.html      # espace pharmacie
+│   ├── pages_legales.html         # pages légales
+│   └── mentions_legales.html      # variante autonome des pages légales
+├── static/                        # fichiers statiques (collectstatic)
+│   ├── css/{interface,espace,legales}.css
+│   ├── js/{interface,espace,legales}.js
+│   └── images/                    # icônes SVG supplémentaires éventuelles
 ├── pwa/                           # manifest, service worker, icônes, traductions FR/EN/RN
 │   ├── manifest.json
 │   ├── sw.js

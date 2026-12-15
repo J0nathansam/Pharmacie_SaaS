@@ -99,7 +99,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [
-    BASE_DIR.parent / "templates",
+    BASE_DIR.parent / "static",
     BASE_DIR.parent / "pwa",
 ]
 # Les assets PWA sont servis sous /static/ : manifest.json, sw.js, icon.svg ...

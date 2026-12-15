@@ -1,0 +1,43 @@
+// Traductions chargées depuis /i18n/<lang>/ (base de données des libellés, pas de texte en dur).
+let T={},U={},D={},L="fr";
+async function loadI18n(lang){const r=await fetch("/i18n/"+lang+"/");if(!r.ok)return;const d=await r.json();T=d;U=d;D=d;L=lang;}
+// Données réelles chargées depuis l'API — plus aucun stock fictif ni date simulée.
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const API="/api/v1/";
+let auth=0,items=[],catalog=[],pays=[],preview=null;
+const t=k=>T[L][k],nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(),nf=v=>new Intl.NumberFormat(L).format(v);
+const mn=id=>{const m=catalog.find(x=>String(x.id)===String(id));return m?m.name:"#"+id};
+async function api(path,options={}){const r=await fetch(API+path,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...options});return r.json()}
+async function loadAll(){const [me,stock,cats,sub,pay]=await Promise.all([api("auth/me/"),api("pharmacies/me/stocks/"),api("catalog/medicines/"),api("subscriptions/me/"),api("payments/")]);
+if(!me.success){auth=0;view();return}auth=1;const p=me.data.pharmacy||{};$("#pn").textContent=p.name||"";
+items=stock.data||[];catalog=cats.data||[];pays=pay.data||[];
+$("#f1").value=p.name||"";$("#f2").value=p.address||"";$("#f3").value=p.phone||"";$("#f4").value=p.whatsapp||"";
+if(p.opening_hour)$("#f5").value=p.opening_hour;$("#f6").value=p.closing_hour||"";$("#f7").checked=!!p.on_duty;$("#f8").checked=!!p.show_prices;
+const s=sub.data;if(s&&s.plan){const days=Math.ceil((new Date(s.ends_at)-Date.now())/864e5);$("#ai").innerHTML="<strong>"+t("plan")+" : "+s.plan+"</strong><br>"+t("exp")+" "+new Date(s.ends_at).toLocaleDateString(L,{dateStyle:"long"})+" ("+days+" j)"}else $("#ai").innerHTML="<strong>"+t("plan")+" : "+t("pilot")+"</strong>";
+status();rows();hist();view()}
+function status(){const n=items.filter(x=>x.available).length;$("#kp").innerHTML="<div><b>"+n+"</b>"+t("k1")+"</div><div><b>"+(items.length-n)+"</b>"+t("k2")+"</div><div><b>"+items.length+"</b>"+t("k3")+"</div>";
+if(!items.length){$("#stt").className="stt";$("#stt").innerHTML=t("hint2");return}
+const newest=Math.min(...items.map(x=>(Date.now()-new Date(x.last_confirmed_at))/864e5)),k=newest<=2?"ok":newest<=7?"ck":"no";
+$("#stt").className="stt "+k;$("#stt").innerHTML="<strong>"+t("vis")+" "+t("s"+k)+"</strong>";}
+async function touch(){const d=await api("pharmacies/me/stocks/confirm-all/",{method:"POST",body:"{}"});if(d.success){$("#msg").textContent=t("done");loadAll()}}
+function rows(){const q=nn($("#sq").value);$("#sl").innerHTML=items.filter(x=>!q||nn(mn(x.medicine_id)).includes(q)).map(x=>`<li class="it"><div><strong>${mn(x.medicine_id)}</strong></div><div class="ct"><button type="button" class="sb" data-k="${x.id}" data-v="1" aria-pressed="${x.available}">${t("av")}</button><button type="button" class="sb r" data-k="${x.id}" data-v="0" aria-pressed="${!x.available}">${t("out")}</button><label class="pl">${t("pr")}<input class="pi" type="number" min="0" inputmode="numeric" data-k="${x.id}" value="${x.price_bif||""}"></label></div></li>`).join("")}
+function hist(){const u=$("#ph");u.innerHTML="";pays.forEach(p=>{const li=document.createElement("li"),a=document.createElement("div"),b=document.createElement("p");li.className="card";a.textContent=p.method+" · "+nf(p.amount_bif)+" FBu · "+p.reference;b.className="st "+(p.status==="valide"?"ok":"ck");b.textContent=p.status;li.append(a,b);u.prepend(li)})}
+function view(){const h=location.hash.slice(1),v=auth?(["stock","profil","abonnement"].includes(h)?h:"stock"):"connexion";$("#connexion").hidden=!!auth;$("#app").hidden=!auth;["stock","profil","abonnement"].forEach(k=>$("#p-"+k).hidden=k!=v);$$(".tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")=="#"+v?"page":"false"))}
+function lang(){document.documentElement.lang=L;$$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$$(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==L));status();rows();hist();$("#msg").textContent="";$("#pm").textContent="";view()}
+$$(".lang button").forEach(b=>b.onclick=async()=>{await loadI18n(b.dataset.l);lang()});
+// Connexion Google : le jeton est vérifié côté serveur, aucun mot de passe.
+async function onGoogle(response){const d=await api("auth/google/",{method:"POST",body:JSON.stringify({id_token:response.credential})});if(d.success){auth=1;location.hash="stock";loadAll()}else $("#msg").textContent=t("perr")}
+if(window.google&&google.accounts){google.accounts.id.initialize({client_id:window.GOOGLE_CLIENT_ID||"",callback:onGoogle});google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large"})}
+$("#lf").onsubmit=e=>{e.preventDefault();if(window.google&&google.accounts)google.accounts.id.prompt();else $("#msg").textContent=t("perr")};
+$("#out").onclick=async()=>{await api("auth/logout/",{method:"POST",body:"{}"});auth=0;location.hash="connexion";view()};
+$("#cf").onclick=touch;
+$("#sq").oninput=rows;
+$("#sl").onclick=async e=>{const b=e.target.closest(".sb");if(!b)return;const d=await api("pharmacies/me/stocks/"+b.dataset.k+"/",{method:"PATCH",body:JSON.stringify({available:b.dataset.v==="1"})});if(d.success){b.parentNode.querySelectorAll(".sb").forEach(x=>x.setAttribute("aria-pressed",x==b));$("#msg").textContent=t("done")}};
+$("#sl").oninput=async e=>{if(e.target.matches(".pi")){await api("pharmacies/me/stocks/"+e.target.dataset.k+"/",{method:"PATCH",body:JSON.stringify({price_bif:+e.target.value||null})});$("#msg").textContent=""}};
+$("#imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append("file",f);const r=await fetch(API+"pharmacies/me/stocks/import/preview/",{method:"POST",body:fd,credentials:"same-origin"}),d=await r.json();if(!d.success){$("#msg").textContent=t("perr");return}const v=d.data;let ok=v.valid_rows,ko=v.errors.length;
+const apply=confirm(ok+" "+t("imres")+" "+ko+"?");if(apply){const a=await api("pharmacies/me/stocks/import/apply/",{method:"POST",body:JSON.stringify({preview:v})});if(a.success)$("#msg").textContent=a.data.imported+" "+t("imres");loadAll()}};
+$("#qf").onsubmit=async e=>{e.preventDefault();const d=await api("pharmacies/me/",{method:"PATCH",body:JSON.stringify({name:$("#f1").value,address:$("#f2").value,phone:$("#f3").value,whatsapp:$("#f4").value,opening_hour:$("#f5").value,closing_hour:$("#f6").value,on_duty:$("#f7").checked,show_prices:$("#f8").checked})});$("#pm").textContent=d.success?t("saved"):t("perr")};
+$("#pf").onsubmit=async e=>{e.preventDefault();const a=+$("#am").value,r=$("#rf").value.trim();if(!a||!r){$("#pe").textContent=t("perr");return}$("#pe").textContent="";const d=await api("payments/",{method:"POST",body:JSON.stringify({amount_bif:a,method:$("#mt").value,reference:r})});if(d.success){$("#am").value="";$("#rf").value="";hist()}else $("#pe").textContent=t("perr")};
+addEventListener("hashchange",()=>{view();scrollTo(0,0)});
+(async()=>{await loadI18n("fr");await loadAll();lang()})().catch(()=>lang());
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/static/sw.js").catch(()=>{});
