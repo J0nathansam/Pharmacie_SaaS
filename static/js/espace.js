@@ -35,7 +35,6 @@ $("#gsubmit").hidden=true;
 return true;
 }
 if(window.google)initGoogle();else addEventListener("google-ready",initGoogle);
-$("#lf").onsubmit=e=>{e.preventDefault();if(window.google&&google.accounts&&window.GOOGLE_CLIENT_ID)google.accounts.id.prompt();else $("#msg").textContent="Veuillez utiliser le bouton Google ci-dessus."};
 $("#out").onclick=async()=>{await api("auth/logout/",{method:"POST",body:"{}"});auth=0;location.hash="connexion";view()};
 $("#cf").onclick=touch;
 $("#sq").oninput=rows;
