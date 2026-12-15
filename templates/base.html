@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0B6B4F">
 <title>{% block title %}Médicaments à Bujumbura{% endblock %}</title>
 {% block extra_head %}{% endblock %}
+{% if GOOGLE_ENABLED %}<script src="https://accounts.google.com/gsi/client" async defer></script>{% endif %}
 </head>
 <body>
 {% block content %}{% endblock %}

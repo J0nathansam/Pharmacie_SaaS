@@ -5,7 +5,12 @@ from django.shortcuts import render
 
 
 def _context(extra=None):
-    return {"GOOGLE_CLIENT_ID": settings.GOOGLE_CLIENT_ID, **(extra or {})}
+    client_id = settings.GOOGLE_CLIENT_ID
+    return {
+        "GOOGLE_CLIENT_ID": client_id,
+        "GOOGLE_ENABLED": bool(client_id),
+        **(extra or {}),
+    }
 
 
 def accueil(request):
