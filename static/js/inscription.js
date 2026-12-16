@@ -30,7 +30,16 @@ function initGoogle(){
 if(!window.google||!google.accounts||!window.GOOGLE_CLIENT_ID){
 $("#g-note").textContent="Connexion Google non configurée (GOOGLE_CLIENT_ID manquant).";return false;
 }
-google.accounts.id.initialize({client_id:window.GOOGLE_CLIENT_ID,callback:onGoogle});
+// On garde les champs du formulaire avant la redirection Google (mode redirect).
+try{sessionStorage.setItem("pharma_reg",JSON.stringify({
+pharmacy_name:$("#r-name").value.trim(),address:$("#r-address").value.trim(),
+phone:$("#r-phone").value.trim(),license_number:$("#r-license").value.trim()
+}));}catch(e){}
+google.accounts.id.initialize({
+client_id:window.GOOGLE_CLIENT_ID,
+ux_mode:"redirect",
+login_uri:"/api/v1/auth/register/pharmacy/callback/"
+});
 google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large"});
 return true;
 }

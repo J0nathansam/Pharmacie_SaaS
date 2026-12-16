@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Inscription en cours{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/inscription.css' %}">{% endblock %}
+{% block content %}
+<main class="insc">
+<section id="inscription">
+<h1 data-i="regTitle"></h1>
+<p id="confirm" role="status" class="st ok" hidden></p>
+<p class="err" id="r-err" role="alert"></p>
+<p class="hint" id="waiting" data-i="regWait"></p>
+</section>
+</main>
+{% endblock %}
+{% block extra_script %}<script src="{% static 'js/inscription_final.js' %}"></script>{% endblock %}

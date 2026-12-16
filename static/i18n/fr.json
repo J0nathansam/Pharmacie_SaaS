@@ -106,5 +106,6 @@
   "inscGoogleHint": "Cliquez sur le bouton Google, puis saisissez votre adresse email dans la fenêtre qui s’ouvrira.",
   "inscGoogle": "Continuer avec Google",
   "lic": "Numéro d’autorisation d’exercer",
-  "regSubmitted": "Demande soumise. Elle sera examinée par l’administrateur avant publication."
+  "regSubmitted": "Demande soumise. Elle sera examinée par l’administrateur avant publication.",
+  "regWait": "Envoi du dossier en cours…"
 }

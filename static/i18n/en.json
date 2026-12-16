@@ -106,5 +106,6 @@
   "inscGoogleHint": "Click the Google button, then enter your email in the window that opens.",
   "inscGoogle": "Continue with Google",
   "lic": "Licence number",
-  "regSubmitted": "Request submitted. It will be reviewed by the administrator before publication."
+  "regSubmitted": "Request submitted. It will be reviewed by the administrator before publication.",
+  "regWait": "Submitting your registration…"
 }

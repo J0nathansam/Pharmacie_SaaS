@@ -29,7 +29,11 @@ $$(".lang button").forEach(b=>b.onclick=async()=>{await loadI18n(b.dataset.l);la
 async function onGoogle(response){const d=await api("auth/google/",{method:"POST",body:JSON.stringify({id_token:response.credential})});if(d.success){auth=1;location.hash="stock";loadAll()}else $("#msg").textContent=t("perr")}
 function initGoogle(){
 if(!window.google||!google.accounts||!window.GOOGLE_CLIENT_ID){$("#msg").textContent="Connexion Google non configurée (GOOGLE_CLIENT_ID manquant).";return false}
-google.accounts.id.initialize({client_id:window.GOOGLE_CLIENT_ID,callback:onGoogle});
+google.accounts.id.initialize({
+client_id:window.GOOGLE_CLIENT_ID,
+ux_mode:"redirect",
+login_uri:"/api/v1/auth/google/callback/"
+});
 google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large"});
 $("#gsubmit").hidden=true;
 return true;

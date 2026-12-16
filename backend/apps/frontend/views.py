@@ -34,6 +34,11 @@ def inscription_pharmacie(request):
     return render(request, "inscription_pharmacie.html", _context())
 
 
+def inscription_terminee(request):
+    """Finalisation après le retour Google (champs + credential envoyés à l'API)."""
+    return render(request, "inscription_terminee.html", _context())
+
+
 def i18n(request, lang):
     """Traductions servies depuis static/i18n — aucune donnée dans le JS."""
     import json
