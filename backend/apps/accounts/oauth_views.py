@@ -21,8 +21,11 @@ def google_credential_callback(request):
         return HttpResponse("Jeton absent.", status=400)
     try:
         claims = verify_google_token(id_token)
-    except InvalidGoogleToken:
-        return JsonResponse({"success": False, "error": "Jeton Google invalide."}, status=401)
+    except InvalidGoogleToken as exc:
+        # On renvoie le detail (audience/expiration/email) pour diagnostiquer.
+        return JsonResponse(
+            {"success": False, "error": f"Jeton Google invalide : {exc}"}, status=401
+        )
 
     user = User.objects.filter(google_sub=claims.sub).first()
     if user is None:
@@ -50,8 +53,10 @@ def register_credential_callback(request):
     # Validation immediates du jeton : on ne propage jamais un jeton invalide.
     try:
         verify_google_token(credential)
-    except InvalidGoogleToken:
-        return JsonResponse({"success": False, "error": "Jeton Google invalide."}, status=401)
+    except InvalidGoogleToken as exc:
+        return JsonResponse(
+            {"success": False, "error": f"Jeton Google invalide : {exc}"}, status=401
+        )
     return HttpResponseRedirect(
         "/inscription-pharmacie/termine/?" + urlencode({"credential": credential})
     )
