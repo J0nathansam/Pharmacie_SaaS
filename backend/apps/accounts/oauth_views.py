@@ -14,11 +14,24 @@ def google_credential_callback(request):
     CSRF est compense par la verification serveur du jeton Google (signature,
     aud, iss, exp). Aucune donnee utilisateur n'est acceptee du navigateur.
     """
-    if request.method != "POST":
-        return HttpResponse("POST requis.", status=405)
-    id_token = request.POST.get("credential", "") or request.GET.get("credential", "")
+    params = request.POST if request.method == "POST" else request.GET
+    id_token = (
+        params.get("credential", "")
+        or params.get("id_token", "")
+        or request.GET.get("credential", "")
+        or request.GET.get("id_token", "")
+    )
     if not id_token:
-        return HttpResponse("Jeton absent.", status=400)
+        # Diagnostic : on renvoie ce que Google a reellement envoye.
+        return JsonResponse({
+            "success": False,
+            "error": "Jeton absent.",
+            "debug": {
+                "method": request.method,
+                "params": list(params.keys()),
+                "get": list(request.GET.keys()),
+            },
+        }, status=400)
     try:
         claims = verify_google_token(id_token)
     except InvalidGoogleToken as exc:
@@ -43,13 +56,21 @@ def register_credential_callback(request):
 
     Le navigateur finalise l'inscription avec les champs gardes en sessionStorage.
     """
-    if request.method != "POST":
-        return HttpResponse("POST requis.", status=405)
     from urllib.parse import urlencode
 
-    credential = request.POST.get("credential", "") or request.GET.get("credential", "")
+    params = request.POST if request.method == "POST" else request.GET
+    credential = (
+        params.get("credential", "")
+        or params.get("id_token", "")
+        or request.GET.get("credential", "")
+        or request.GET.get("id_token", "")
+    )
     if not credential:
-        return HttpResponse("Jeton absent.", status=400)
+        return JsonResponse({
+            "success": False,
+            "error": "Jeton absent.",
+            "debug": {"method": request.method, "params": list(params.keys())},
+        }, status=400)
     # Validation immediates du jeton : on ne propage jamais un jeton invalide.
     try:
         verify_google_token(credential)
