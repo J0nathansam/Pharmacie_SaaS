@@ -38,7 +38,10 @@ class PaymentListView(APIView):
             return Response(fail("Aucun abonnement.", "validation"), status=400)
         serializer = PaymentSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save(subscription=subscription)
+        payment = serializer.save(subscription=subscription)
+        from apps.accounts.notifications import notify_admin_new_payment
+
+        notify_admin_new_payment(payment)
         return Response(ok(serializer.data), status=201)
 
 

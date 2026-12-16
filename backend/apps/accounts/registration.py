@@ -66,6 +66,9 @@ class PharmacyRegistrationView(APIView):
             user=existing, pharmacy=pharmacy,
             role=Membership.Role.TITULAIRE, status=Membership.Status.ACCEPTE,
         )
+        from apps.accounts.notifications import notify_admin_new_pharmacy
+
+        notify_admin_new_pharmacy(pharmacy)
         plan, _ = Plan.objects.get_or_create(
             code="pilote", defaults={"price_bif": 0, "duration_days": 60}
         )

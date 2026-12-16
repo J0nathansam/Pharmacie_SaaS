@@ -20,6 +20,7 @@ env = environ.Env(
     SEARCH_DISTANCE_ORIGIN_LAT=(float, -3.3822),
     SEARCH_DISTANCE_ORIGIN_LON=(float, 29.3586),
     SEARCH_UNKNOWN_DISTANCE_KM=(float, 999.0),
+    ADMIN_NOTIFICATION_EMAIL=(str, "admin@pharmacie.test"),
 )
 
 # Charge backend/.env (si present) avant de lire les variables.
@@ -161,3 +162,4 @@ RECOVERY_MAX_PER_HOUR = 3
 
 CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")
 CORS_ALLOW_CREDENTIALS = True
+ADMIN_NOTIFICATION_EMAIL = env("ADMIN_NOTIFICATION_EMAIL")

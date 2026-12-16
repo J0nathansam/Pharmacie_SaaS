@@ -147,4 +147,8 @@ class AdminPharmacyStatusView(_SessionMixin, APIView):
             )
         except ValueError as exc:
             return Response(fail(str(exc), "validation"), status.HTTP_400_BAD_REQUEST)
+        if new_status == Pharmacy.Status.VALIDEE:
+            from apps.accounts.notifications import notify_pharmacist_validated
+
+            notify_pharmacist_validated(pharmacy)
         return Response(ok({"id": pharmacy.pk, "status": pharmacy.status}), status.HTTP_200_OK)
