@@ -11,8 +11,14 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 .brand{font-weight:700;color:var(--g)}
 .lang{display:flex;gap:8px}
 .note{margin:0;padding:8px 16px;text-align:center;font-size:.875rem;color:var(--mut);background:var(--card);border-bottom:1px solid var(--line)}
-h1{font-size:clamp(1.75rem,4vw,2.5rem);line-height:1.2;margin:24px 0 16px}
-h2{margin:16px 0 4px}h3{margin:0 0 4px}
+h1{font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.2;margin:8px 0 16px}
+h2{font-size:clamp(1.15rem,2.6vw,1.5rem);margin:8px 0 12px}h3{margin:0 0 4px}
+.zone{padding:20px 0 24px}
+.zone+.zone{border-top:2px solid var(--line);margin-top:8px;padding-top:24px}
+.zone-label{margin:0 0 8px;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.zone-pro h2{color:var(--g)}
+.zone-pro .b{margin-top:12px}
+.pro-block{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
 .tabs{display:flex;gap:8px;margin-bottom:16px}
 .tabs button,.lang button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .tabs button[aria-pressed=true],.lang button[aria-pressed=true]{background:var(--g);color:var(--on);border-color:var(--g)}

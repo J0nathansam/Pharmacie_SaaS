@@ -107,5 +107,8 @@
   "inscGoogle": "Komeza na Google",
   "lic": "Numero y’uburenganzira bwo gukora",
   "regSubmitted": "Icyifuzo cyatanzwe. Kizosuzumwa n’umuyobozi mbere yo gutangazwa.",
-  "regWait": "Kohereza dosiye…"
+  "regWait": "Kohereza dosiye…",
+  "zonePatientLabel": "Urubuga rw’abarwayi",
+  "zoneProLabel": "Urubuga rwa farumasi",
+  "zoneProTitle": "Wowe uri farumasi?"
 }

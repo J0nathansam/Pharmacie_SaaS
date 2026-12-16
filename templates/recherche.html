@@ -9,6 +9,8 @@
 <div class="mq" id="mq" role="region"><div class="mqv"><div class="mqt" id="mqt"></div></div><button class="pz" id="pz" type="button" aria-pressed="false"></button></div>
 <main>
 <section id="accueil">
+<div class="zone zone-patient">
+<p class="zone-label" data-i="zonePatientLabel"></p>
 <h1 data-i="h1"></h1>
 <div class="tabs" role="group"><button type="button" data-m="med" data-i="tm"></button><button type="button" data-m="ph" data-i="tp"></button></div>
 <form id="f" novalidate>
@@ -20,7 +22,10 @@
 <button class="b" type="submit"><svg class="i" aria-hidden="true"><use href="#s"/></svg><span data-i="go"></span></button>
 </form>
 <p class="hint" data-i="hint"></p>
-<div class="pro-block">
+</div>
+<div class="zone zone-pro">
+<p class="zone-label" data-i="zoneProLabel"></p>
+<h2 data-i="zoneProTitle"></h2>
 <p class="hint" data-i="regHint"></p>
 <a class="b o" href="{% url 'frontend-espace' %}" id="reg-pharmacie" data-i="regTitle"></a>
 </div>

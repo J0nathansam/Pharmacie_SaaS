@@ -107,5 +107,8 @@
   "inscGoogle": "Continuer avec Google",
   "lic": "Numéro d’autorisation d’exercer",
   "regSubmitted": "Demande soumise. Elle sera examinée par l’administrateur avant publication.",
-  "regWait": "Envoi du dossier en cours…"
+  "regWait": "Envoi du dossier en cours…",
+  "zonePatientLabel": "Espace patient",
+  "zoneProLabel": "Espace pharmacien",
+  "zoneProTitle": "Vous êtes pharmacien ?"
 }

@@ -107,5 +107,8 @@
   "inscGoogle": "Continue with Google",
   "lic": "Licence number",
   "regSubmitted": "Request submitted. It will be reviewed by the administrator before publication.",
-  "regWait": "Submitting your registration…"
+  "regWait": "Submitting your registration…",
+  "zonePatientLabel": "Patient area",
+  "zoneProLabel": "Pharmacist area",
+  "zoneProTitle": "Are you a pharmacist?"
 }
