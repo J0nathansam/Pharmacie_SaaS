@@ -33,7 +33,7 @@
   "way": "Itinéraire",
   "hrs": "Horaires",
   "gd": "De garde",
-  "back": "Retour à la recherche",
+  "back": "Retour",
   "rm": "Retirer",
   "stock": "Médicaments",
   "to": "à",
@@ -110,5 +110,12 @@
   "regWait": "Envoi du dossier en cours…",
   "zonePatientLabel": "Espace patient",
   "zoneProLabel": "Espace pharmacien",
-  "zoneProTitle": "Vous êtes pharmacien ?"
+  "zoneProTitle": "Vous êtes pharmacien ?",
+  "adminTitle": "Administration",
+  "adminPending": "Pharmacies à vérifier",
+  "adminPayments": "Paiements à vérifier",
+  "adminEmpty": "Aucune demande en attente.",
+  "auditLink": "Journal d’audit",
+  "adminLink": "Administration",
+  "adminPharmaciesLink": "Voir toutes les pharmacies"
 }

@@ -47,5 +47,8 @@ def google_credential_callback(request):
         )
     user.backend = "apps.accounts.backends.GoogleOIDCBackend"
     login(request, user)
-    return HttpResponseRedirect("/espace-pharmacie/")
+    # Aiguillage par le drapeau serveur is_staff (jamais par l'email en dur).
+    return HttpResponseRedirect(
+        "/administration/" if user.is_staff else "/espace-pharmacie/"
+    )
 

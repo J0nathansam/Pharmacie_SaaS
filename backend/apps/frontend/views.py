@@ -1,32 +1,58 @@
 """Rendu des pages du prototype existant, rangé selon les conventions Django."""
 from django.conf import settings
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 
 
-def _context(extra=None):
+def _context(request=None, extra=None):
     client_id = settings.GOOGLE_CLIENT_ID
+    is_staff = bool(
+        request and request.user.is_authenticated and request.user.is_staff
+    )
     return {
         "GOOGLE_CLIENT_ID": client_id,
         "GOOGLE_ENABLED": bool(client_id),
+        "is_staff": is_staff,
         **(extra or {}),
     }
 
 
 def accueil(request):
-    return render(request, "recherche.html", _context())
+    return render(request, "recherche.html", _context(request))
 
 
 def espace_pharmacie(request):
-    return render(request, "espace_pharmacie.html", _context())
+    return render(request, "espace_pharmacie.html", _context(request))
 
 
 def pages_legales(request):
-    return render(request, "pages_legales.html", _context())
+    return render(request, "pages_legales.html", _context(request))
 
 
 def index_legales(request):
-    return render(request, "mentions_legales.html", _context())
+    return render(request, "mentions_legales.html", _context(request))
+
+
+def administration(request):
+    """Espace admin réservé à is_staff (aucune comparaison d'email en dur)."""
+    if not request.user.is_authenticated:
+        return HttpResponse(status=401)
+    if not request.user.is_staff:
+        return HttpResponse(status=403)
+    from apps.payments.models import Payment
+    from apps.pharmacies.models import Pharmacy
+
+    pending_pharmacies = Pharmacy.objects.exclude(
+        status=Pharmacy.Status.VALIDEE
+    ).order_by("-created_at")[:50]
+    pending_payments = Payment.objects.filter(
+        status=Payment.Status.PENDING
+    ).select_related("subscription").order_by("-created_at")[:50]
+    return render(request, "admin.html", _context(request, {
+        "pending_pharmacies": pending_pharmacies,
+        "pending_payments": pending_payments,
+        "audit_url": "/api/v1/admin/audit/",
+    }))
 
 
 def i18n(request, lang):

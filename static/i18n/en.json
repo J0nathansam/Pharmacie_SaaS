@@ -33,7 +33,7 @@
   "way": "Directions",
   "hrs": "Hours",
   "gd": "On duty",
-  "back": "Back to search",
+  "back": "Back",
   "rm": "Remove",
   "stock": "Medicines",
   "to": "to",
@@ -110,5 +110,12 @@
   "regWait": "Submitting your registration…",
   "zonePatientLabel": "Patient area",
   "zoneProLabel": "Pharmacist area",
-  "zoneProTitle": "Are you a pharmacist?"
+  "zoneProTitle": "Are you a pharmacist?",
+  "adminTitle": "Administration",
+  "adminPending": "Pharmacies to review",
+  "adminPayments": "Payments to review",
+  "adminEmpty": "No pending requests.",
+  "auditLink": "Audit log",
+  "adminLink": "Administration",
+  "adminPharmaciesLink": "View all pharmacies"
 }

@@ -17,7 +17,7 @@
 </section>
 <section id="app" hidden>
 <div class="bar"><div><strong id="pn"></strong> <span class="chip"><svg class="i" aria-hidden="true"><use href="#v"/></svg><span data-i="vf"></span></span></div><button class="b o" type="button" id="out" data-i="so" style="margin:0"></button></div>
-<nav class="tabs" aria-label="Menu"><a href="#stock" data-i="n1"></a><a href="#profil" data-i="n2"></a><a href="#abonnement" data-i="n3"></a></nav>
+<nav class="tabs" aria-label="Menu"><a href="#stock" data-i="n1"></a><a href="#profil" data-i="n2"></a><a href="#abonnement" data-i="n3"></a>{% if is_staff %}<a href="/administration/" data-i="adminLink"></a>{% endif %}</nav>
 <div id="p-stock">
 <div class="kp" id="kp"></div>
 <div class="stt" id="stt"></div>

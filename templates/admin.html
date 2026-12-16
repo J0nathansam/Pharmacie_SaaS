@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Administration{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/espace.css' %}">{% endblock %}
+{% block content %}
+<main>
+<section id="admin">
+<h1 data-i="adminTitle"></h1>
+
+<h2 data-i="adminPending"></h2>
+<ul>
+{% for p in pending_pharmacies %}
+<li class="card">{{ p.name }} — {{ p.status }}</li>
+{% empty %}
+<li class="card" data-i="adminEmpty"></li>
+{% endfor %}
+</ul>
+
+<h2 data-i="adminPayments"></h2>
+<ul>
+{% for pay in pending_payments %}
+<li class="card">{{ pay.reference }} — {{ pay.amount_bif }} FBu — {{ pay.status }}</li>
+{% empty %}
+<li class="card" data-i="adminEmpty"></li>
+{% endfor %}
+</ul>
+
+<p><a class="b o" href="/api/v1/admin/pharmacies/" data-i="adminPharmaciesLink"></a></p>
+<p><a class="b o" href="{{ audit_url }}" data-i="auditLink"></a></p>
+<p><a class="b o" href="{% url 'frontend-espace' %}" data-i="back"></a></p>
+</section>
+</main>
+{% endblock %}

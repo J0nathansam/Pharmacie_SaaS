@@ -33,7 +33,7 @@
   "way": "Inzira",
   "hrs": "Amasaha",
   "gd": "Irakora nijoro",
-  "back": "Subira ku gushakisha",
+  "back": "Subira",
   "rm": "Vanamwo",
   "stock": "Imiti",
   "to": "kugeza",
@@ -110,5 +110,12 @@
   "regWait": "Kohereza dosiye…",
   "zonePatientLabel": "Urubuga rw’abarwayi",
   "zoneProLabel": "Urubuga rwa farumasi",
-  "zoneProTitle": "Wowe uri farumasi?"
+  "zoneProTitle": "Wowe uri farumasi?",
+  "adminTitle": "Ubuyobozi",
+  "adminPending": "Farumasi zo kugenzura",
+  "adminPayments": "Ukwishura kugenzurwa",
+  "adminEmpty": "Nta cyifuzo gitegereje.",
+  "auditLink": "Ibitabo by’ibikorwa",
+  "adminLink": "Ubuyobozi",
+  "adminPharmaciesLink": "Raba farumasi zose"
 }
