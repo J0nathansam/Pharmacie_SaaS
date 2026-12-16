@@ -32,7 +32,7 @@ if(!window.google||!google.accounts||!window.GOOGLE_CLIENT_ID){$("#msg").textCon
 google.accounts.id.initialize({
 client_id:window.GOOGLE_CLIENT_ID,
 ux_mode:"redirect",
-login_uri:"/api/v1/auth/google/callback/"
+login_uri:location.origin+"/api/v1/auth/google/callback/"
 });
 google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large"});
 $("#gsubmit").hidden=true;

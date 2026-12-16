@@ -38,7 +38,7 @@ phone:$("#r-phone").value.trim(),license_number:$("#r-license").value.trim()
 google.accounts.id.initialize({
 client_id:window.GOOGLE_CLIENT_ID,
 ux_mode:"redirect",
-login_uri:"/api/v1/auth/register/pharmacy/callback/"
+login_uri:location.origin+"/api/v1/auth/register/pharmacy/callback/"
 });
 google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large"});
 return true;
