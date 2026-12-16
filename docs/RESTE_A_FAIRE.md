@@ -76,22 +76,34 @@ Puis **Reload** dans l'onglet Web, et **Ctrl+F5** dans le navigateur.
 - Destinataire possible pour l'instant : **ton propre email** uniquement (`charleslebon4707@gmail.com`).
 - Clé dans `~/prod_env.sh` : `RESEND_API_KEY`.
 
-### 2.2 Pour envoyer depuis TON domaine (personnalisation de l'expéditeur)
+### 2.2 Décision du propriétaire (17/12/2026)
 
-1. **Acheter un nom de domaine** (ex. `medicaments.bi`, ~10-15 $/an) chez un registrar.
-2. **Le pointer vers PythonAnywhere** : dans la zone DNS du registrar, ajouter un enregistrement `CNAME` ou `A` vers ton site PythonAnywhere. Demander à PythonAnywhere l'IP/CNAME exact via leur doc.
-3. **Dans PythonAnywhere → Web → ton site → Domaines**, ajouter le domaine acheté (les comptes gratuits permettent un domaine personnalisé).
-4. **Dans Resend → https://resend.com/domains → Add Domain** :
-   - tape ton domaine,
-   - ajoute les enregistrements DNS affichés (SPF, DKIM, DMARC) chez ton registrar,
-   - clique sur **Verify** (peut prendre jusqu'à 24 h).
-5. Une fois vérifié, changer dans `~/prod_env.sh` :
+> **On reste avec Resend pour les tests pour le moment.** Pour la personnalisation
+> définitive des emails (expéditeur `no-reply@ton-domaine`), on fera un **upgrade
+> PythonAnywhere** plutôt que de configurer Resend avec un domaine vérifié.
+> L'upgrade PythonAnywhere débloquera notamment le SMTP sortant et/ou un domaine
+> personnalisé — à faire plus tard, quand on achètera le nom de domaine.
+
+**À faire plus tard (upgrade PythonAnywhere) :**
+1. Acheter un nom de domaine (ex. `medicaments.bi`, ~10-15 $/an).
+2. Pointer le domaine vers PythonAnywhere (CNAME/A chez le registrar).
+3. Ajouter le domaine dans PythonAnywhere → Web → Domaines.
+4. Passer le compte PythonAnywhere à un forfait payant (SMTP sortant débloqué).
+5. Remplacer dans `~/prod_env.sh` :
    ```bash
-   export DEFAULT_FROM_EMAIL="no-reply@TON-DOMAINE.bi"
+   export EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend"
+   export EMAIL_HOST="smtp.ton-fournisseur.com"
+   export EMAIL_PORT="587"
+   export EMAIL_HOST_USER="no-reply@ton-domaine.bi"
+   export EMAIL_HOST_PASSWORD="..."
+   export EMAIL_USE_TLS="true"
+   export DEFAULT_FROM_EMAIL="no-reply@ton-domaine.bi"
    ```
 6. **Reload** sur PythonAnywhere.
 
-Résultat : les emails partent de `no-reply@TON-DOMAINE.bi` — professionnel.
+⚠️ Le backend Resend (`apps/accounts/email_backend.py`) reste en place et fonctionnel :
+on pourra revenir dessus à tout moment en remettant
+`EMAIL_BACKEND="apps.accounts.email_backend.ResendEmailBackend"`.
 
 ### 2.3 Pour recevoir les RÉPONSES des pharmaciens
 
@@ -138,7 +150,7 @@ Pour recevoir les **notifications** (nouvelle inscription, paiement), utiliser R
 ## 4. CHECKLIST FINALE AVANT PILOTE
 
 - [ ] Acheter un nom de domaine + le configurer sur PythonAnywhere.
-- [ ] Vérifier le domaine dans Resend + changer `DEFAULT_FROM_EMAIL`.
+- [ ] **Upgrade PythonAnywhere** pour le SMTP sortant, puis passer de Resend au SMTP avec `no-reply@ton-domaine.bi` (voir §2.2). Resend reste utilisé pour les tests jusque-là.
 - [ ] Configurer une adresse de réception (`contact@…`) pour les réponses.
 - [ ] Créer les templates d'emails personnalisés (avec le nom du pharmacien).
 - [ ] Promouvoir le compte admin (ci-dessus).
