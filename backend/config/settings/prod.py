@@ -68,7 +68,9 @@ else:
 # Fichiers statiques via WhiteNoise (collectstatic obligatoire avant demarrage).
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # Storage compresse SANS manifeste : robuste meme si collectstatic n'a pas
+    # ete relance apres un deploiement (pas de 500 "Missing manifest entry").
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"
     },
 }
