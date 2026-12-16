@@ -1,4 +1,6 @@
 """Configuration de production : secrets obligatoires, HTTPS uniquement."""
+from pathlib import Path
+
 from config.settings.base import *  # noqa: F403
 
 DEBUG = False
@@ -36,14 +38,32 @@ if not CSRF_TRUSTED_ORIGINS:
 # Le health checker interne arrive souvent en HTTP : ne pas le rediriger.
 SECURE_REDIRECT_EXEMPT = [r"^health/$"]
 
-# Base : PostgreSQL obligatoire en production (jamais SQLite).
-DATABASE_URL = env("DATABASE_URL", default="")  # noqa: F405
-if not DATABASE_URL.startswith(("postgres://", "postgresql://")):
-    raise RuntimeError("DATABASE_URL doit pointer vers PostgreSQL en production.")
-_db = env.db("DATABASE_URL")  # noqa: F405
-if _db["ENGINE"] != "django.db.backends.postgresql":
-    raise RuntimeError("PostgreSQL obligatoire en production.")
-DATABASES = {"default": _db}
+# Base : PostgreSQL si DATABASE_URL est fournie, sinon SQLite persistant
+# dans le home PythonAnywhere (PILOTE uniquement — voir docs/DEPLOIEMENT.md).
+DATABASE_URL = env("DATABASE_URL", default="").strip()  # noqa: F405
+_db = env.db("DATABASE_URL") if DATABASE_URL else None  # noqa: F405
+if _db and _db["ENGINE"] == "django.db.backends.postgresql":
+    DATABASES = {"default": _db}
+elif _db and _db["ENGINE"] == "django.db.backends.sqlite3":
+    # Une DATABASE_URL SQLite (ex. le .env local) est ignoree : on utilise
+    # le fichier persistant du home, jamais un chemin ecrase par Git.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": Path.home() / "db.sqlite3",
+            "OPTIONS": {"timeout": 20},
+        }
+    }
+else:
+    # Le home est persistant sur PythonAnywhere, contrairement a BASE_DIR
+    # (ecrase a chaque deploiement Git). Solution temporaire de pilote.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": Path.home() / "db.sqlite3",
+            "OPTIONS": {"timeout": 20},
+        }
+    }
 
 # Fichiers statiques via WhiteNoise (collectstatic obligatoire avant demarrage).
 STORAGES = {

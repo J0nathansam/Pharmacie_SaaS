@@ -21,7 +21,10 @@ os.environ["DJANGO_SECRET_KEY"] = "GENERE_AVEC_get_random_secret_key"
 os.environ["DJANGO_ALLOWED_HOSTS"] = "SaaSPharmacie.pythonanywhere.com"
 os.environ["CORS_ALLOWED_ORIGINS"] = "https://SaaSPharmacie.pythonanywhere.com"
 os.environ["DJANGO_CSRF_TRUSTED_ORIGINS"] = "https://SaaSPharmacie.pythonanywhere.com"
-os.environ["DATABASE_URL"] = "postgres://UTILISATEUR:MOT_DE_PASSE@HOST:5432/NOM_BASE"
+# PILOTE GRATUIT : ne PAS definir DATABASE_URL -> SQLite persistant dans
+# /home/<USER>/db.sqlite3 (PostgreSQL est payant sur PythonAnywhere gratuit).
+# Pour un vrai Postgres GRATUIT : creer une base Supabase/Neon et décommenter :
+# os.environ["DATABASE_URL"] = "postgres://user:pass@host:5432/db"
 os.environ["GOOGLE_CLIENT_ID"] = "TON_CLIENT_ID.apps.googleusercontent.com"
 os.environ["GOOGLE_CLIENT_SECRET"] = "TON_SECRET_CLIENT"
 os.environ["EMAIL_BACKEND"] = "django.core.mail.backends.smtp.EmailBackend"

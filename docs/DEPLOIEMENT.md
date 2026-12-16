@@ -73,11 +73,22 @@ Le code est sur GitHub : `https://github.com/J0nathansam/Pharmacie_SaaS.git`, br
    - URL : `/static/` → Directory : `/home/votrecompte/Pharmacie_SaaS/backend/staticfiles`
    - puis en console : `python manage.py collectstatic --noinput`
 6. **Base de données** :
+
+   > ⚠️ Sur le **forfait gratuit** PythonAnywhere, ni MySQL ni PostgreSQL ne sont disponibles sans upgrade payant. Pour ce pilote, `prod.py` utilise donc un fichier **SQLite persistant dans `/home/<votre-compte>/db.sqlite3`** (le home est conservé, contrairement au dépôt écrasé par Git). C'est une **solution temporaire de démonstration** : avant toute ouverture commerciale, migratez vers PostgreSQL en définissant `DATABASE_URL` — `prod.py` repassera automatiquement en PostgreSQL.
+
    ```bash
    DJANGO_SETTINGS_MODULE=config.settings.prod python manage.py migrate
    DJANGO_SETTINGS_MODULE=config.settings.prod python manage.py collectstatic --noinput
    ```
-   ⚠️ Sans `DJANGO_SETTINGS_MODULE=config.settings.prod`, `manage.py` utilise `dev` et migrerait une base SQLite locale.
+   ⚠️ Sans `DJANGO_SETTINGS_MODULE=config.settings.prod`, `manage.py` utilise `dev` et migrerait une base SQLite locale différente.
+
+   Optionnel (recommandé), activer WAL une fois après le premier `migrate` :
+   ```bash
+   DJANGO_SETTINGS_MODULE=config.settings.prod python manage.py shell -c \
+     "from django.db import connection; c=connection.cursor(); c.execute('PRAGMA journal_mode=WAL'); print(c.fetchone())"
+   ```
+
+   **Vraie base PostgreSQL gratuite (recommandé) :** créez une base sur **Supabase** ou **Neon** (tiers gratuit), copiez leur `DATABASE_URL`, définissez-la dans le WSGI — aucun changement de code nécessaire.
 7. **Redémarrer** l'application depuis l'onglet Web.
 
 ## 4. Vérifications après déploiement
