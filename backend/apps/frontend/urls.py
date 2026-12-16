@@ -8,4 +8,5 @@ urlpatterns = [
     path("pages-legales/", views.pages_legales, name="frontend-legales"),
     path("mentions-legales/", views.index_legales, name="frontend-index-legales"),
     path("i18n/<str:lang>/", views.i18n, name="i18n"),
+    path("inscription-pharmacie/", views.inscription_pharmacie, name="frontend-inscription"),
 ]

@@ -10,8 +10,10 @@ def test_accueil_a_un_bouton_inscription_pharmacien():
     response = APIClient().get(reverse("frontend-accueil"))
     assert response.status_code == 200
     content = response.content.decode()
-    assert "Enregistrer ma pharmacie" in content
-    assert "réservé" in content.lower() or "reserve" in content.lower()
+    # Les libelles viennent du JSON i18n (aucun texte en dur dans le HTML).
+    assert 'data-i="regTitle"' in content
+    assert 'data-i="regHint"' in content
+    assert 'id="reg-pharmacie"' in content
     assert reverse("frontend-inscription") in content
 
 

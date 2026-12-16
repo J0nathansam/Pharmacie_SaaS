@@ -29,6 +29,11 @@ def index_legales(request):
     return render(request, "mentions_legales.html", _context())
 
 
+def inscription_pharmacie(request):
+    """Parcours d'inscription réservé aux pharmaciens (jamais aux patients)."""
+    return render(request, "inscription_pharmacie.html", _context())
+
+
 def i18n(request, lang):
     """Traductions servies depuis static/i18n — aucune donnée dans le JS."""
     import json
