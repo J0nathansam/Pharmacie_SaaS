@@ -14,9 +14,11 @@ def test_callback_route_exists():
     assert reverse("auth-register-callback") == "/api/v1/auth/register/pharmacy/callback/"
 
 
-def test_callback_rejects_get():
+def test_callback_rejects_get_without_token():
+    # Le callback accepte GET et POST (diagnostic), mais refuse sans jeton.
     response = Client().get(reverse("auth-google-callback"))
-    assert response.status_code == 405
+    assert response.status_code == 400
+    assert response.json()["error"] == "Jeton absent."
 
 
 def test_callback_rejects_missing_credential():
