@@ -45,5 +45,10 @@ const apply=confirm(ok+" "+t("imres")+" "+ko+"?");if(apply){const a=await api("p
 $("#qf").onsubmit=async e=>{e.preventDefault();const d=await api("pharmacies/me/",{method:"PATCH",body:JSON.stringify({name:$("#f1").value,address:$("#f2").value,phone:$("#f3").value,whatsapp:$("#f4").value,opening_hour:$("#f5").value,closing_hour:$("#f6").value,on_duty:$("#f7").checked,show_prices:$("#f8").checked})});$("#pm").textContent=d.success?t("saved"):t("perr")};
 $("#pf").onsubmit=async e=>{e.preventDefault();const a=+$("#am").value,r=$("#rf").value.trim();if(!a||!r){$("#pe").textContent=t("perr");return}$("#pe").textContent="";const d=await api("payments/",{method:"POST",body:JSON.stringify({amount_bif:a,method:$("#mt").value,reference:r})});if(d.success){$("#am").value="";$("#rf").value="";hist()}else $("#pe").textContent=t("perr")};
 addEventListener("hashchange",()=>{view();scrollTo(0,0)});
-(async()=>{await loadI18n("fr");await loadAll();lang()})().catch(()=>lang());
+(async()=>{
+await loadI18n("fr");
+lang();               // affiche les textes immediatement, avant toute API
+try{await loadAll();}catch(e){}  // la connexion peut echouer (401) : sans gravite
+lang();               // re-affiche avec les donnees reelles si chargees
+})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/static/sw.js").catch(()=>{});
