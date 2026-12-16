@@ -1,21 +1,14 @@
 """Routes de l'API versionnée 1. Les modules de domaine seront inclus au fur et à mesure."""
 from django.urls import include, path
 
-from apps.accounts.oauth_views import (
-    google_credential_callback,
-    register_credential_callback,
-)
+from apps.accounts.oauth_views import google_credential_callback
 from apps.accounts.registration import AdminCreateView, PharmacyRegistrationView
 from apps.accounts.views import GoogleLoginView, LogoutView, MeView, RecoverConfirmView, RecoverView
 
 urlpatterns = [
     path("auth/google/", GoogleLoginView.as_view(), name="auth-google"),
     path("auth/google/callback/", google_credential_callback, name="auth-google-callback"),
-    path(
-        "auth/register/pharmacy/callback/",
-        register_credential_callback,
-        name="auth-register-callback",
-    ),
+
     path("auth/logout/", LogoutView.as_view(), name="auth-logout"),
     path("auth/me/", MeView.as_view(), name="auth-me"),
     path("auth/recover/", RecoverView.as_view(), name="auth-recover"),

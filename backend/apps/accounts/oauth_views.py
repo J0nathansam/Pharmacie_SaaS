@@ -49,35 +49,3 @@ def google_credential_callback(request):
     login(request, user)
     return HttpResponseRedirect("/espace-pharmacie/")
 
-
-@csrf_exempt
-def register_credential_callback(request):
-    """Callback GIS de l'inscription : redirige avec le credential en query.
-
-    Le navigateur finalise l'inscription avec les champs gardes en sessionStorage.
-    """
-    from urllib.parse import urlencode
-
-    params = request.POST if request.method == "POST" else request.GET
-    credential = (
-        params.get("credential", "")
-        or params.get("id_token", "")
-        or request.GET.get("credential", "")
-        or request.GET.get("id_token", "")
-    )
-    if not credential:
-        return JsonResponse({
-            "success": False,
-            "error": "Jeton absent.",
-            "debug": {"method": request.method, "params": list(params.keys())},
-        }, status=400)
-    # Validation immediates du jeton : on ne propage jamais un jeton invalide.
-    try:
-        verify_google_token(credential)
-    except InvalidGoogleToken as exc:
-        return JsonResponse(
-            {"success": False, "error": f"Jeton Google invalide : {exc}"}, status=401
-        )
-    return HttpResponseRedirect(
-        "/inscription-pharmacie/termine/?" + urlencode({"credential": credential})
-    )

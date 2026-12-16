@@ -11,7 +11,6 @@ pytestmark = pytest.mark.django_db
 
 def test_callback_route_exists():
     assert reverse("auth-google-callback") == "/api/v1/auth/google/callback/"
-    assert reverse("auth-register-callback") == "/api/v1/auth/register/pharmacy/callback/"
 
 
 def test_callback_rejects_get_without_token():
@@ -42,15 +41,6 @@ def test_callback_logs_in_and_redirects():
     assert response.status_code == 302
     assert response["Location"] == "/espace-pharmacie/"
     assert User.objects.filter(google_sub="sub-r").exists()
-
-
-def test_register_callback_redirects_with_credential():
-    with patch("apps.accounts.oauth_views.verify_google_token", return_value=type(
-        "C", (), {"sub": "s", "email": "a@b.bi", "full_name": "A", "email_verified": True}
-    )()):
-        response = Client().post(reverse("auth-register-callback"), {"credential": "fake"})
-    assert response.status_code == 302
-    assert "credential=fake" in response["Location"]
 
 
 def test_espace_js_uses_redirect_mode():
