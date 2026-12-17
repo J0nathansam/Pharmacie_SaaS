@@ -45,11 +45,22 @@
 <div id="p-abonnement" hidden>
 <h2 data-i="n3"></h2>
 <div class="stt ok" id="ai"></div>
+<p id="pmsg" role="status" class="st" hidden></p>
 <h3 data-i="pay"></h3>
 <p data-i="cash"></p>
 <form id="pf" novalidate>
-<label for="mt" data-i="meth"></label><select id="mt"><option>Lumicash</option><option>EcoCash</option></select>
-<label for="am" data-i="amt"></label><input id="am" type="number" min="0" inputmode="numeric">
+<label for="pl" data-i="planChoice"></label>
+<select id="pl">
+<option value="mensuel" data-i="monthly"></option>
+<option value="annuel" data-i="yearly"></option>
+</select>
+<label for="mt" data-i="meth"></label>
+<select id="mt">
+<option value="especes" data-i="cashMethod"></option>
+<option value="lumicash">Lumicash</option>
+<option value="ecocash">EcoCash</option>
+</select>
+<label for="am" data-i="amt"></label><input id="am" type="number" min="0" step="1" inputmode="numeric" readonly>
 <label for="rf" data-i="ref"></label><input id="rf" autocomplete="off">
 <p class="err" id="pe" role="alert"></p>
 <button class="b" type="submit" data-i="decl" style="margin-top:0"></button>

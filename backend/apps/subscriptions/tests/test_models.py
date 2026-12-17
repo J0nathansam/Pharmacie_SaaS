@@ -13,9 +13,12 @@ pytestmark = pytest.mark.django_db
 
 
 def test_plan_prices_are_in_bif():
-    plan = Plan.objects.create(code="mensuel", price_bif=10000, duration_days=30)
-    assert plan.price_bif == 10000
-    assert "FBu" in str(plan) or "BIF" in str(plan) or "10000" in str(plan)
+    # `mensuel` est créé par la migration de seed : get_or_create évite le doublon.
+    plan, _ = Plan.objects.get_or_create(
+        code="mensuel", defaults={"price_bif": 10000, "duration_days": 30}
+    )
+    assert plan.price_bif > 0  # prix en BIF, configuré en DB (pas codé en dur)
+    assert "FBu" in str(plan) or "BIF" in str(plan) or str(plan.price_bif) in str(plan)
 
 
 def test_subscription_defaults_to_grace_period():
@@ -31,7 +34,9 @@ def test_subscription_defaults_to_grace_period():
 
 def test_expired_subscription_is_not_publicly_visible():
     pharmacy = Pharmacy.objects.create(name="A", status=Pharmacy.Status.VALIDEE)
-    plan = Plan.objects.create(code="mensuel", price_bif=10000, duration_days=30)
+    plan, _ = Plan.objects.get_or_create(
+        code="mensuel", defaults={"price_bif": 10000, "duration_days": 30}
+    )
     Subscription.objects.filter(pharmacy=pharmacy).delete()
     Subscription.objects.create(
         pharmacy=pharmacy, plan=plan,

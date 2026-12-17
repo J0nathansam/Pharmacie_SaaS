@@ -60,3 +60,26 @@ class PaymentValidateView(APIView):
             return Response(fail("Ressource introuvable.", "not_found"), status=404)
         validate_payment(payment, user, reason=request.data.get("reason", ""))
         return Response(ok({"id": payment.pk, "status": payment.status}), status=200)
+
+
+class PaymentRejectView(APIView):
+    """Rejet d'une déclaration par l'administrateur, avec motif tracé."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request, pk):
+        user = get_user(request._request)
+        if user is None or not user.is_authenticated:
+            return Response(fail("Authentification requise.", "authentication"), status=401)
+        if not user.is_staff:
+            return Response(fail("Accès refusé.", "forbidden"), status=403)
+        payment = Payment.objects.filter(pk=pk).first()
+        if payment is None:
+            return Response(fail("Ressource introuvable.", "not_found"), status=404)
+        reason = (request.data.get("reason") or "").strip()
+        if not reason:
+            return Response(fail("Un motif est obligatoire.", "validation"), status=400)
+        from apps.payments.services import reject_payment
+        reject_payment(payment, user, reason)
+        return Response(ok({"id": payment.pk, "status": payment.status}), status=200)

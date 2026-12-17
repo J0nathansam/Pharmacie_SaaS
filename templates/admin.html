@@ -17,9 +17,16 @@
 </ul>
 
 <h2 data-i="adminPayments">Paiements à vérifier</h2>
-<ul>
+<ul id="pending-payments">
 {% for pay in pending_payments %}
-<li class="card">{{ pay.reference }} — {{ pay.amount_bif }} FBu — {{ pay.status }}</li>
+<li class="card" data-payment="{{ pay.pk }}">
+  <div>{{ pay.reference }} — {{ pay.amount_bif }} FBu — {{ pay.status }}</div>
+  <div class="row2">
+    <button type="button" class="b pay-validate" data-id="{{ pay.pk }}">Valider</button>
+    <button type="button" class="b o pay-reject" data-id="{{ pay.pk }}">Rejeter</button>
+  </div>
+  <p class="st" data-msg="{{ pay.pk }}" role="status"></p>
+</li>
 {% empty %}
 <li class="card" data-i="adminEmptyPayments">Aucune demande en attente.</li>
 {% endfor %}
@@ -31,3 +38,4 @@
 </section>
 </main>
 {% endblock %}
+{% block extra_script %}<script src="{% static 'js/admin.js' %}"></script>{% endblock %}

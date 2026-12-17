@@ -120,5 +120,12 @@
   "adminPharmaciesLink": "View all pharmacies",
   "adminEmptyPharmacies": "No pharmacist has been registered yet.",
   "adminEmptyPayments": "No pending requests.",
-  "adminEmptyAudit": "No operations recorded yet."
+  "adminEmptyAudit": "No operations recorded yet.",
+  "planChoice": "Desired plan",
+  "monthly": "Monthly",
+  "yearly": "Yearly",
+  "cashMethod": "Cash (agent)",
+  "reqReview": "Your request is under review. We will inform you after verification.",
+  "reqValidated": "Your payment has been validated. Your subscription is active.",
+  "reqStatus": "Request status:"
 }

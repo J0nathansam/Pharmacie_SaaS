@@ -36,3 +36,18 @@ def validate_payment(payment, validator, reason=""):
         object_id=str(payment.pk), result=Payment.Status.VALIDATED, reason=reason,
     )
     return payment
+
+
+@transaction.atomic
+def reject_payment(payment, validator, reason=""):
+    """Rejette une déclaration, sans émettre de reçu ni prolonger l'abonnement."""
+    payment.status = Payment.Status.REJECTED
+    payment.validator = validator
+    payment.validated_at = timezone.now()
+    payment.reason = reason
+    payment.save(update_fields=["status", "validator", "validated_at", "reason"])
+    AuditLog.objects.create(
+        actor=validator, action="payment_rejected", object_type="payment",
+        object_id=str(payment.pk), result=Payment.Status.REJECTED, reason=reason,
+    )
+    return payment

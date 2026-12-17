@@ -120,5 +120,12 @@
   "adminPharmaciesLink": "Voir toutes les pharmacies",
   "adminEmptyPharmacies": "Aucun pharmacien n'est encore enregistré.",
   "adminEmptyPayments": "Aucune demande en attente.",
-  "adminEmptyAudit": "Aucune opération enregistrée pour le moment."
+  "adminEmptyAudit": "Aucune opération enregistrée pour le moment.",
+  "planChoice": "Formule souhaitée",
+  "monthly": "Mensuel",
+  "yearly": "Annuel",
+  "cashMethod": "Espèces (agent)",
+  "reqReview": "Votre demande est en cours d’examen. Nous vous informerons après vérification.",
+  "reqValidated": "Votre paiement a été validé. Votre abonnement est actif.",
+  "reqStatus": "Statut de votre demande :"
 }

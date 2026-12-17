@@ -120,5 +120,12 @@
   "adminPharmaciesLink": "Raba farumasi zose",
   "adminEmptyPharmacies": "Nta farumasi yanditswe ubu.",
   "adminEmptyPayments": "Nta cyifuzo gitegereje.",
-  "adminEmptyAudit": "Nta bikorwa byanditswe ubu."
+  "adminEmptyAudit": "Nta bikorwa byanditswe ubu.",
+  "planChoice": "Igihindurwa wifuza",
+  "monthly": "Ukwezi",
+  "yearly": "Umwaka",
+  "cashMethod": "Amafaranga y’intoki (umukozi)",
+  "reqReview": "Icyifuzo cyawe kiracuyeshwa. Tuzakumenyesha nyuma y’igenzura.",
+  "reqValidated": "Kwishura kwawe kwemewe. Kwiyandikisha kwawe kuri gukora.",
+  "reqStatus": "Imimerere y’icyifuzo:"
 }

@@ -2,6 +2,7 @@
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
+from django.views.decorators.csrf import ensure_csrf_cookie
 
 
 def _context(request=None, extra=None):
@@ -21,7 +22,10 @@ def accueil(request):
     return render(request, "recherche.html", _context(request))
 
 
+@ensure_csrf_cookie
 def espace_pharmacie(request):
+    # Pose le cookie csrftoken (non HttpOnly) : le JS le renvoie en X-CSRFToken
+    # sur chaque écriture (POST/PATCH), conformément au contrat d'API.
     return render(request, "espace_pharmacie.html", _context(request))
 
 
@@ -75,6 +79,7 @@ def admin_audit_page(request):
     }))
 
 
+@ensure_csrf_cookie
 def administration(request):
     """Espace admin réservé à is_staff (aucune comparaison d'email en dur)."""
     if not request.user.is_authenticated:
