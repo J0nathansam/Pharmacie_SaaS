@@ -36,7 +36,9 @@ def index_legales(request):
 def administration(request):
     """Espace admin réservé à is_staff (aucune comparaison d'email en dur)."""
     if not request.user.is_authenticated:
-        return HttpResponse(status=401)
+        # Pas de session : on renvoie une page explicite avec le bouton Google
+        # au lieu d'un 401 vide (qui ressemblait a une page verte sans texte).
+        return render(request, "admin_acces.html", _context(request), status=401)
     if not request.user.is_staff:
         return HttpResponse(status=403)
     from apps.payments.models import Payment
