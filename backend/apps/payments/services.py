@@ -18,13 +18,21 @@ def next_receipt_number():
 
 @transaction.atomic
 def validate_payment(payment, validator, reason=""):
-    """Valide un paiement, émet un reçu et active l'abonnement."""
+    """Valide un paiement, émet un reçu et active l'abonnement.
+
+    Idempotent : un paiement déjà validé n'émet pas de second reçu et ne
+    prolonge pas une deuxième fois l'abonnement.
+    """
+    if payment.status == Payment.Status.VALIDATED:
+        return payment
     payment.status = Payment.Status.VALIDATED
     payment.validator = validator
     payment.validated_at = timezone.now()
     payment.reason = reason
     payment.save(update_fields=["status", "validator", "validated_at", "reason"])
-    Receipt.objects.create(payment=payment, number=next_receipt_number())
+    Receipt.objects.get_or_create(
+        payment=payment, defaults={"number": next_receipt_number()}
+    )
     subscription = payment.subscription
     # D4 : on prolonge sans perdre les jours restants.
     base = max(subscription.ends_at, timezone.now())

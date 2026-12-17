@@ -35,6 +35,8 @@ def _subscription(pharmacy, days_left, grace_days=7, status=Subscription.Status.
     plan, _ = Plan.objects.get_or_create(
         code="mensuel", defaults={"price_bif": 25000, "duration_days": 30}
     )
+    # La fixture globale crée un abonnement actif : on le remplace par le nôtre.
+    Subscription.objects.filter(pharmacy=pharmacy).delete()
     return Subscription.objects.create(
         pharmacy=pharmacy, plan=plan,
         starts_at=timezone.now() - timedelta(days=40),
