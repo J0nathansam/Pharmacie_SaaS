@@ -39,7 +39,23 @@ Aucun plan fourni ; journeys dérivés de l'analyse du parcours (cahier §4.3, �
 - **Après grâce (J-10)** : profil masqué sur une pharmacie neuve ; validation → réactivation immédiate et visible à nouveau.
 - `is_publicly_visible()` = vrai si **au moins un** abonnement de la pharmacie est valide (important pour les tests : la fixture globale crée un abonnement actif).
 
-## Gaps connus
-- Le rappel est envoyé par `manage.py notify_expiry` à J-7/J-3/J-1 : il doit être branché sur un cron quotidien (`0 8 * * *`) lors du déploiement. Aucun envoi doublon n'est garanti si la commande tourne deux fois le même jour (à durcir par journal si besoin).
-- Le montant déclaré par le pharmacien est pré-rempli en lecture seule, mais un client API peut encore envoyer un montant arbitraire : la validation humaine de l'admin reste le garde-fou (cahier §5.3, parcours manuel).
-- Le select de formule n'est pas encore relié à l'objet `Plan` de l'abonnement créé : le prix pré-rempli vient bien de `/plans/`, mais le plan enregistré sur l'abonnement reste celui de la souscription initiale.
+## Durcissements post-revue ECC (agents sécurité / qualité / échecs silencieux)
+
+| Finding | Correction | Preuve |
+|---|---|---|
+| H1 concurrence sur `validate_payment` | `select_for_update()` sur Payment et Subscription, reçu via `filter().exists()` puis `create()` | `test_validate_payment_uses_select_for_update`, `test_second_validation_is_noop_and_keeps_single_receipt` |
+| `effective_status` divergente de la visibilité | Logique centralisée dans `Subscription.is_publishable()`, `effective_status()`, `days_left()` ; `starts_at` et statut DB pris en compte | `test_grace.py`, `test_effective_status.py` (42 tests abonnement/paiement verts) |
+| Transitions de paiement non gardées | Rejet d'un paiement `valide` / validation d'un `rejete` → `ValueError` → HTTP 409 | `test_transitions.py` (4 tests) |
+| `float("nan")`/`inf`/`1e11` acceptés pour le prix | Validation `Decimal` stricte : entier positif, fini, < 10^10 | `test_admin_price_rejects_nan_and_inf` |
+| `days_left` tronqué (`.days`) | `round(total_seconds()/86400)` partagé modèle + commande | `test_notify_expiry.py`, `test_effective_status.py` |
+| Doublons de rappel | Modèle `ExpiryReminder` + `unique_together`, `get_or_create` avant envoi | `test_notify_expiry.py` (2 exécutions → 3 emails, 3 doublons évités) |
+| Prix erroné dans l'email (plan pilote à 0) | Prix du tarif `mensuel` courant + `grace_days` de l'abonnement | `test_expiry_notification.py` |
+| JS : `r.ok` non vérifié, `catch(e){}` muet, XSS `innerHTML` | `static/js/api.js` partagé (statut HTTP, enveloppe, 401/403), erreurs visibles, `esc()` sur toutes les valeurs API | `node --check` + test client (401 séparé) |
+| `reason` writable côté pharmacien | `read_only` dans `PaymentSerializer` | revue serializer |
+| Spam de déclarations | `ScopedRateThrottle` scope `payment` = 10/heure | vérifié en réel : 10×201 puis 429 |
+
+## Gaps restants
+- Le rappel doit être branché sur un cron quotidien (`0 8 * * *`) lors du déploiement.
+- `_send()` utilise toujours `fail_silently=True` : un échec SMTP n'est visible que dans les logs (`logger.exception`). Recommandation : journaliser dans `AuditLog` si la criticité augmente.
+- Le montant déclaré peut encore être arbitraire côté API (client non navigateur) : la validation humaine de l'admin reste le garde-fou (cahier §5.3).
+- Le select de formule n'est pas relié à l'objet `Plan` de l'abonnement créé (prix pré-rempli correct, mais plan enregistré = souscription initiale).

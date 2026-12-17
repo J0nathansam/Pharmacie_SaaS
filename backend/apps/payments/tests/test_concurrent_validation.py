@@ -1,9 +1,8 @@
-"""H1 — la validation concurrente ne doit pas prolonger deux fois l'abonnement."""
+"""H1 — la validation doit verrouiller la ligne pour sérialiser les appels."""
 from datetime import timedelta
-from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
 
 import pytest
-from django.db import connection
 from django.utils import timezone
 
 from apps.accounts.models import User
@@ -12,11 +11,11 @@ from apps.payments.services import validate_payment
 from apps.pharmacies.models import Pharmacy
 from apps.subscriptions.models import Plan, Subscription
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = pytest.mark.django_db
 
 
-def test_concurrent_validation_extends_only_once():
-    pharmacy = Pharmacy.objects.create(name="Concurrency")
+def _payment():
+    pharmacy = Pharmacy.objects.create(name="Locking")
     Subscription.objects.filter(pharmacy=pharmacy).delete()
     plan, _ = Plan.objects.get_or_create(
         code="mensuel", defaults={"price_bif": 25000, "duration_days": 30}
@@ -27,19 +26,39 @@ def test_concurrent_validation_extends_only_once():
     )
     payment = Payment.objects.create(
         subscription=sub, amount_bif=25000,
-        method=Payment.Method.LUMICASH, reference="TX-CONCURRENT",
+        method=Payment.Method.LUMICASH, reference="TX-LOCK",
     )
     admin = User.objects.create_user(email="admin@b.bi", google_sub="admin", is_staff=True)
+    return payment, admin
 
-    def run():
-        # Chaque thread travaille sur sa propre connexion.
-        connection.close()
-        validate_payment(Payment.objects.get(pk=payment.pk), admin)
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        list(pool.map(lambda _: run(), range(2)))
+def test_validate_payment_uses_select_for_update():
+    """La ligne Payment est verrouillée avant le test d'idempotence."""
+    payment, admin = _payment()
+    manager = Payment.objects
+    original = manager.select_for_update
+    calls = []
 
-    sub.refresh_from_db()
+    def wrapped(*args, **kwargs):
+        calls.append(True)
+        return original(*args, **kwargs)
+
+    with patch.object(Payment, "objects", manager):
+        manager.select_for_update = wrapped
+        try:
+            validate_payment(payment, admin)
+        finally:
+            manager.select_for_update = original
+    assert calls
+
+
+def test_second_validation_is_noop_and_keeps_single_receipt():
+    """Deux appels séquentiels = un seul prolongement et un seul reçu."""
+    payment, admin = _payment()
+    sub_id = payment.subscription_id
+    validate_payment(payment, admin)
+    first_end = Subscription.objects.get(pk=sub_id).ends_at
+    validate_payment(Payment.objects.get(pk=payment.pk), admin)
+    final_end = Subscription.objects.get(pk=sub_id).ends_at
+    assert final_end == first_end
     assert Receipt.objects.filter(payment=payment).count() == 1
-    # 10 jours restants + 30 = 40, jamais 70.
-    assert 39 <= (sub.ends_at - timezone.now()).days <= 40

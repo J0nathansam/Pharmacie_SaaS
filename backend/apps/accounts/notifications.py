@@ -56,7 +56,7 @@ def notify_admin_new_payment(payment):
     )
 
 
-def notify_pharmacist_expiry(pharmacy, days_left, price_bif):
+def notify_pharmacist_expiry(pharmacy, days_left, price_bif, grace_days=7):
     """Rappel d'échéance : invite le pharmacien à renouveler avant masquage."""
     owner = pharmacy.memberships.filter(
         role="titulaire"
@@ -67,8 +67,8 @@ def notify_pharmacist_expiry(pharmacy, days_left, price_bif):
         subject="[Pharmacie SaaS] Votre abonnement arrive à échéance",
         message=(
             f"Bonjour,\n\nL'abonnement de « {pharmacy.name} » expire dans "
-            f"{days_left} jour(s). Passé ce délai, une période de grâce de 7 jours "
-            "s'applique, puis votre profil sera masqué des résultats.\n\n"
+            f"{days_left} jour(s). Passé ce délai, une période de grâce de "
+            f"{grace_days} jours s'applique, puis votre profil sera masqué des résultats.\n\n"
             f"Pour renouveler, connectez-vous à votre espace et déclarez votre "
             f"paiement de {price_bif} FBu. Le montant est pré-rempli selon la "
             f"formule choisie (mensuel ou annuel).\n\n"

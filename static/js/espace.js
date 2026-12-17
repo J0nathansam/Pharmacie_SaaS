@@ -3,20 +3,12 @@ let T={},U={},D={},L="fr";
 async function loadI18n(lang){const r=await fetch("/i18n/"+lang+"/");if(!r.ok)return;const d=await r.json();T=d;U=d;D=d;L=lang;}
 // Données réelles chargées depuis l'API — plus aucun stock fictif ni date simulée.
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const API="/api/v1/";
 let auth=0,items=[],catalog=[],pays=[],preview=null,plans=[];
 const t=k=>T[k]||"",nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(),nf=v=>new Intl.NumberFormat(L).format(v);
 const mn=id=>{const m=catalog.find(x=>String(x.id)===String(id));return m?m.name:"#"+id};
-// CSRF : cookie lisible par le JS (non HttpOnly), envoyé sur toute écriture.
-function csrfToken(){const m=document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);return m?decodeURIComponent(m[1]):""}
-const errMsg=e=>typeof e==="string"?e:(e&&e.message)||"";
-async function api(path,options={}){
-  const method=(options.method||"GET").toUpperCase();
-  const headers={"Content-Type":"application/json",...(options.headers||{})};
-  if(["POST","PATCH","PUT","DELETE"].includes(method))headers["X-CSRFToken"]=csrfToken();
-  const r=await fetch(API+path,{credentials:"same-origin",headers,...options});
-  return r.json()
-}
+// client partagé (api.js) : vérifie r.ok, enveloppe et erreurs 401/403.
+const api=(path,options={})=>requestApi(path,(options.method||"GET").toUpperCase(),
+  options.body!==undefined?JSON.parse(options.body):undefined);
 async function loadPlans(){const d=await api("subscriptions/plans/");if(d.success)plans=d.data||[];applyPlanPrice()}
 function applyPlanPrice(){const chosen=plans.find(p=>p.code===$("#pl").value);$("#am").value=chosen?chosen.price_bif:""}
 async function loadAll(){
@@ -27,7 +19,7 @@ async function loadAll(){
   if(p.opening_hour)$("#f5").value=p.opening_hour;$("#f6").value=p.closing_hour||"";$("#f7").checked=!!p.on_duty;$("#f8").checked=!!p.show_prices;
   const s=sub.data;
   if(s&&s.plan){
-    $("#ai").innerHTML="<strong>"+t("plan")+" : "+s.plan+"</strong><br>"+t("exp")+" "+new Date(s.ends_at).toLocaleDateString(L,{dateStyle:"long"})+" ("+s.days_left+" j)";
+    $("#ai").innerHTML="<strong>"+esc(t("plan"))+" : "+esc(s.plan)+"</strong><br>"+esc(t("exp"))+" "+new Date(s.ends_at).toLocaleDateString(L,{dateStyle:"long"})+" ("+(Number.isFinite(s.days_left)?s.days_left:"—")+" j)";
   }else $("#ai").innerHTML="<strong>"+t("plan")+" : "+t("pilot")+"</strong>";
   // Message de suivi : échéance (grace / expiré) puis état de la demande.
   const pm=$("#pmsg");
@@ -45,7 +37,7 @@ async function loadAll(){
     parts.push(t(s.pending_payment?"reqReview":s.payment_status==="valide"?"reqValidated":"reqStatus")+" "+s.payment_status);
   }
   pm.hidden=parts.length===0;
-  if(parts.length){pm.className="st "+(s&&s.effective_status==="active"?"ok":"ck");pm.innerHTML=parts.join("<br>")}
+  if(parts.length){pm.className="st "+(s&&s.effective_status==="active"?"ok":"ck");pm.innerHTML=parts.map(esc).join("<br>")}
   status();rows();hist();view()
 }
 function status(){const n=items.filter(x=>x.available).length;$("#kp").innerHTML="<div><b>"+n+"</b>"+t("k1")+"</div><div><b>"+(items.length-n)+"</b>"+t("k2")+"</div><div><b>"+items.length+"</b>"+t("k3")+"</div>";
@@ -53,7 +45,7 @@ if(!items.length){$("#stt").className="stt";$("#stt").innerHTML=t("hint2");retur
 const newest=Math.min(...items.map(x=>(Date.now()-new Date(x.last_confirmed_at))/864e5)),k=newest<=2?"ok":newest<=7?"ck":"no";
 $("#stt").className="stt "+k;$("#stt").innerHTML="<strong>"+t("vis")+" "+t("s"+k)+"</strong>";}
 async function touch(){const d=await api("pharmacies/me/stocks/confirm-all/",{method:"POST",body:"{}"});if(d.success){$("#msg").textContent=t("done");loadAll()}}
-function rows(){const q=nn($("#sq").value);$("#sl").innerHTML=items.filter(x=>!q||nn(mn(x.medicine_id)).includes(q)).map(x=>`<li class="it"><div><strong>${mn(x.medicine_id)}</strong></div><div class="ct"><button type="button" class="sb" data-k="${x.id}" data-v="1" aria-pressed="${x.available}">${t("av")}</button><button type="button" class="sb r" data-k="${x.id}" data-v="0" aria-pressed="${!x.available}">${t("out")}</button><label class="pl">${t("pr")}<input class="pi" type="number" min="0" inputmode="numeric" data-k="${x.id}" value="${x.price_bif||""}"></label></div></li>`).join("")}
+function rows(){const q=nn($("#sq").value);$("#sl").innerHTML=items.filter(x=>!q||nn(mn(x.medicine_id)).includes(q)).map(x=>`<li class="it"><div><strong>${esc(mn(x.medicine_id))}</strong></div><div class="ct"><button type="button" class="sb" data-k="${x.id}" data-v="1" aria-pressed="${x.available}">${t("av")}</button><button type="button" class="sb r" data-k="${x.id}" data-v="0" aria-pressed="${!x.available}">${t("out")}</button><label class="pl">${t("pr")}<input class="pi" type="number" min="0" inputmode="numeric" data-k="${x.id}" value="${x.price_bif||""}"></label></div></li>`).join("")}
 function hist(){const u=$("#ph");u.innerHTML="";pays.forEach(p=>{const li=document.createElement("li"),a=document.createElement("div"),b=document.createElement("p");li.className="card";a.textContent=p.method+" · "+nf(p.amount_bif)+" FBu · "+p.reference;b.className="st "+(p.status==="valide"?"ok":"ck");b.textContent=p.status;li.append(a,b);u.prepend(li)})}
 function view(){const h=location.hash.slice(1),v=auth?(["stock","profil","abonnement"].includes(h)?h:"stock"):"connexion";$("#connexion").hidden=!!auth;$("#app").hidden=!auth;["stock","profil","abonnement"].forEach(k=>$("#p-"+k).hidden=k!=v);$$(".tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")=="#"+v?"page":"false"))}
 function lang(){document.documentElement.lang=L;$$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$$(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==L));applyPlanPrice();status();rows();hist();$("#msg").textContent="";$("#pm").textContent="";view()}
@@ -77,7 +69,7 @@ $("#cf").onclick=touch;
 $("#sq").oninput=rows;
 $("#sl").onclick=async e=>{const b=e.target.closest(".sb");if(!b)return;const d=await api("pharmacies/me/stocks/"+b.dataset.k+"/",{method:"PATCH",body:JSON.stringify({available:b.dataset.v==="1"})});if(d.success){b.parentNode.querySelectorAll(".sb").forEach(x=>x.setAttribute("aria-pressed",x==b));$("#msg").textContent=t("done")}};
 $("#sl").oninput=async e=>{if(e.target.matches(".pi")){await api("pharmacies/me/stocks/"+e.target.dataset.k+"/",{method:"PATCH",body:JSON.stringify({price_bif:+e.target.value||null})});$("#msg").textContent=""}};
-$("#imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append("file",f);const r=await fetch(API+"pharmacies/me/stocks/import/preview/",{method:"POST",body:fd,credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}}),d=await r.json();if(!d.success){$("#msg").textContent=t("perr");return}const v=d.data;let ok=v.valid_rows,ko=v.errors.length;
+$("#imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append("file",f);const r=await fetch(API_BASE+"pharmacies/me/stocks/import/preview/",{method:"POST",body:fd,credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}});if(!r.ok){$("#msg").textContent=errMsg(await r.json().catch(()=>({})))||t("perr");return}const d=await r.json();if(!d.success){$("#msg").textContent=t("perr");return}const v=d.data;let ok=v.valid_rows,ko=v.errors.length;
 const apply=confirm(ok+" "+t("imres")+" "+ko+"?");if(apply){const a=await api("pharmacies/me/stocks/import/apply/",{method:"POST",body:JSON.stringify({preview:v})});if(a.success)$("#msg").textContent=a.data.imported+" "+t("imres");loadAll()}};
 $("#qf").onsubmit=async e=>{e.preventDefault();const d=await api("pharmacies/me/",{method:"PATCH",body:JSON.stringify({name:$("#f1").value,address:$("#f2").value,phone:$("#f3").value,whatsapp:$("#f4").value,opening_hour:$("#f5").value,closing_hour:$("#f6").value,on_duty:$("#f7").checked,show_prices:$("#f8").checked})});$("#pm").textContent=d.success?t("saved"):errMsg(d.error)};
 $("#pl").onchange=applyPlanPrice;
@@ -94,7 +86,10 @@ addEventListener("hashchange",()=>{view();scrollTo(0,0)});
 (async()=>{
 await loadI18n("fr");
 lang();               // affiche les textes immediatement, avant toute API
-try{await loadPlans();await loadAll();}catch(e){}  // la connexion peut echouer (401) : sans gravite
+try{await Promise.all([loadPlans(),loadAll()]);}
+catch(e){ // 401 = session expirée (déjà géré dans api) ; toute autre erreur est visible.
+  if(!e.auth)$("#msg").textContent=errMsg(e)||t("loadError")||"Chargement impossible, rechargez la page."
+}
 lang();               // re-affiche avec les donnees reelles si chargees
 })();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/static/sw.js").catch(()=>{});

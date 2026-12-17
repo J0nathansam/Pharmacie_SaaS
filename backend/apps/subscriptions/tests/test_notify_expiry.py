@@ -52,6 +52,12 @@ def test_notify_expiry_sends_reminders_at_j7_j3_j1_only():
     assert recipients == sorted(["j7@b.bi", "j3@b.bi", "j1@b.bi"])
     assert "3 rappel(s) envoyé(s)" in out.getvalue()
 
+    # Rejouer la commande le même jour n'envoie aucun doublon.
+    out2 = StringIO()
+    call_command("notify_expiry", stdout=out2)
+    assert len(mail.outbox) == 3
+    assert "3 doublon(s) évité(s)" in out2.getvalue()
+
 
 def test_notify_expiry_is_silent_when_no_subscription_near_expiry():
     out = StringIO()

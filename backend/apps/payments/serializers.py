@@ -14,7 +14,7 @@ class PaymentSerializer(serializers.ModelSerializer):
             "id", "pharmacy_id", "subscription", "amount_bif", "method",
             "reference", "status", "validator", "validated_at", "reason", "created_at",
         ]
-        read_only_fields = ["id", "pharmacy_id", "subscription", "status", "validator", "validated_at", "created_at"]
+        read_only_fields = ["id", "pharmacy_id", "subscription", "status", "validator", "validated_at", "created_at", "reason"]
 
     def validate_amount_bif(self, value):
         if value <= 0:
