@@ -33,6 +33,48 @@ def index_legales(request):
     return render(request, "mentions_legales.html", _context(request))
 
 
+def _admin_guard(request):
+    if not request.user.is_authenticated:
+        return render(request, "admin_acces.html", _context(request), status=401)
+    if not request.user.is_staff:
+        return HttpResponse(status=403)
+    return None
+
+
+def admin_pharmacies_page(request):
+    """Page HTML : liste des pharmacies ou message explicite si vide."""
+    denied = _admin_guard(request)
+    if denied:
+        return denied
+    from apps.pharmacies.models import Pharmacy
+
+    items = list(Pharmacy.objects.values("id", "name", "status"))
+    return render(request, "admin_liste.html", _context(request, {
+        "titre": "Toutes les pharmacies",
+        "lignes": [f"{p['name']} — {p['status']}" for p in items],
+        "message_vide": "Aucun pharmacien n'est encore enregistré.",
+    }))
+
+
+def admin_audit_page(request):
+    """Page HTML : journal d'audit ou message explicite si vide."""
+    denied = _admin_guard(request)
+    if denied:
+        return denied
+    from apps.audit.models import AuditLog
+
+    logs = AuditLog.objects.select_related("actor").order_by("-created_at")[:200]
+    lignes = [
+        f"{log.created_at:%d/%m/%Y %H:%M} — {log.action} — {log.object_type} {log.object_id}"
+        for log in logs
+    ]
+    return render(request, "admin_liste.html", _context(request, {
+        "titre": "Journal d'audit",
+        "lignes": lignes,
+        "message_vide": "Aucune opération enregistrée pour le moment.",
+    }))
+
+
 def administration(request):
     """Espace admin réservé à is_staff (aucune comparaison d'email en dur)."""
     if not request.user.is_authenticated:

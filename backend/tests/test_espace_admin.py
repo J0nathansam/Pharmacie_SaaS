@@ -34,8 +34,8 @@ def test_admin_page_ok_for_staff():
     assert response.status_code == 200
     content = response.content.decode()
     assert "Administration" in content
-    assert reverse("admin-pharmacies") in content
-    assert reverse("audit-log-list") in content
+    assert reverse("frontend-admin-pharmacies") in content
+    assert reverse("frontend-admin-audit") in content
 
 
 def test_callback_redirects_staff_to_admin():

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ titre }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/espace.css' %}">{% endblock %}
+{% block content %}
+<main>
+<section id="admin">
+<h1>{{ titre }}</h1>
+{% if lignes %}
+<ul>
+{% for ligne in lignes %}<li class="card">{{ ligne }}</li>{% endfor %}
+</ul>
+{% else %}
+<p class="card">{{ message_vide }}</p>
+{% endif %}
+<p><a class="b o" href="{% url 'frontend-admin' %}">Retour à l'administration</a></p>
+</section>
+</main>
+{% endblock %}

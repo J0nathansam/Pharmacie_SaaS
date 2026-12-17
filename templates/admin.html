@@ -25,8 +25,8 @@
 {% endfor %}
 </ul>
 
-<p><a class="b o" href="/api/v1/admin/pharmacies/" data-i="adminPharmaciesLink">Voir toutes les pharmacies</a></p>
-<p><a class="b o" href="{{ audit_url }}" data-i="auditLink">Journal d’audit</a></p>
+<p><a class="b o" href="{% url 'frontend-admin-pharmacies' %}" data-i="adminPharmaciesLink">Voir toutes les pharmacies</a></p>
+<p><a class="b o" href="{% url 'frontend-admin-audit' %}" data-i="auditLink">Journal d’audit</a></p>
 <p><a class="b o" href="{% url 'frontend-espace' %}" data-i="back">Retour</a></p>
 </section>
 </main>

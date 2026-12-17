@@ -20,6 +20,30 @@ def _admin():
     return c
 
 
+def test_html_pages_show_explicit_empty_message():
+    from django.test import Client
+
+    admin = User.objects.create_user(email="a@b.bi", google_sub="a", is_staff=True)
+    c = Client()
+    c.force_login(admin, backend="apps.accounts.backends.GoogleOIDCBackend")
+    r1 = c.get(reverse("frontend-admin-pharmacies"))
+    assert r1.status_code == 200
+    assert "Aucun pharmacien" in r1.content.decode()
+    r2 = c.get(reverse("frontend-admin-audit"))
+    assert r2.status_code == 200
+    assert "Aucune opération enregistrée pour le moment." in r2.content.decode()
+
+
+def test_html_pages_require_staff():
+    from django.test import Client
+
+    c = Client()
+    assert c.get(reverse("frontend-admin-pharmacies")).status_code == 401
+    u = User.objects.create_user(email="p@b.bi", google_sub="p")
+    c.force_login(u, backend="apps.accounts.backends.GoogleOIDCBackend")
+    assert c.get(reverse("frontend-admin-audit")).status_code == 403
+
+
 def test_ok_accepts_optional_message():
     from apps.accounts.views import ok
 
