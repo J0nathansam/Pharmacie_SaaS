@@ -10,24 +10,24 @@
 <main>
 <section id="accueil">
 <div class="zone zone-patient">
-<p class="zone-label" data-i="zonePatientLabel"></p>
-<h1 data-i="h1"></h1>
-<div class="tabs" role="group"><button type="button" data-m="med" data-i="tm"></button><button type="button" data-m="ph" data-i="tp"></button></div>
+<p class="zone-label" data-i="zonePatientLabel">Espace patient</p>
+<h1 data-i="h1">Trouvez la pharmacie de Bujumbura qui a votre médicament.</h1>
+<div class="tabs" role="group"><button type="button" data-m="med" data-i="tm">Médicament</button><button type="button" data-m="ph" data-i="tp">Pharmacie</button></div>
 <form id="f" novalidate>
-<label for="q" id="lq"></label>
-<div class="row"><input id="q" list="dl" autocomplete="off" enterkeyhint="search"><button class="b o" type="button" id="add" data-i="add"></button></div>
+<label for="q" id="lq">Nom du médicament</label>
+<div class="row"><input id="q" list="dl" autocomplete="off" enterkeyhint="search"><button class="b o" type="button" id="add" data-i="add">Ajouter un médicament</button></div>
 <datalist id="dl"></datalist>
 <p class="err" id="err" role="alert"></p>
 <ul id="tags" aria-live="polite"></ul>
-<button class="b" type="submit"><svg class="i" aria-hidden="true"><use href="#s"/></svg><span data-i="go"></span></button>
+<button class="b" type="submit"><svg class="i" aria-hidden="true"><use href="#s"/></svg><span data-i="go">Chercher</span></button>
 </form>
-<p class="hint" data-i="hint"></p>
+<p class="hint" data-i="hint">Ajoutez chaque médicament de votre ordonnance, puis lancez la recherche.</p>
 </div>
 <div class="zone zone-pro">
-<p class="zone-label" data-i="zoneProLabel"></p>
-<h2 data-i="zoneProTitle"></h2>
-<p class="hint" data-i="regHint"></p>
-<a class="b o" href="{% url 'frontend-espace' %}" id="reg-pharmacie" data-i="regTitle"></a>
+<p class="zone-label" data-i="zoneProLabel">Espace pharmacien</p>
+<h2 data-i="zoneProTitle">Vous êtes pharmacien ?</h2>
+<p class="hint" data-i="regHint">Connectez-vous avec Google, puis complétez le profil de votre pharmacie dans votre espace. Réservé aux professionnels, pas aux patients.</p>
+<a class="b o" href="{% url 'frontend-espace' %}" id="reg-pharmacie" data-i="regTitle">Enregistrer ma pharmacie</a>
 </div>
 </section>
 <section id="resultats" hidden>
