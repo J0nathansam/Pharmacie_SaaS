@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Espace pharmacie{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/espace.css' %}">{% endblock %}
+{% block content %}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="x" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="var(--g)"/><path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="var(--on)"/></symbol><symbol id="v" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol></svg>
+<header><span class="brand"><svg class="lg" aria-hidden="true"><use href="#x"/></svg><span data-i="br"></span></span><div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button><button type="button" data-l="rn">RN</button></div></header>
+<div class="ps" data-i="ps"></div>
+<p class="note" data-i="demo" hidden></p>
+<main>
+<section id="connexion">
+<h1 data-i="h1c">Connexion à votre espace</h1>
+<p class="hint">Google vérifie votre identité — aucun mot de passe n'est stocké. Cliquez sur le bouton ci-dessous, puis saisissez votre adresse email dans la fenêtre Google qui s'ouvrira.</p>
+<div id="gbtn"></div>
+<button class="b" type="button" id="gsubmit" data-i="si" hidden>Se connecter</button>
+<form id="lf" novalidate></form>
+</section>
+<section id="app" hidden>
+<div class="bar"><div><strong id="pn"></strong> <span class="chip"><svg class="i" aria-hidden="true"><use href="#v"/></svg><span data-i="vf"></span></span></div><button class="b o" type="button" id="out" data-i="so" style="margin:0"></button></div>
+<nav class="tabs" aria-label="Menu"><a href="#stock" data-i="n1"></a><a href="#profil" data-i="n2"></a><a href="#abonnement" data-i="n3"></a>{% if is_staff %}<a href="/administration/" data-i="adminLink"></a>{% endif %}</nav>
+<div id="p-stock">
+<div class="kp" id="kp"></div>
+<div class="stt" id="stt"></div>
+<p class="hint" data-i="rule"></p>
+<div class="act"><button class="b" type="button" id="cf" data-i="cf" style="margin:0"></button></div>
+<p id="msg" role="status" class="st ok"></p>
+<label for="imp" data-i="imp"></label><input id="imp" type="file" accept=".csv,.txt"><p class="hint" data-i="impH"></p>
+<label for="sq" data-i="sq"></label><input id="sq" type="search" autocomplete="off">
+<ul id="sl"></ul>
+</div>
+<div id="p-profil" hidden>
+<h2 data-i="n2"></h2>
+<form id="qf" novalidate>
+<label for="f1" data-i="f1"></label><input id="f1">
+<label for="f2" data-i="f2"></label><input id="f2">
+<label for="f3" data-i="f3"></label><input id="f3" type="tel">
+<label for="f4">WhatsApp</label><input id="f4" type="tel">
+<div class="row2"><div><label for="f5" data-i="f5"></label><input id="f5" type="time" value="08:00"></div><div><label for="f6" data-i="f6"></label><input id="f6" type="time" value="20:00"></div></div>
+<label class="cb"><input type="checkbox" id="f7"><span data-i="f7"></span></label>
+<label class="cb"><input type="checkbox" id="f8" checked><span data-i="f8"></span></label>
+<button class="b" type="submit" data-i="save"></button>
+</form>
+<p id="pm" role="status" class="st ok"></p>
+</div>
+<div id="p-abonnement" hidden>
+<h2 data-i="n3"></h2>
+<div class="stt ok" id="ai"></div>
+<p id="pmsg" role="status" class="st" hidden></p>
+<h3 data-i="pay"></h3>
+<p data-i="cash"></p>
+<form id="pf" novalidate>
+<label for="pl" data-i="planChoice"></label>
+<select id="pl">
+<option value="mensuel" data-i="monthly"></option>
+<option value="annuel" data-i="yearly"></option>
+</select>
+<label for="mt" data-i="meth"></label>
+<select id="mt">
+<option value="especes" data-i="cashMethod"></option>
+<option value="lumicash">Lumicash</option>
+<option value="ecocash">EcoCash</option>
+</select>
+<label for="am" data-i="amt"></label><input id="am" type="number" min="0" step="1" inputmode="numeric" readonly>
+<label for="rf" data-i="ref"></label><input id="rf" autocomplete="off">
+<p class="err" id="pe" role="alert"></p>
+<button class="b" type="submit" data-i="decl" style="margin-top:0"></button>
+</form>
+<h3 data-i="hist"></h3>
+<ul id="ph"></ul>
+</div>
+</section>
+</main>
+
+{% endblock %}
+{% block extra_script %}<script src="{% static 'js/api.js' %}"></script><script src="{% static 'js/espace.js' %}"></script>{% endblock %}

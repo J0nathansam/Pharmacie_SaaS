@@ -1,0 +1,244 @@
+SaaS pharmacies Bujumbura : plan de
+création
+Préparé pour Sam · 8 décembre 2026 · Version 1
+Les prix, délais et seuils de ce document sont des propositions de départ. Ils sont à ajuster
+après les visites en pharmacie.
+1. Description du projet
+Problème. Un patient avec une ordonnance peut devoir passer de pharmacie en
+pharmacie pour trouver ses médicaments, sans connaître la disponibilité ni le prix à
+l’avance.
+Solution. Une application web où le patient tape un ou plusieurs médicaments, voit
+quelles pharmacies les déclarent disponibles, puis choisit où aller ou qui appeler.
+UtilisateurCe qu’il faitCe qu’il paie
+PatientCherche, compare, appelle, se
+rend sur placeRien pour l’application. Il paie
+ses médicaments à la
+pharmacie, en espèces s’il le
+souhaite
+Pharmacie ou hôpital
+avec pharmacieTient son profil et son stock à
+jourUn abonnement, en espèces
+ou en ligne
+Administrateur (nous)Vérifie les pharmacies, valide
+les paiements, assisteLes frais techniques
+Hors du projet : vente en ligne de médicaments, livraison, conseil médical et conservation
+des ordonnances.
+2. Fonctionnalités de la première version
+Patient, sans création de compte
+Recherche d’un ou plusieurs médicaments, ou d’une pharmacie par son nom.
+Résultats classés selon le nombre de médicaments trouvés et la distance.
+Profil de la pharmacie : adresse, carte, horaires, garde, téléphone, WhatsApp,
+itinéraire.
+Date de dernière mise à jour et prix, si la pharmacie accepte de l’afficher.
+1/9Pharmacie
+Inscription, puis validation par l’administrateur.
+Stock avec un bouton Disponible ou Rupture par médicament.
+Import d’un fichier Excel ou CSV.
+Bouton « Mon stock est toujours exact » pour tout confirmer en un geste.
+Suivi de l’abonnement et des reçus.
+Administrateur
+Validation et suspension des pharmacies.
+Catalogue des médicaments et de leurs synonymes.
+Enregistrement des paiements et activation des abonnements.
+Liste anonyme des médicaments cherchés mais introuvables.
+Plus tard : kirundi et swahili, alerte de retour en stock, liaison avec les logiciels de caisse.
+3. Parcours et règles
+Patient : il ouvre l’application, saisit ses médicaments, autorise sa position ou choisit son
+quartier, compare les résultats, appelle pour confirmer, puis se déplace.
+Pharmacie : elle s’inscrit, fournit son autorisation d’exercer, est validée, choisit une
+formule, importe son stock, puis le met à jour chaque jour.
+SituationCe que fait le système
+Stock confirmé depuis 2 jours au plusAffiche « Mis à jour récemment »
+Stock confirmé depuis 3 à 7 joursAffiche « À confirmer par téléphone » et classe plus
+bas
+Plus de 7 joursRetire ces médicaments des résultats et prévient
+la pharmacie
+Abonnement expiré7 jours de délai, puis le profil est masqué
+Médicament sur ordonnanceAffiche la mention « Sur ordonnance »
+Aucune pharmacie ne peut payer pour être mieux classée. La confiance des patients en
+dépend.
+2/94. Abonnements et paiements
+FormulePrix proposéDurée
+PiloteGratuit2 mois
+MensuelleÉquivalent d’environ 10 $, fixé en francs burundais1 mois
+AnnuelleLe prix de 10 mois12 mois
+En espèces : un agent encaisse, remet un reçu numéroté et enregistre le paiement.
+L’abonnement est alors activé.
+En ligne : la pharmacie envoie le montant par Lumicash ou EcoCash, puis saisit la
+référence de la transaction. L’administrateur vérifie que l’argent est bien arrivé sur son
+compte avant d’activer. Une capture d’écran seule ne suffit jamais.
+L’automatisation du paiement viendra ensuite, si un prestataire local propose une
+interface adaptée.
+Remboursement proposé : double paiement ou erreur de montant remboursés ; pour la
+formule annuelle, remboursement des mois non commencés.
+5. Design
+L’interface doit être claire au soleil, rapide sur un téléphone modeste et compréhensible
+sans formation.
+ÉlémentChoix
+Vert principal#0B6B4F
+Texte#14201C
+Fond#F7F9F8 et blanc
+À confirmerAmbre foncé #8F5500
+RuptureRouge #B3261E
+PoliceSource Sans 3, hébergée avec l’application
+BoutonsRectangles aux coins de 8 px, hauteur d’au moins
+44 px
+IcônesSVG simples accompagnées d’un libellé
+3/9Chaque statut est écrit en toutes lettres, pas seulement signalé par une couleur.
+ÉcranContenuAction principale
+AccueilTitre, champ de recherche, langueChercher
+RésultatsListe ou carte, médicaments trouvés, distanceVoir la pharmacie
+ProfilCoordonnées, horaires, stock cherché, dateAppeler
+StockRecherche, interrupteurs, importConfirmer le stock
+AbonnementFormule, échéance, reçusPayer
+AdministrationDemandes, paiements, catalogueValider
+Titre d’accueil : « Trouvez la pharmacie de Bujumbura qui a votre médicament. »
+Accueil
+[ Nom du médicament]Résultat
+Pharmacie (nom)
+[ + Ajouter un médicament]2 médicaments sur 2 · 800 m
+[ Chercher]Mis à jour récemment
+Ou chercher une pharmacie
+[ Appeler ]
+[ Itinéraire ]
+À bannir : faux avis, fausses statistiques, texte vague en haut de page, dégradés violets,
+boutons en pilule, emojis à la place des icônes, effets de curseur, animations de défilement
+exagérées, photos ou textes qui sentent l’IA, mention « made with AI » et tirets cadratins.
+Accessibilité : contraste élevé, texte alternatif pour chaque image utile, navigation au
+clavier.
+6. Architecture technique
+BesoinOutil proposé
+InterfaceReact, TypeScript, Vite
+Installation sur l’écran d’accueilPWA avec vite-plugin-pwa
+Languesi18next
+Base de données, comptes, APISupabase (PostgreSQL)
+Recherche tolérante aux fautesExtension pg_trgm
+DistanceExtension PostGIS
+CarteLeaflet et OpenStreetMap
+4/9BesoinOutil proposé
+ItinéraireLien vers Google Maps
+HébergementCloudflare Pages
+Code sourceGitHub
+Téléphone ou ordinateur (PWA)
+|-- charge l’interface depuis --> Cloudflare Pages
+|-- lit et écrit via ----------> API Supabase (règles d’accès)
+|--> base PostgreSQL
+TableChamps principaux
+pharmaciesnom, type, adresse, position, téléphone,
+WhatsApp, horaires, autorisation, statut
+comptesutilisateur, pharmacie, rôle
+medicamentsnom générique, nom commercial, forme, dosage,
+sur ordonnance
+synonymesmédicament, autre nom ou orthographe, langue
+stockspharmacie, médicament, disponible, prix, date de
+confirmation
+abonnementspharmacie, formule, début, fin, statut
+paiementsabonnement, montant, méthode, référence, reçu,
+validé par
+recherchesterme, nombre de résultats, jour (sans identité ni
+position)
+Recherche : reconnaître chaque médicament et son dosage, trouver les pharmacies
+validées et abonnées, écarter les stocks trop anciens, puis classer par nombre de
+médicaments trouvés, fraîcheur et distance.
+Sécurité : HTTPS ; règles d’accès pour qu’une pharmacie ne modifie que ses données ;
+double authentification pour l’administrateur ; historique des paiements ; limite du
+nombre de requêtes ; sauvegarde au moins chaque semaine.
+Application installable : sur Android, via « Installer l’application » dans Chrome. Sur iPhone,
+via Safari, Partager, puis « Sur l’écran d’accueil ». Une page d’aide montre ces étapes. Hors
+connexion, un stock ancien n’est jamais présenté comme actuel.
+5/97. Multilingue
+Français et anglais dès la première version, avec un sélecteur toujours visible.
+Langue du téléphone proposée à la première visite, français par défaut.
+Aucun texte écrit en dur : fichiers fr.json et en.json.
+Dates et prix formatés selon la langue.
+Noms des médicaments non traduits, mais reliés à leurs synonymes (paracétamol,
+paracetamol, acetaminophen).
+Pages légales disponibles dans les deux langues.
+8. Cadre légal et confidentialité
+À vérifier avant le lancement
+ABREMA : faut-il une autorisation pour publier des stocks et des prix ?
+Enregistrement de l’activité et obligations fiscales (API et OBR).
+Règles en vigueur sur les données personnelles, avec un juriste.
+Données collectées : pour le patient, la position seulement s’il l’accepte, sans la conserver,
+et des termes de recherche anonymes. Pour la pharmacie, uniquement son identité, ses
+contacts, son autorisation, son stock et ses paiements.
+PageContenu
+Politique de confidentialitéDonnées, raisons, durée, droits, contact
+Conditions d’utilisationObligations de chacun, stock indicatif, absence de
+conseil médical
+Politique de cookiesCookies utilisés et leur rôle
+Consentement aux cookiesAccepter ou refuser tout ce qui n’est pas
+indispensable
+RemboursementCas, délais, procédure
+9. Plan d’action
+PhaseSemainesTravailTerminé quand
+0. Validation1à3Visiter 10 pharmacies,
+contacter l’ABREMALa décision de continuer
+est prise
+6/9PhaseSemainesTravailTerminé quand
+1. Maquettes4à5Dessiner les écrans et les
+montrer3 pharmaciens les
+comprennent sans aide
+2. Développement6 à 17Construire la première
+versionLes parcours fonctionnent
+3. Tests18 à 19Téléphones variés, sécurité,
+languesPlus d’erreur bloquante
+4. Pilote20 à 2710 pharmacies gratuites
+dans une zoneLes objectifs du pilote
+sont atteints
+5. Lancement
+payant28 et
+aprèsAbonnements, nouvelles
+zonesLes frais sont couverts
+Découpage du développement, par blocs de 2 semaines
+1. Projet, base de données et connexion.
+2. Profil de pharmacie et gestion du stock.
+3. Catalogue et import Excel.
+4. Recherche et résultats.
+5. Carte, installation sur téléphone, français et anglais.
+6. Administration, abonnements, paiements et pages légales.
+10. Budget de départ (100 $)
+PosteCoût indicatif
+Nom de domaine, 1 an15 $
+Visites, transport, impressions30 $
+Réserve pour Supabase payant, environ 2 mois50 $
+Imprévus5$
+Hébergement et développement au début0 $ avec les offres gratuites
+L’offre gratuite de Supabase suffit pour développer, mais un projet inactif peut être mis en
+pause. Prévoir l’offre payante, environ 25 $ par mois, dès que de vraies pharmacies en
+dépendent. Vérifier les tarifs sur les sites officiels.
+7/9À 10 $ par abonnement, 3 pharmacies couvrent ces 25 $ et 30 pharmacies représentent
+300 $ par mois avant les autres frais.
+11. Risques
+RisqueRéponse
+Stock pas à jourConfirmation en un geste, rappels, retrait
+automatique
+Pharmacies qui refusent de payerTester le prix dès les visites, montrer les
+consultations de leur profil
+Refus d’afficher les prixPrix facultatif
+Pénurie généraleLe dire clairement au patient, sans inventer de
+résultat
+AutomédicationMention « Sur ordonnance », aucune
+recommandation
+Pharmacie non autoriséeVérification manuelle avant publication
+Connexion faiblePages légères, carte chargée à la demande
+12. Objectifs et suivi
+Pour continuer après les visites : au moins 6 pharmacies sur 10 acceptent la mise à jour
+quotidienne et au moins 3 se disent prêtes à payer.
+Pour passer au payant : 8 pharmacies pilotes sur 10 actives chaque semaine, 6 recherches
+sur 10 avec un résultat, et au moins 3 abonnements promis.
+Mises à jour : corrections urgentes tout de suite, améliorations une fois par mois,
+annoncées en français et en anglais. Les pharmacies n’ont rien à réinstaller.
+13. Visites en pharmacie
+Présentation en deux minutes
+Bonjour, je suis Sam, étudiant en informatique et gestion. Je prépare un outil qui
+permet à un patient de voir quelle pharmacie a son médicament, puis de vous appeler
+ou de venir chez vous. Vous indiquez seulement ce qui est disponible. Les deux
+premiers mois du test sont gratuits. Puis-je vous poser quelques questions ?
+8/91. Comment suivez-vous votre stock aujourd’hui ?
+2. Qui pourrait le mettre à jour chaque jour, et en combien de temps ?
+3. Accepteriez-vous d’afficher les prix ?
+4. Combien paieriez-vous par mois ?
+5. Préférez-vous payer en espèces ou par mobile money ?
+6. Qu’est-ce qui vous ferait refuser ?
+9/9
