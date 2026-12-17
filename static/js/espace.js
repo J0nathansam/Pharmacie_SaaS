@@ -27,16 +27,25 @@ async function loadAll(){
   if(p.opening_hour)$("#f5").value=p.opening_hour;$("#f6").value=p.closing_hour||"";$("#f7").checked=!!p.on_duty;$("#f8").checked=!!p.show_prices;
   const s=sub.data;
   if(s&&s.plan){
-    const days=Math.ceil((new Date(s.ends_at)-Date.now())/864e5);
-    $("#ai").innerHTML="<strong>"+t("plan")+" : "+s.plan+"</strong><br>"+t("exp")+" "+new Date(s.ends_at).toLocaleDateString(L,{dateStyle:"long"})+" ("+days+" j)";
+    $("#ai").innerHTML="<strong>"+t("plan")+" : "+s.plan+"</strong><br>"+t("exp")+" "+new Date(s.ends_at).toLocaleDateString(L,{dateStyle:"long"})+" ("+s.days_left+" j)";
   }else $("#ai").innerHTML="<strong>"+t("plan")+" : "+t("pilot")+"</strong>";
-  // Message de suivi de la demande : en cours d'examen / déjà validée.
+  // Message de suivi : échéance (grace / expiré) puis état de la demande.
   const pm=$("#pmsg");
+  let parts=[];
+  if(s){
+    if(s.effective_status==="grace"){
+      parts.push(t("expGrace")+" "+s.days_left+" "+t("days"));
+    }else if(s.effective_status==="expired"){
+      parts.push(t("expOver")+" "+(s.publicly_visible?t("expStill"):t("expHidden")));
+    }else if(s.effective_status==="suspended"){
+      parts.push(t("expSuspended"));
+    }
+  }
   if(s&&s.payment_status){
-    pm.hidden=false;
-    pm.className="st "+(s.payment_status==="valide"?"ok":s.pending_payment?"ck":"no");
-    pm.textContent=t(s.pending_payment?"reqReview":s.payment_status==="valide"?"reqValidated":"reqStatus")+" "+s.payment_status;
-  }else pm.hidden=true;
+    parts.push(t(s.pending_payment?"reqReview":s.payment_status==="valide"?"reqValidated":"reqStatus")+" "+s.payment_status);
+  }
+  pm.hidden=parts.length===0;
+  if(parts.length){pm.className="st "+(s&&s.effective_status==="active"?"ok":"ck");pm.innerHTML=parts.join("<br>")}
   status();rows();hist();view()
 }
 function status(){const n=items.filter(x=>x.available).length;$("#kp").innerHTML="<div><b>"+n+"</b>"+t("k1")+"</div><div><b>"+(items.length-n)+"</b>"+t("k2")+"</div><div><b>"+items.length+"</b>"+t("k3")+"</div>";

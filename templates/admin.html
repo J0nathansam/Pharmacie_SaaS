@@ -32,6 +32,17 @@
 {% endfor %}
 </ul>
 
+<h2 data-i="adminTarifs">Tarifs d’abonnement (BIF)</h2>
+<p class="hint" data-i="adminTarifsHint">Ces montants sont pré-remplis pour le pharmacien selon la formule qu’il choisit. Ils sont modifiables ici, en francs burundais.</p>
+<form id="tf" novalidate>
+  <div class="row2">
+    <div><label for="pm" data-i="monthlyPrice">Mensuel (FBu)</label><input id="pm" type="number" min="1" step="1" inputmode="numeric"></div>
+    <div><label for="pa" data-i="yearlyPrice">Annuel (FBu)</label><input id="pa" type="number" min="1" step="1" inputmode="numeric"></div>
+  </div>
+  <p class="st" id="tm" role="status"></p>
+  <button class="b" type="submit" data-i="saveTarifs" style="margin-top:0">Enregistrer les tarifs</button>
+</form>
+
 <p><a class="b o" href="{% url 'frontend-admin-pharmacies' %}" data-i="adminPharmaciesLink">Voir toutes les pharmacies</a></p>
 <p><a class="b o" href="{% url 'frontend-admin-audit' %}" data-i="auditLink">Journal d’audit</a></p>
 <p><a class="b o" href="{% url 'frontend-espace' %}" data-i="back">Retour</a></p>
