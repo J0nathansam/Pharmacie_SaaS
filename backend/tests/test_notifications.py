@@ -19,6 +19,14 @@ def _pharmacy(status=Pharmacy.Status.BROUILLON):
     return Pharmacy.objects.create(name="Pharmacie Test", status=status)
 
 
+def test_ok_preserves_empty_lists():
+    from apps.accounts.views import ok
+
+    assert ok([]) == {"success": True, "data": [], "error": None, "meta": {}}
+    assert ok({})["data"] == {}
+    assert ok(None)["data"] == {}
+
+
 def test_admin_email_setting_has_default():
     from django.conf import settings
 

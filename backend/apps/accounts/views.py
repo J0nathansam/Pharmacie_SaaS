@@ -23,8 +23,14 @@ from apps.accounts.throttling import EmailRateThrottle
 
 
 def ok(data=None):
-    """Enveloppe de réponse uniforme {success, data, error, meta}."""
-    return {"success": True, "data": data or {}, "error": None, "meta": {}}
+    """Enveloppe de réponse uniforme {success, data, error, meta}.
+
+    Une liste vide doit rester [] (pas {}), sinon les listes admin/search
+    deviennent inexploitables cote frontend.
+    """
+    if data is None:
+        data = {}
+    return {"success": True, "data": data, "error": None, "meta": {}}
 
 
 def fail(message, code="error"):
