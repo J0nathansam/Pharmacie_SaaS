@@ -117,5 +117,8 @@
   "adminEmpty": "Aucune demande en attente.",
   "auditLink": "Journal d’audit",
   "adminLink": "Administration",
-  "adminPharmaciesLink": "Voir toutes les pharmacies"
+  "adminPharmaciesLink": "Voir toutes les pharmacies",
+  "adminEmptyPharmacies": "Aucun pharmacien n'est encore enregistré.",
+  "adminEmptyPayments": "Aucune demande en attente.",
+  "adminEmptyAudit": "Aucune opération enregistrée pour le moment."
 }

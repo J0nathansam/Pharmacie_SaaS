@@ -118,7 +118,9 @@ class AdminPharmaciesView(_SessionMixin, APIView):
             )
         if not user.is_staff:
             return Response(fail("Accès refusé.", "forbidden"), status.HTTP_403_FORBIDDEN)
-        return Response(ok(list(Pharmacy.objects.values("id", "name", "status"))), status.HTTP_200_OK)
+        items = list(Pharmacy.objects.values("id", "name", "status"))
+        message = "Aucun pharmacien n'est encore enregistré." if not items else None
+        return Response(ok(items, message=message), status.HTTP_200_OK)
 
 
 class AdminPharmacyStatusView(_SessionMixin, APIView):

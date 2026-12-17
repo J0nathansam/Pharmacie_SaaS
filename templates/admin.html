@@ -12,7 +12,7 @@
 {% for p in pending_pharmacies %}
 <li class="card">{{ p.name }} — {{ p.status }}</li>
 {% empty %}
-<li class="card" data-i="adminEmpty">Aucune demande en attente.</li>
+<li class="card" data-i="adminEmptyPharmacies">Aucun pharmacien n'est encore enregistré.</li>
 {% endfor %}
 </ul>
 
@@ -21,7 +21,7 @@
 {% for pay in pending_payments %}
 <li class="card">{{ pay.reference }} — {{ pay.amount_bif }} FBu — {{ pay.status }}</li>
 {% empty %}
-<li class="card" data-i="adminEmpty">Aucune demande en attente.</li>
+<li class="card" data-i="adminEmptyPayments">Aucune demande en attente.</li>
 {% endfor %}
 </ul>
 

@@ -22,15 +22,17 @@ from apps.accounts.services import (
 from apps.accounts.throttling import EmailRateThrottle
 
 
-def ok(data=None):
+def ok(data=None, message=None):
     """Enveloppe de réponse uniforme {success, data, error, meta}.
 
     Une liste vide doit rester [] (pas {}), sinon les listes admin/search
-    deviennent inexploitables cote frontend.
+    deviennent inexploitables cote frontend. Un message explicite peut etre
+    fourni dans meta quand une liste est vide.
     """
     if data is None:
         data = {}
-    return {"success": True, "data": data, "error": None, "meta": {}}
+    meta = {"message": message} if message else {}
+    return {"success": True, "data": data, "error": None, "meta": meta}
 
 
 def fail(message, code="error"):

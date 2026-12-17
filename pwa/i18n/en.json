@@ -95,5 +95,8 @@
   "cbt": "This site uses necessary cookies. Do you also accept anonymous audience measurement, which stays off until you answer?",
   "no": "Decline",
   "up": "Updated:",
-  "fb": ""
+  "fb": "",
+  "adminEmptyPharmacies": "No pharmacist has been registered yet.",
+  "adminEmptyPayments": "No pending requests.",
+  "adminEmptyAudit": "No operations recorded yet."
 }

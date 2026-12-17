@@ -117,5 +117,8 @@
   "adminEmpty": "Nta cyifuzo gitegereje.",
   "auditLink": "Ibitabo by’ibikorwa",
   "adminLink": "Ubuyobozi",
-  "adminPharmaciesLink": "Raba farumasi zose"
+  "adminPharmaciesLink": "Raba farumasi zose",
+  "adminEmptyPharmacies": "Nta farumasi yanditswe ubu.",
+  "adminEmptyPayments": "Nta cyifuzo gitegereje.",
+  "adminEmptyAudit": "Nta bikorwa byanditswe ubu."
 }

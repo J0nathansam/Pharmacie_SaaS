@@ -29,7 +29,8 @@ class AuditLogListView(APIView):
             }
             for log in logs
         ]
-        return Response(ok(data), status=200)
+        message = "Aucune opération enregistrée pour le moment." if not data else None
+        return Response(ok(data, message=message), status=200)
 
 
 class AuditLogDetailView(APIView):

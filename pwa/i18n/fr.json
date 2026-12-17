@@ -95,5 +95,8 @@
   "cbt": "Ce site utilise les cookies nécessaires. Acceptez-vous aussi la mesure d’audience anonyme, désactivée tant que vous ne répondez pas ?",
   "no": "Refuser",
   "up": "Mise à jour :",
-  "fb": ""
+  "fb": "",
+  "adminEmptyPharmacies": "Aucun pharmacien n'est encore enregistré.",
+  "adminEmptyPayments": "Aucune demande en attente.",
+  "adminEmptyAudit": "Aucune opération enregistrée pour le moment."
 }

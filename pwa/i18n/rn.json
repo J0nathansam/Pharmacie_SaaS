@@ -95,5 +95,8 @@
   "cbt": "Uru rubuga rukoresha cookies zikenewe gusa. Wemera kandi ukubara abaza tutabamenye?",
   "no": "Reka",
   "up": "Vyavuguruwe:",
-  "fb": "Ubusobanuro mu kirundi buraza. Ubu ni mu gifaransa."
+  "fb": "Ubusobanuro mu kirundi buraza. Ubu ni mu gifaransa.",
+  "adminEmptyPharmacies": "Nta farumasi yanditswe ubu.",
+  "adminEmptyPayments": "Nta cyifuzo gitegereje.",
+  "adminEmptyAudit": "Nta bikorwa byanditswe ubu."
 }

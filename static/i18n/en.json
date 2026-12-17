@@ -117,5 +117,8 @@
   "adminEmpty": "No pending requests.",
   "auditLink": "Audit log",
   "adminLink": "Administration",
-  "adminPharmaciesLink": "View all pharmacies"
+  "adminPharmaciesLink": "View all pharmacies",
+  "adminEmptyPharmacies": "No pharmacist has been registered yet.",
+  "adminEmptyPayments": "No pending requests.",
+  "adminEmptyAudit": "No operations recorded yet."
 }
