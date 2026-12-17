@@ -23,7 +23,10 @@ class Command(BaseCommand):
         today = now.date()
         sent = 0
         for sub in Subscription.objects.filter(status=Subscription.Status.ACTIVE):
-            days = (sub.ends_at - now).days
+            # Arrondi au jour le plus proche : `.days` tronque les microsecondes
+            # et transformait J-7 en 6, J-3 en 2, J-1 en 0 (aucun rappel envoyé).
+            delta = sub.ends_at - now
+            days = round(delta.total_seconds() / 86400)
             if days not in REMINDER_DAYS:
                 continue
             price = sub.plan.price_bif
