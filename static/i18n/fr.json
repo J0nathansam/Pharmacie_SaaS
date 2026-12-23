@@ -155,5 +155,12 @@
   "regProof": "Justificatif d’autorisation d’exercer",
   "regProofHint": "PDF, JPEG ou PNG, 5 Mo maximum. Conserver pour vérification par l’administration.",
   "regProofRequired": "Ajoutez le justificatif de votre autorisation d’exercer (PDF, JPEG ou PNG).",
-  "adminLicenses": "Autorisations d’exercer à vérifier"
+  "adminLicenses": "Autorisations d’exercer à vérifier",
+  "dosage": "Dosage / mg",
+  "addMedTitle": "Ajouter un médicament à mon stock",
+  "addMedName": "Nom du médicament",
+  "addMedDosage": "Dosage / mg (facultatif)",
+  "addMedBtn": "Ajouter au stock",
+  "delMed": "Supprimer cette ligne",
+  "confirmDel": "Supprimer ce médicament de votre stock ?"
 }

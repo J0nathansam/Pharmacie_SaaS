@@ -100,6 +100,9 @@ class PharmacyRegistrationView(APIView):
                 ends_at=timezone.now() + timedelta(days=plan.duration_days),
                 status=Subscription.Status.ACTIVE,
             )
+            from apps.catalog.defaults import ensure_default_stock
+
+            ensure_default_stock(pharmacy, existing)
             from apps.pharmacies.models import AuditLog
 
             AuditLog.objects.create(

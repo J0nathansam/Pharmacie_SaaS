@@ -79,6 +79,19 @@ class StockDetailView(_StockMixin, APIView):
         serializer.save(last_confirmed_at=timezone.now(), confirmed_by=user)
         return Response(ok(serializer.data), status.HTTP_200_OK)
 
+    def delete(self, request, pk):
+        user, pharmacy, error = self._context(request)
+        if error:
+            return error
+        denied = self._require_write(user, pharmacy)
+        if denied:
+            return denied
+        item = StockItem.objects.filter(pk=pk, pharmacy=pharmacy).first()
+        if item is None:
+            return Response(fail("Ressource introuvable.", "not_found"), status.HTTP_404_NOT_FOUND)
+        item.delete()
+        return Response(ok({"deleted": pk}), status.HTTP_200_OK)
+
 
 class StockConfirmAllView(_StockMixin, APIView):
     def post(self, request):

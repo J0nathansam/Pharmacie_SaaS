@@ -15,7 +15,7 @@ async function loadCatalog(){
     $("#dl").innerHTML=CATALOG.map(m=>`<option value="${esc(m.name)}">`).join("");
   }catch(e){console.warn("Catalogue indisponible:",e);$("#err").textContent=t("loadError")||"Catalogue indisponible."}
 }
-const mn=id=>{const m=CATALOG.find(x=>String(x.id)===String(id));return m?m.name:"Médicament "+id;};
+const mn=id=>{const m=CATALOG.find(x=>String(x.id)===String(id));return m?(m.name+(m.dosage?" "+m.dosage:"")):"Médicament "+id;};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let mode="med",sel=[],ran="",nm="",pending=[];
 const t=k=>T[k]||"",nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();

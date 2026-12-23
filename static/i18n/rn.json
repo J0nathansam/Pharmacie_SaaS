@@ -155,5 +155,12 @@
   "regProof": "Inyandiko y’uruhushya rwo gukora",
   "regProofHint": "PDF, JPEG cyangwa PNG, ntirenga 5 Mo. Ibikwa kugira ngo umuyobozi agenzure.",
   "regProofRequired": "Shyiramo inyandiko y’uruhushya rwo gukora (PDF, JPEG cyangwa PNG).",
-  "adminLicenses": "uruhushya rwo gukora rwo kugenzura"
+  "adminLicenses": "uruhushya rwo gukora rwo kugenzura",
+  "dosage": "Ingero / mg",
+  "addMedTitle": "Ongeraho umuti mu bubiko bwanje",
+  "addMedName": "Izina ry’umuti",
+  "addMedDosage": "Ingero / mg (ntibisabwa)",
+  "addMedBtn": "Ongeraho",
+  "delMed": "Siba iyi nzira",
+  "confirmDel": "Usiba uyu muti mu bubiko bwawe?"
 }

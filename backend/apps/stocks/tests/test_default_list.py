@@ -23,11 +23,27 @@ def _pharmacien(email="ph@b.bi"):
     return user, p, c
 
 
-def test_default_medicines_are_seeded():
-    """Au moins quelques médicaments courants avec dosage, identiques pour tous."""
+def test_default_medicines_are_added_at_registration_for_every_pharmacy():
+    """La liste par défaut est identique pour deux pharmacies à l'inscription."""
+    from apps.catalog.defaults import DEFAULT_MEDICINES
+
+    _, p1, c1 = _pharmacien("p1@b.bi")
+    _, p2, c2 = _pharmacien("p2@b.bi")
+    # Les pharmacies créées directement en test n'ont pas encore de stock :
+    # on appelle le même service que l'inscription.
+    from apps.catalog.defaults import ensure_default_stock
+
+    ensure_default_stock(p1)
+    ensure_default_stock(p2)
+    names1 = set(StockItem.objects.filter(pharmacy=p1).values_list("medicine__generic_name", flat=True))
+    names2 = set(StockItem.objects.filter(pharmacy=p2).values_list("medicine__generic_name", flat=True))
+    assert names1 == names2
+    assert len(names1) == len(DEFAULT_MEDICINES)
     assert Medicine.objects.filter(generic_name="Paracétamol", dosage="500 mg").exists()
     assert Medicine.objects.filter(generic_name="Amoxicilline", dosage="500 mg").exists()
-    assert Medicine.objects.count() >= 8
+    # Idempotent : un second appel ne duplique rien.
+    ensure_default_stock(p1)
+    assert StockItem.objects.filter(pharmacy=p1).count() == len(DEFAULT_MEDICINES)
 
 
 def test_pharmacian_can_delete_their_stock_line():
@@ -58,7 +74,7 @@ def test_pharmacian_cannot_delete_other_pharmacy_stock_line():
 def test_add_new_medicine_with_dosage_from_search():
     _, p, c = _pharmacien()
     res = c.post(reverse("stock-list"), {
-        "medicine_name": "Ibuprofène", "dosage": "400 mg",
+        "new_medicine_name": "Ibuprofène", "new_dosage": "400 mg",
         "available": True, "price_bif": 1500,
     }, format="json")
     assert res.status_code == 201, res.content

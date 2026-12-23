@@ -45,6 +45,14 @@
 <p id="msg" role="status" class="st ok"></p>
 <label for="imp" data-i="imp"></label><input id="imp" type="file" accept=".csv,.txt"><p class="hint" data-i="impH"></p>
 <label for="sq" data-i="sq"></label><input id="sq" type="search" autocomplete="off">
+<form id="addm" hidden novalidate>
+  <h3 data-i="addMedTitle"></h3>
+  <label for="nm" data-i="addMedName"></label><input id="nm">
+  <label for="nd" data-i="addMedDosage"></label><input id="nd" placeholder="500 mg">
+  <label for="np" data-i="pr"></label><input id="np" type="number" min="0" inputmode="numeric">
+  <p class="err" id="ae" role="alert"></p>
+  <button class="b" type="submit" data-i="addMedBtn"></button>
+</form>
 <ul id="sl"></ul>
 </div>
 <div id="p-profil" hidden>

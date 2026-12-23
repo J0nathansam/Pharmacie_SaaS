@@ -155,5 +155,12 @@
   "regProof": "Operating licence document",
   "regProofHint": "PDF, JPEG or PNG, 5 MB max. Kept for administrator verification.",
   "regProofRequired": "Attach your operating licence document (PDF, JPEG or PNG).",
-  "adminLicenses": "Operating licences to verify"
+  "adminLicenses": "Operating licences to verify",
+  "dosage": "Dosage / mg",
+  "addMedTitle": "Add a medicine to my stock",
+  "addMedName": "Medicine name",
+  "addMedDosage": "Dosage / mg (optional)",
+  "addMedBtn": "Add to stock",
+  "delMed": "Remove this line",
+  "confirmDel": "Remove this medicine from your stock?"
 }

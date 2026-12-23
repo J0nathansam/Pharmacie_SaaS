@@ -20,6 +20,9 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 input:not([type=checkbox]),select{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
 .pl{display:flex;align-items:center;gap:8px;margin:0;font-weight:400}
 .pl input{width:120px}
+.sb.del{background:transparent;border-color:var(--line);color:var(--red);font-size:1.2rem;min-width:44px;padding:0 10px}
+.sb.del:hover{background:var(--red);color:var(--on)}
+#addm{border:1px solid var(--g);border-radius:8px;padding:12px;margin:12px 0;background:var(--card)}
 .cb{display:flex;align-items:center;gap:10px;font-weight:400;min-height:44px}
 .cb input{width:24px;height:24px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
