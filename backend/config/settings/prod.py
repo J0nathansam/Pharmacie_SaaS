@@ -31,7 +31,9 @@ CSRF_COOKIE_SAMESITE = "Lax"
 # Défense en profondeur contre le XSS et l'injection de scripts tiers.
 CSP_DEFAULT = (
     "default-src 'self'; "
-    "script-src 'self' https://accounts.google.com https://www.gstatic.com https://www.google.com; "
+    "script-src 'self' https://accounts.google.com https://www.gstatic.com https://www.google.com "
+    "'unsafe-hashes' 'sha256-b4G87E8yFd755bQi115bDRA9q7eh27X8V5DKH+51jjM=' "
+    "'sha256-9MWb4MkdF9zGq+8rqvJEgrJq46S/2yzMjaJq7N2ikgA='; "
     "style-src 'self' 'unsafe-inline' https://accounts.google.com https://www.gstatic.com https://fonts.gstatic.com; "
     "img-src 'self' data: https://www.google.com https://www.gstatic.com; "
     "font-src 'self' https://fonts.gstatic.com; "
