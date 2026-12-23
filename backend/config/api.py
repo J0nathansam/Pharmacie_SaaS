@@ -17,11 +17,10 @@ def api_exception_handler(exc, context):
 
 
 def not_found(request, exception):
-    """Réponse JSON uniforme pour les 404 (évite de révéler l'existence de ressources privées)."""
-    from rest_framework.response import Response
-    from rest_framework.status import HTTP_404_NOT_FOUND
+    """404 uniforme (JsonResponse : pas d'AssertionError DRF hors renderer)."""
+    from django.http import JsonResponse
 
-    return Response(
+    return JsonResponse(
         {"success": False, "data": None, "error": "Ressource introuvable.", "meta": {}},
-        status=HTTP_404_NOT_FOUND,
+        status=404,
     )
