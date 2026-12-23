@@ -27,7 +27,9 @@ async function loadAll(){
   const pm=$("#pmsg");
   let parts=[];
   if(s){
-    if(s.effective_status==="grace"){
+    if(s.plan==="pilote"&&s.effective_status==="active"){
+      parts.push(t("pilotInfo")+" "+s.days_left+" "+t("days")+". "+t("pilotThen"));
+    }else if(s.effective_status==="grace"){
       parts.push(t("expGrace")+" "+s.days_left+" "+t("days"));
     }else if(s.effective_status==="expired"){
       parts.push(t("expOver")+" "+(s.publicly_visible?t("expStill"):t("expHidden")));
@@ -83,7 +85,10 @@ $("#rf").onsubmit=async e=>{
   err.textContent="";
   try{
     const d=await api("auth/register/pharmacy/",{method:"POST",body:JSON.stringify({
-      pharmacy_name:name,address:$("#ra").value.trim(),phone:$("#rt").value.trim(),
+      pharmacy_name:name,address:$("#ra").value.trim(),quarter:$("#rqr").value.trim(),
+      phone:$("#rt").value.trim(),whatsapp:$("#rw").value.trim(),
+      opening_hour:$("#ro").value,closing_hour:$("#rc").value,
+      on_duty:$("#rd").checked,show_prices:$("#rp").checked,
       license_number:$("#rl").value.trim(),
     })});
     if(d.success)await loadAll();else err.textContent=errMsg(d.error)||t("perr")

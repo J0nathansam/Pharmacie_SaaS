@@ -139,7 +139,11 @@
   "monthlyPrice": "Ukwezi (FBu)",
   "yearlyPrice": "Umwaka (FBu)",
   "saveTarifs": "Bika ibiciro",
-  "regIntro": "Andika amakuru ya farumasi yawe. Ubuyobozi buzagenzura mbere yo kuyerekana abarwayi.",
+  "regIntro": "Uzuza umwirondoro wuzuye wa farumasi yawe rimwe gusa. Ubuyobozi buzagenzura mbere yo kuyerekana abarwayi. Ufite iminsi 10 y’igerageza y’ubuntu, nyuma yaho kwiyandikisha birakenewe.",
   "regLicence": "Nimero y’uruhushya rwo gukora",
-  "regSubmit": "Andika farumasi yanjye"
+  "regSubmit": "Andika farumasi yanjye",
+  "fQuartier": "Umurenge",
+  "fWhatsapp": "WhatsApp",
+  "pilotInfo": "Igihe cy’igerageza cy’ubuntu:",
+  "pilotThen": "Nyuma y’iminsi 10, kwiyandikisha ku kwezi cyangwa ku mwaka birakenewe kugira ngo ugumane kugaragara."
 }

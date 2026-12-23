@@ -72,7 +72,13 @@ class PharmacyRegistrationView(APIView):
         pharmacy = Pharmacy.objects.create(
             name=name,
             address=data.get("address", ""),
+            quarter=data.get("quarter", ""),
             phone=data.get("phone", ""),
+            whatsapp=data.get("whatsapp", ""),
+            opening_hour=data.get("opening_hour") or None,
+            closing_hour=data.get("closing_hour") or None,
+            on_duty=bool(data.get("on_duty", False)),
+            show_prices=bool(data.get("show_prices", False)),
             license_number=data.get("license_number", ""),
             status=Pharmacy.Status.BROUILLON,
         )

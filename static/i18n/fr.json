@@ -139,7 +139,11 @@
   "monthlyPrice": "Mensuel (FBu)",
   "yearlyPrice": "Annuel (FBu)",
   "saveTarifs": "Enregistrer les tarifs",
-  "regIntro": "Renseignez les informations de votre établissement. Il sera vérifié par l’administration avant d’être visible aux patients.",
+  "regIntro": "Renseignez le profil complet de votre pharmacie en une seule fois. Elle sera vérifiée par l’administration avant d’être visible aux patients. Vous disposez de 10 jours d’essai gratuit, puis un abonnement est obligatoire.",
   "regLicence": "Numéro d’autorisation d’exercer",
-  "regSubmit": "Enregistrer ma pharmacie"
+  "regSubmit": "Enregistrer ma pharmacie",
+  "fQuartier": "Quartier",
+  "fWhatsapp": "WhatsApp",
+  "pilotInfo": "Période d’essai gratuite :",
+  "pilotThen": "Après ces 10 jours, un abonnement mensuel ou annuel est obligatoire pour rester visible."
 }
