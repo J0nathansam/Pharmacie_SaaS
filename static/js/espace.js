@@ -6,7 +6,14 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let auth=0,mePharmacy=null,items=[],catalog=[],pays=[],preview=null,plans=[];
 const t=k=>T[k]||"",nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(),nf=v=>new Intl.NumberFormat(L).format(v);
 const medOf=id=>catalog.find(x=>String(x.id)===String(id));
-const mn=id=>{const m=medOf(id);return m?(m.name+(m.dosage?" "+m.dosage:"")):"#"+id};
+// Nom complet "Paracétamol 500 mg" : priorité aux données renvoyées par le stock
+// (medicine_name + dosage), catalogue en secours. Jamais de "#id" si les données existent.
+const lineName=x=>{
+  const m=medOf(x&&x.medicine_id);
+  const name=(x&&x.medicine_name)||(m&&m.name)||"";
+  const dose=(m&&m.dosage)||(x&&x.dosage)||"";
+  return (name+(dose?" "+dose:""))||"Médicament #"+(x&&x.medicine_id)
+};
 // client partagé (api.js) : vérifie HTTP, enveloppe et erreurs 401/403.
 const api=(path,options={})=>requestApi(path,(options.method||"GET").toUpperCase(),
   options.body!==undefined?JSON.parse(options.body):undefined);
@@ -70,8 +77,8 @@ $("#stt").className="stt "+k;$("#stt").innerHTML="<strong>"+esc(t("vis"))+" "+es
 async function touch(){const d=await safe(()=>api("pharmacies/me/stocks/confirm-all/",{method:"POST",body:"{}"}),"#msg","genericError");if(d){$("#msg").textContent=t("done");await safe(loadAll,"#msg","loadError")}}
 function rows(){
   const q=nn($("#sq").value);
-  const shown=items.filter(x=>!q||nn(mn(x.medicine_id)).includes(q));
-  $("#sl").innerHTML=shown.map(x=>`<li class="it"><div><strong>${esc(mn(x.medicine_id))}</strong></div><div class="ct"><button type="button" class="sb" data-k="${x.id}" data-v="1" aria-pressed="${x.available}">${t("av")}</button><button type="button" class="sb r" data-k="${x.id}" data-v="0" aria-pressed="${!x.available}">${t("out")}</button><label class="pl">${t("pr")}<input class="pi" type="number" min="0" inputmode="numeric" data-k="${x.id}" value="${x.price_bif||""}"></label><label class="pl">${t("dosage")}<input class="di" type="text" data-k="${x.id}" data-m="${x.medicine_id}" value="${esc((medOf(x.medicine_id)||{}).dosage||"")}" placeholder="500 mg"></label><button type="button" class="sb del" data-k="${x.id}" aria-label="${esc(t("delMed"))}">×</button></div></li>`).join("");
+  const shown=items.filter(x=>!q||nn(lineName(x)).includes(q));
+  $("#sl").innerHTML=shown.map(x=>`<li class="it"><div><strong>${esc(lineName(x))}</strong></div><div class="ct"><button type="button" class="sb" data-k="${x.id}" data-v="1" aria-pressed="${x.available}">${t("av")}</button><button type="button" class="sb r" data-k="${x.id}" data-v="0" aria-pressed="${!x.available}">${t("out")}</button><label class="pl">${t("pr")}<input class="pi" type="number" min="0" inputmode="numeric" data-k="${x.id}" value="${x.price_bif||""}"></label><label class="pl">${t("dosage")}<input class="di" type="text" data-k="${x.id}" data-m="${x.medicine_id}" value="${esc(x.dosage||(medOf(x.medicine_id)||{}).dosage||"")}" placeholder="500 mg"></label><button type="button" class="sb del" data-k="${x.id}" aria-label="${esc(t("delMed"))}">×</button></div></li>`).join("");
   // Si la recherche ne correspond à aucun médicament de sa liste, proposer l'ajout.
   const add=$("#addm");
   add.hidden=!q||shown.length>0;
@@ -143,6 +150,7 @@ $("#sl").oninput=async e=>{
     await safe(async()=>{
       await api("pharmacies/me/stocks/"+e.target.dataset.k+"/",{method:"PATCH",body:JSON.stringify({dosage:v})});
       const m=medOf(e.target.dataset.m);if(m)m.dosage=v;
+      const line=items.find(x=>String(x.id)===String(e.target.dataset.k));if(line)line.dosage=v;
       rows()
     },"#msg","genericError")
   }
