@@ -64,13 +64,23 @@ function lang(){document.documentElement.lang=L;$$("[data-i]").forEach(e=>e.text
 $$(".lang button").forEach(b=>b.onclick=async()=>{try{await loadI18n(b.dataset.l);lang()}catch(e){console.warn(e)}});
 // Connexion Google (mode redirect : le callback serveur ouvre la session).
 function initGoogle(){
-if(!window.google||!google.accounts||!window.GOOGLE_CLIENT_ID){$("#msg").textContent="Connexion Google non configurée (GOOGLE_CLIENT_ID manquant).";return false}
+if(!window.GOOGLE_CLIENT_ID){$("#msg").textContent="Connexion Google non configurée (GOOGLE_CLIENT_ID manquant).";return true}
+if(!window.google||!google.accounts||!google.accounts.id)return false;
 google.accounts.id.initialize({client_id:window.GOOGLE_CLIENT_ID,ux_mode:"redirect",login_uri:location.origin+"/api/v1/auth/google/callback/"});
 google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large"});
 $("#gsubmit").hidden=true;
 return true;
 }
-if(window.google)initGoogle();else addEventListener("google-ready",initGoogle);
+// GIS charge `google.accounts` de façon asynchrone : on attend qu'il soit prêt,
+// même si l'événement `google-ready` a déjà été émis avant ce script.
+let gisTries=0;
+function waitGoogle(){
+  if(initGoogle())return;
+  if(++gisTries<30)setTimeout(waitGoogle,300);
+  else{$("#msg").textContent="Connexion Google indisponible (script bloqué).";console.error("Google GIS indisponible : vérifier la CSP / le script accounts.google.com")}
+}
+if(window.google)waitGoogle();else addEventListener("google-ready",waitGoogle,{once:true});
+setTimeout(waitGoogle,800);
 $("#out").onclick=async()=>{try{await api("auth/logout/",{method:"POST",body:"{}"})}catch(e){/* session déjà expirée */}auth=0;mePharmacy=null;location.hash="connexion";view()};
 $("#cf").onclick=touch;
 $("#sq").oninput=rows;
