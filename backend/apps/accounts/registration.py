@@ -61,10 +61,15 @@ class PharmacyRegistrationView(APIView):
             email = claims.email
             existing = User.objects.filter(google_sub=sub).first()
             created = existing is None
-        if existing is not None and Pharmacy.objects.filter(
-            name=name, memberships__user=existing
+        if existing is not None and Membership.objects.filter(
+            user=existing, status=Membership.Status.ACCEPTE
         ).exists():
-            return Response(ok({"google_sub": sub, "already_registered": True}), status=200)
+            if Pharmacy.objects.filter(name=name, memberships__user=existing).exists():
+                return Response(ok({"google_sub": sub, "already_registered": True}), status=200)
+            return Response(
+                fail("Ce compte est déjà rattaché à une pharmacie.", "already_registered"),
+                status=409,
+            )
         if existing is None:
             existing = User.objects.create_user(
                 email=email, google_sub=sub, full_name=data.get("full_name", "")
