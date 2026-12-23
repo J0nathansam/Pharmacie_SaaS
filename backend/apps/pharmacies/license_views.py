@@ -67,4 +67,15 @@ class AdminLicenseReviewView(APIView):
             object_id=str(doc.pharmacy_id), result=decision,
             reason=request.data.get("reason", ""),
         )
+        # Approuver l'autorisation valide l'inscription en un seul geste :
+        # la pharmacie passe en `validee` et le pilote de 10 jours démarre.
+        if decision == LicenseDocument.Status.APPROVED:
+            from apps.pharmacies.models import Pharmacy
+            from apps.pharmacies.services import change_status
+
+            if doc.pharmacy.status in (Pharmacy.Status.BROUILLON, Pharmacy.Status.DEMANDE_SOUMISE, Pharmacy.Status.EN_VERIFICATION):
+                change_status(
+                    doc.pharmacy, Pharmacy.Status.VALIDEE,
+                    reason="Autorisation d'exercer vérifiée", actor=user,
+                )
         return Response(ok({"id": doc.pk, "status": doc.status}), status=200)

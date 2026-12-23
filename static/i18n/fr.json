@@ -162,5 +162,6 @@
   "addMedDosage": "Dosage / mg (facultatif)",
   "addMedBtn": "Ajouter au stock",
   "delMed": "Supprimer cette ligne",
-  "confirmDel": "Supprimer ce médicament de votre stock ?"
+  "confirmDel": "Supprimer ce médicament de votre stock ?",
+  "expAttente": "Votre inscription est en attente de validation par l’administration. Vos 10 jours gratuits commenceront dès son approbation."
 }

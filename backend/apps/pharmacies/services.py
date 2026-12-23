@@ -11,6 +11,22 @@ def change_status(pharmacy, new_status, reason="", actor=None):
     pharmacy.status = new_status
     pharmacy.status_reason = reason
     pharmacy.save(update_fields=["status", "status_reason", "updated_at"])
+    if new_status == Pharmacy.Status.VALIDEE:
+        # Les 10 jours gratuits commencent uniquement lorsque l'admin valide
+        # l'inscription (jamais avant, même si le stock est déjà saisi).
+        from datetime import timedelta
+        from django.utils import timezone
+        from apps.subscriptions.models import Subscription
+
+        now = timezone.now()
+        pending = Subscription.objects.filter(
+            pharmacy=pharmacy, status=Subscription.Status.PENDING
+        ).order_by("-created_at").first()
+        if pending is not None:
+            pending.starts_at = now
+            pending.ends_at = now + timedelta(days=pending.plan.duration_days)
+            pending.status = Subscription.Status.ACTIVE
+            pending.save(update_fields=["starts_at", "ends_at", "status", "updated_at"])
     AuditLog.objects.create(
         actor=actor,
         action="status_change",

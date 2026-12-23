@@ -32,15 +32,16 @@ async function loadAll(){
   $("#f1").value=p.name||"";$("#f2").value=p.address||"";$("#f9").value=p.quarter||"";$("#f3").value=p.phone||"";$("#f4").value=p.whatsapp||"";
   $("#f5").value=p.opening_hour||"";$("#f6").value=p.closing_hour||"";$("#f7").checked=!!p.on_duty;$("#f8").checked=!!p.show_prices;
   const s=sub.data;
-  if(s&&s.plan){
+  if(s&&s.plan&&s.effective_status!=="en_attente"){
     const d=Number.isFinite(Date.parse(s.ends_at))?new Date(s.ends_at).toLocaleDateString(L,{dateStyle:"long"}):"—";
     $("#ai").innerHTML="<strong>"+esc(t("plan"))+" : "+esc(s.plan)+"</strong><br>"+esc(t("exp"))+" "+esc(d)+" ("+(Number.isFinite(s.days_left)?s.days_left:"—")+" j)";
-  }else $("#ai").innerHTML="<strong>"+esc(t("plan"))+" : "+esc(t("pilot"))+"</strong>";
+  }else $("#ai").innerHTML="<strong>"+esc(t("plan"))+" : "+esc(s&&s.plan?s.plan:t("pilot"))+"</strong>";
   // Message de suivi : échéance (grace / expiré) puis état de la demande.
   const pm=$("#pmsg");
   let parts=[];
   if(s){
-    if(s.effective_status==="pending")parts.push(t("expPending"));
+    if(s.effective_status==="en_attente")parts.push(t("expAttente"));
+    else if(s.effective_status==="pending")parts.push(t("expPending"));
     else if(s.plan==="pilote"&&s.effective_status==="active"&&s.days_left>0){
       parts.push(t("pilotInfo")+" "+s.days_left+" "+t("days")+". "+t("pilotThen"));
     }else if(s.effective_status==="grace"){

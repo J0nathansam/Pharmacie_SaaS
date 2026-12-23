@@ -162,5 +162,6 @@
   "addMedDosage": "Dosage / mg (optional)",
   "addMedBtn": "Add to stock",
   "delMed": "Remove this line",
-  "confirmDel": "Remove this medicine from your stock?"
+  "confirmDel": "Remove this medicine from your stock?",
+  "expAttente": "Your registration is awaiting administrator approval. Your free 10 days will start once it is approved."
 }

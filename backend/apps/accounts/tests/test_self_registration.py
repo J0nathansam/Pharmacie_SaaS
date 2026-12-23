@@ -41,7 +41,8 @@ def test_connected_user_without_pharmacy_can_register_one():
     ).exists()
     sub = Subscription.objects.filter(pharmacy=pharmacy, plan__code="pilote").first()
     assert sub is not None
-    assert 9 <= (sub.ends_at - timezone.now()).days <= 10
+    assert sub.status == "pending"
+    assert sub.effective_status() == "en_attente"
 
 
 def test_registered_pharmacy_is_not_publicly_visible_before_admin_validation():

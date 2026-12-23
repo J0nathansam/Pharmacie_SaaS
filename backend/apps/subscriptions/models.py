@@ -45,9 +45,10 @@ class SubscriptionQuerySet(models.QuerySet):
 class Subscription(models.Model):
     """Abonnement d'une pharmacie, avec période de grâce configurable."""
 
-    HIDDEN_STATUSES = ("expired", "suspended", "closed")
+    HIDDEN_STATUSES = ("pending", "expired", "suspended", "closed")
 
     class Status(models.TextChoices):
+        PENDING = "pending", "En attente de validation"
         ACTIVE = "active", "Actif"
         GRACE = "grace", "Période de grâce"
         EXPIRED = "expired", "Expiré"
@@ -77,6 +78,8 @@ class Subscription(models.Model):
     def effective_status(self, now=None):
         """Statut métier affiché au pharmacien, cohérent avec is_publishable."""
         now = now or timezone.now()
+        if self.status == self.Status.PENDING:
+            return "en_attente"
         if self.status in (self.Status.SUSPENDED, self.Status.CLOSED):
             return "suspended"
         if self.status == self.Status.EXPIRED or self.ends_at < now - timedelta(days=self.grace_days):

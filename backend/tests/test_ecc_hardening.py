@@ -63,7 +63,14 @@ def test_production_callback_new_user_and_full_registration():
         assert c.session.get("active_pharmacy_id") == p.pk
         assert not Subscription.objects.is_publicly_visible(p)
         sub = Subscription.objects.filter(pharmacy=p, plan__code="pilote").first()
-        assert sub and 9 <= (sub.ends_at - __import__("django.utils", fromlist=["timezone"]).timezone.now()).days <= 10
+        assert sub and sub.status == Subscription.Status.PENDING
+        assert sub.effective_status() == "en_attente"
+        # La validation admin démarre les 10 jours gratuits.
+        from apps.pharmacies.services import change_status
+        change_status(p, Pharmacy.Status.VALIDEE, reason="Licence vérifiée")
+        sub.refresh_from_db()
+        assert sub.status == Subscription.Status.ACTIVE
+        assert 9 <= (sub.ends_at - __import__("django.utils", fromlist=["timezone"]).timezone.now()).days <= 10
 
         # Une 2e inscription avec un autre nom est refusée (409).
         res2 = c.post(reverse("auth-register-pharmacy"), {

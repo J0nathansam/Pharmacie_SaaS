@@ -162,5 +162,6 @@
   "addMedDosage": "Ingero / mg (ntibisabwa)",
   "addMedBtn": "Ongeraho",
   "delMed": "Siba iyi nzira",
-  "confirmDel": "Usiba uyu muti mu bubiko bwawe?"
+  "confirmDel": "Usiba uyu muti mu bubiko bwawe?",
+  "expAttente": "Kwiyandikisha kwawe kurategereje kwemezwa n’ubuyobozi. Iminsi 10 y’ubuntu izatangira igihe yemewe."
 }

@@ -94,11 +94,13 @@ class PharmacyRegistrationView(APIView):
             from datetime import timedelta
             from django.utils import timezone
 
+            # Le pilote gratuit de 10 jours ne démarre qu'à la validation de
+            # l'inscription par l'administration (change_status -> VALIDEE).
             Subscription.objects.create(
                 pharmacy=pharmacy, plan=plan,
-                starts_at=timezone.now(),
-                ends_at=timezone.now() + timedelta(days=plan.duration_days),
-                status=Subscription.Status.ACTIVE,
+                starts_at=timezone.now() + timedelta(days=3650),
+                ends_at=timezone.now() + timedelta(days=3660),
+                status=Subscription.Status.PENDING,
             )
             from apps.catalog.defaults import ensure_default_stock
 
