@@ -16,9 +16,16 @@ async function safe(fn,sel,fallback){try{return await fn()}catch(e){showErr(sel,
 async function loadPlans(){const d=await api("subscriptions/plans/");plans=Array.isArray(d.data)?d.data:[];applyPlanPrice()}
 function applyPlanPrice(){const chosen=plans.find(p=>p.code===$("#pl").value);$("#am").value=chosen?chosen.price_bif:""}
 async function loadAll(){
-  const [me,stock,cats,sub,pay]=await Promise.all([api("auth/me/"),api("pharmacies/me/stocks/"),api("catalog/medicines/"),api("subscriptions/me/"),api("payments/")]);
+  // 1) La session est la source de vérité : un compte Google sans pharmacie
+  //    reçoit 403 sur les endpoints métier, mais doit voir #inscription.
+  const me=await api("auth/me/");
   auth=1;const p=me.data.pharmacy||null;mePharmacy=p;
   if(!p){view();return}
+  // 2) Données métier : les erreurs remontent et sont affichées dans #app.
+  const [stock,cats,sub,pay]=await Promise.all([
+    api("pharmacies/me/stocks/"),api("catalog/medicines/"),
+    api("subscriptions/me/"),api("payments/"),
+  ]);
   $("#pn").textContent=p.name||"";
   items=stock.data||[];catalog=cats.data||[];pays=pay.data||[];
   $("#f1").value=p.name||"";$("#f2").value=p.address||"";$("#f9").value=p.quarter||"";$("#f3").value=p.phone||"";$("#f4").value=p.whatsapp||"";
