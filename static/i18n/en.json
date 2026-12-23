@@ -163,5 +163,12 @@
   "addMedBtn": "Add to stock",
   "delMed": "Remove this line",
   "confirmDel": "Remove this medicine from your stock?",
-  "expAttente": "Your registration is awaiting administrator approval. Your free 10 days will start once it is approved."
+  "expAttente": "Your registration is awaiting administrator approval. Your free 10 days will start once it is approved.",
+  "st_brouillon": "Awaiting verification",
+  "st_demande_soumise": "Application submitted",
+  "st_en_verification": "Under review",
+  "st_validee": "Verified pharmacy",
+  "st_refusee": "Application refused",
+  "st_suspendue": "Suspended",
+  "st_cloturee": "Closed"
 }

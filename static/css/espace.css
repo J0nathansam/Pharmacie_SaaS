@@ -44,3 +44,5 @@ main{padding-bottom:32px}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 12px}
 .kp div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center;font-size:.875rem}
 .kp b{display:block;font-size:1.5rem;color:var(--g)}
+.chip.ok{color:var(--g);border-color:var(--g);background:rgba(11,107,79,.08)}
+.chip.bad{color:var(--red);border-color:var(--red)}

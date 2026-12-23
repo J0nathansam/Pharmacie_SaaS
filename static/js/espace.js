@@ -28,6 +28,9 @@ async function loadAll(){
     api("subscriptions/me/"),api("payments/"),
   ]);
   $("#pn").textContent=p.name||"";
+  const st=p.status||"brouillon";
+  $("#pstat").textContent=t("st_"+st)||st;
+  $("#pstat").className="chip "+(st==="validee"?"ok":st==="suspendue"||st==="refusee"?"bad":"");
   items=stock.data||[];catalog=cats.data||[];pays=pay.data||[];
   $("#f1").value=p.name||"";$("#f2").value=p.address||"";$("#f9").value=p.quarter||"";$("#f3").value=p.phone||"";$("#f4").value=p.whatsapp||"";
   $("#f5").value=p.opening_hour||"";$("#f6").value=p.closing_hour||"";$("#f7").checked=!!p.on_duty;$("#f8").checked=!!p.show_prices;

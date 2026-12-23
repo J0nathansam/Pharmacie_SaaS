@@ -163,5 +163,12 @@
   "addMedBtn": "Ajouter au stock",
   "delMed": "Supprimer cette ligne",
   "confirmDel": "Supprimer ce médicament de votre stock ?",
-  "expAttente": "Votre inscription est en attente de validation par l’administration. Vos 10 jours gratuits commenceront dès son approbation."
+  "expAttente": "Votre inscription est en attente de validation par l’administration. Vos 10 jours gratuits commenceront dès son approbation.",
+  "st_brouillon": "En attente de vérification",
+  "st_demande_soumise": "Demande soumise",
+  "st_en_verification": "En vérification",
+  "st_validee": "Pharmacie vérifiée",
+  "st_refusee": "Demande refusée",
+  "st_suspendue": "Suspendue",
+  "st_cloturee": "Clôturée"
 }

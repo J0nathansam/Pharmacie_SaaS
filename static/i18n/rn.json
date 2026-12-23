@@ -163,5 +163,12 @@
   "addMedBtn": "Ongeraho",
   "delMed": "Siba iyi nzira",
   "confirmDel": "Usiba uyu muti mu bubiko bwawe?",
-  "expAttente": "Kwiyandikisha kwawe kurategereje kwemezwa n’ubuyobozi. Iminsi 10 y’ubuntu izatangira igihe yemewe."
+  "expAttente": "Kwiyandikisha kwawe kurategereje kwemezwa n’ubuyobozi. Iminsi 10 y’ubuntu izatangira igihe yemewe.",
+  "st_brouillon": "Irategereje kugenzurwa",
+  "st_demande_soumise": "Ubusabe bwoherejwe",
+  "st_en_verification": "Biragenzurwa",
+  "st_validee": "Farumasi yemewe",
+  "st_refusee": "Ubusabe bwanzwe",
+  "st_suspendue": "Byahagaritswe",
+  "st_cloturee": "Byafunzwe"
 }
