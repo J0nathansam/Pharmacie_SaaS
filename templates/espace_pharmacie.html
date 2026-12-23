@@ -15,6 +15,18 @@
 <button class="b" type="button" id="gsubmit" data-i="si" hidden>Se connecter</button>
 <form id="lf" novalidate></form>
 </section>
+<section id="inscription" hidden>
+<h1 data-i="regTitle"></h1>
+<p class="hint" data-i="regIntro"></p>
+<form id="rf" novalidate>
+<label for="rn" data-i="f1"></label><input id="rn" required>
+<label for="ra" data-i="f2"></label><input id="ra">
+<label for="rt" data-i="f3"></label><input id="rt" type="tel">
+<label for="rl" data-i="regLicence"></label><input id="rl">
+<p class="err" id="re" role="alert"></p>
+<button class="b" type="submit" data-i="regSubmit"></button>
+</form>
+</section>
 <section id="app" hidden>
 <div class="bar"><div><strong id="pn"></strong> <span class="chip"><svg class="i" aria-hidden="true"><use href="#v"/></svg><span data-i="vf"></span></span></div><button class="b o" type="button" id="out" data-i="so" style="margin:0"></button></div>
 <nav class="tabs" aria-label="Menu"><a href="#stock" data-i="n1"></a><a href="#profil" data-i="n2"></a><a href="#abonnement" data-i="n3"></a>{% if is_staff %}<a href="/administration/" data-i="adminLink"></a>{% endif %}</nav>

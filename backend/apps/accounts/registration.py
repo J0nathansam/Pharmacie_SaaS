@@ -18,25 +18,40 @@ class PharmacyRegistrationView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        data = request.data
-        try:
-            email = validate_pharmacist_email(data.get("email", ""))
-        except ValueError:
-            return Response(fail("Adresse email invalide.", "validation"), status=400)
         from django.conf import settings
+        from django.contrib.auth import get_user
         from apps.accounts.services import InvalidGoogleToken, verify_google_token
 
-        name = (data.get("pharmacy_name") or "").strip()
+        data = request.data
+        name = (data.get("pharmacy_name") or data.get("name") or "").strip()
         if not name:
             return Response(fail("pharmacy_name requis.", "validation"), status=400)
 
-        if settings.DEBUG:
+        # Session Django déjà ouverte par le callback Google : source de vérité.
+        session_user = get_user(request._request)
+        if session_user is not None and session_user.is_authenticated:
+            existing = session_user
+            sub = existing.google_sub
+            email = existing.email
+            created = False
+        elif settings.DEBUG:
             # Developpement : le sub est fourni (tests locaux, sans Google).
+            try:
+                email = validate_pharmacist_email(data.get("email", ""))
+            except ValueError:
+                return Response(fail("Adresse email invalide.", "validation"), status=400)
             sub = (data.get("google_sub") or "").strip()
             if not sub:
                 return Response(fail("google_sub requis.", "validation"), status=400)
+            existing = User.objects.filter(google_sub=sub).first()
+            created = existing is None
         else:
-            # Production : identite verifiee par Google, sub NEVER fourni par le client.
+            # Production sans session : l'email est d'abord valide, puis
+            # l'identite est verifiee par le jeton Google (jamais par le client).
+            try:
+                validate_pharmacist_email(data.get("email", ""))
+            except ValueError:
+                return Response(fail("Adresse email invalide.", "validation"), status=400)
             id_token = data.get("id_token", "")
             try:
                 claims = verify_google_token(id_token)
@@ -44,9 +59,8 @@ class PharmacyRegistrationView(APIView):
                 return Response(fail("Jeton Google invalide.", "invalid_token"), status=401)
             sub = claims.sub
             email = claims.email
-
-        existing = User.objects.filter(google_sub=sub).first()
-        created = existing is None
+            existing = User.objects.filter(google_sub=sub).first()
+            created = existing is None
         if existing is not None and Pharmacy.objects.filter(
             name=name, memberships__user=existing
         ).exists():
@@ -80,6 +94,8 @@ class PharmacyRegistrationView(APIView):
             starts_at=timezone.now(), ends_at=timezone.now() + timedelta(days=plan.duration_days),
             status=Subscription.Status.ACTIVE,
         )
+        # La session retient la pharmacie fraîchement créée comme active.
+        request.session["active_pharmacy_id"] = pharmacy.pk
         payload = {
             "user": UserSerializer(existing).data,
             "pharmacy_id": pharmacy.pk,

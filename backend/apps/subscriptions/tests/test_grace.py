@@ -11,7 +11,9 @@ pytestmark = pytest.mark.django_db
 
 
 def _subscription(days_left, grace_days=7, status=Subscription.Status.ACTIVE):
-    pharmacy = Pharmacy.objects.create(name=f"P{days_left}")
+    pharmacy = Pharmacy.objects.create(
+        name=f"P{days_left}", status=Pharmacy.Status.VALIDEE
+    )
     Subscription.objects.filter(pharmacy=pharmacy).delete()
     plan, _ = Plan.objects.get_or_create(code="pilote", defaults={"price_bif": 0, "duration_days": 60})
     return Subscription.objects.create(

@@ -29,7 +29,9 @@ class SubscriptionQuerySet(models.QuerySet):
         ]
 
     def is_publicly_visible(self, pharmacy):
-        """Visible publiquement si active ou dans sa période de grâce (§4.3)."""
+        """Visible publiquement si pharmacie validée ET abonnement actif ou en grâce."""
+        if pharmacy.status != Pharmacy.Status.VALIDEE:
+            return False
         return any(sub.pharmacy_id == pharmacy.pk for sub in self._publishable_queryset())
 
     def publicly_visible_pharmacies(self):
