@@ -19,7 +19,7 @@ def test_user_with_pharmacy_cannot_register_another():
     client = APIClient()
     client.force_login(user, backend="apps.accounts.backends.GoogleOIDCBackend")
     response = client.post(reverse("auth-register-pharmacy"), {
-        "pharmacy_name": "Une deuxieme",
+        "pharmacy_name": "Une deuxieme", "license_number": "LIC-2",
     }, format="json")
     assert response.status_code == 409
     assert Pharmacy.objects.filter(name="Une deuxieme").count() == 0

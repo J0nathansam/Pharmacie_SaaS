@@ -16,7 +16,7 @@ pytestmark = pytest.mark.django_db
 
 
 def _member(email="a@b.bi"):
-    pharmacy = Pharmacy.objects.create(name="A")
+    pharmacy = Pharmacy.objects.create(name="A", status=Pharmacy.Status.VALIDEE)
     user = User.objects.create_user(email=email, google_sub=email, is_staff=False)
     Membership.objects.create(
         user=user, pharmacy=pharmacy,

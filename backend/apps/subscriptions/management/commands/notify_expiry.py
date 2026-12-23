@@ -4,7 +4,7 @@
 l'abonnement expire dans 7, 3 ou 1 jour(s). `ExpiryReminder` garantit un seul
 envoi par palier et par jour, même si la commande est rejouée.
 """
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -20,17 +20,18 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         now = timezone.now()
         today = now.date()
-        sent = skipped = 0
+        sent = skipped = failed = 0
         # Le prix annoncé est le tarif de renouvellement courant, pas celui du
         # plan (souvent 'pilote' à 0 BIF) de l'abonnement arrivé à échéance.
         current_price = Plan.objects.filter(code="mensuel", is_active=True).first()
-        price_bif = current_price.price_bif if current_price else 0
+        if current_price is None:
+            raise CommandError("Formule 'mensuel' active absente : rappels interrompus.")
+        price_bif = current_price.price_bif
         for sub in Subscription.objects.filter(status=Subscription.Status.ACTIVE):
             # round() évite la troncature de `.days` (J-7 → 6, J-3 → 2, J-1 → 0).
             days = round((sub.ends_at - now).total_seconds() / 86400)
             if days not in REMINDER_DAYS:
                 continue
-            created = False
             with transaction.atomic():
                 _, created = ExpiryReminder.objects.get_or_create(
                     subscription=sub, tier=days, sent_date=today,
@@ -38,16 +39,27 @@ class Command(BaseCommand):
             if not created:
                 skipped += 1
                 continue
-            notify_pharmacist_expiry(
+            delivered = notify_pharmacist_expiry(
                 sub.pharmacy, days_left=days, price_bif=price_bif,
                 grace_days=sub.grace_days,
             )
+            if not delivered:
+                # On efface la marque pour permettre une nouvelle tentative.
+                ExpiryReminder.objects.filter(
+                    subscription=sub, tier=days, sent_date=today
+                ).delete()
+                failed += 1
+                self.stderr.write(f"{sub.pharmacy.name}: échec envoi rappel J-{days}")
+                continue
             sent += 1
             self.stdout.write(
                 f"{sub.pharmacy.name}: rappel J-{days} ({price_bif:,.0f} FBu)".replace(",", " ")
             )
         self.stdout.write(
             self.style.SUCCESS(
-                f"{sent} rappel(s) envoyé(s), {skipped} doublon(s) évité(s) le {today}"
+                f"{sent} rappel(s) envoyé(s), {skipped} doublon(s) évité(s), "
+                f"{failed} échec(s) le {today}"
             )
         )
+        if failed:
+            raise CommandError(f"{failed} rappel(s) n'ont pas pu être envoyés.")

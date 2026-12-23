@@ -145,5 +145,11 @@
   "fQuartier": "Quartier",
   "fWhatsapp": "WhatsApp",
   "pilotInfo": "Période d’essai gratuite :",
-  "pilotThen": "Après ces 10 jours, un abonnement mensuel ou annuel est obligatoire pour rester visible."
+  "pilotThen": "Après ces 10 jours, un abonnement mensuel ou annuel est obligatoire pour rester visible.",
+  "genericError": "Une erreur est survenue. Réessayez ou rechargez la page.",
+  "loadError": "Chargement impossible, rechargez la page.",
+  "sessionExpired": "Votre session a expiré, reconnectez-vous avec Google.",
+  "regRequired": "Indiquez au moins le nom de la pharmacie et le numéro d’autorisation d’exercer.",
+  "regSavedReload": "Votre pharmacie a été enregistrée. Rechargez la page pour accéder à votre espace.",
+  "expPending": "Votre abonnement n’a pas encore commencé."
 }

@@ -24,7 +24,7 @@ def test_registration_requires_google_token_in_production():
 
     with override_settings(DEBUG=False):
         response = APIClient().post(reverse("auth-register-pharmacy"), {
-            "email": "a@b.bi", "google_sub": "sub-usurpe", "pharmacy_name": "X",
+            "email": "a@b.bi", "google_sub": "sub-usurpe", "pharmacy_name": "Pharmacie X", "license_number": "LIC-X1",
         }, format="json")
     assert response.status_code == 401
 
@@ -34,7 +34,7 @@ def test_pharmacy_registration_creates_draft_and_membership():
         "email": "pharmacien@pharmacie.bi",
         "full_name": "Jean Dupont",
         "google_sub": "sub-jean",
-        "pharmacy_name": "Pharmacie Jean",
+        "pharmacy_name": "Pharmacie Jean", "license_number": "LIC-123",
         "address": "Bujumbura",
         "phone": "+25700000001",
         "license_number": "LIC-123",
@@ -52,14 +52,14 @@ def test_pharmacy_registration_creates_draft_and_membership():
 
 def test_registration_rejects_invalid_email():
     response = APIClient().post(reverse("auth-register-pharmacy"), {
-        "email": "pas-un-email", "google_sub": "s", "pharmacy_name": "X",
+        "email": "pas-un-email", "google_sub": "s", "pharmacy_name": "Pharmacie X", "license_number": "LIC-X1",
     }, format="json")
     assert response.status_code == 400
 
 
 def test_registration_is_idempotent_on_google_sub():
     payload = {
-        "email": "a@b.bi", "google_sub": "sub-a", "pharmacy_name": "Pharmacie A",
+        "email": "a@b.bi", "google_sub": "sub-a", "pharmacy_name": "Pharmacie A", "license_number": "LIC-A1",
     }
     APIClient().post(reverse("auth-register-pharmacy"), payload, format="json")
     response = APIClient().post(reverse("auth-register-pharmacy"), payload, format="json")

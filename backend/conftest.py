@@ -14,6 +14,16 @@ from apps.pharmacies.models import Pharmacy
 
 
 @pytest.fixture(autouse=True)
+def clear_throttle_cache():
+    """Isolation des compteurs de throttle entre tests."""
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()
+
+
+@pytest.fixture(autouse=True)
 def auto_active_subscription():
     from apps.subscriptions.models import Plan, Subscription
 

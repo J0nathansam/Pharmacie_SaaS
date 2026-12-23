@@ -45,6 +45,10 @@ class PharmacyMeView(_SessionMixin, APIView):
         pharmacy, error = self._get_active(request)
         if error:
             return error
+        from apps.pharmacies.services import can_write_profile
+
+        if not can_write_profile(self._current_user(request), pharmacy):
+            return Response(fail("Accès refusé.", "forbidden"), status.HTTP_403_FORBIDDEN)
         # Tout `id` envoyé par le client est ignoré ( serializer read_only ).
         serializer = PharmacyPrivateSerializer(pharmacy, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
@@ -76,17 +80,26 @@ class PharmacyDetailView(_SessionMixin, APIView):
         pharmacy, error = self._get_owned(request, pk)
         if error:
             return error
+        from apps.pharmacies.services import can_write_profile
+
+        if not can_write_profile(self._current_user(request), pharmacy):
+            return Response(fail("Accès refusé.", "forbidden"), status.HTTP_403_FORBIDDEN)
         serializer = PharmacyPrivateSerializer(pharmacy, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(ok(serializer.data), status.HTTP_200_OK)
 
     def delete(self, request, pk):
-        _, error = self._get_owned(request, pk)
+        pharmacy, error = self._get_owned(request, pk)
         if error:
             return error
-        # Pas de suppression destructive : on clôture l'établissement (§4.2).
-        Pharmacy.objects.filter(pk=pk).update(status=Pharmacy.Status.CLOTUREE)
+        user = self._current_user(request)
+        from apps.pharmacies.services import can_write_profile, change_status
+
+        if not can_write_profile(user, pharmacy):
+            return Response(fail("Accès refusé.", "forbidden"), status.HTTP_403_FORBIDDEN)
+        # Pas de suppression destructive : on clôture l'établissement (§4.2), tracé.
+        change_status(pharmacy, Pharmacy.Status.CLOTUREE, reason="Clôture demandée par le pharmacien", actor=user)
         return Response(ok(), status.HTTP_200_OK)
 
 

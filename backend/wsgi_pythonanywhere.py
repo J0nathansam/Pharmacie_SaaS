@@ -16,15 +16,19 @@ if PROJECT not in sys.path:
 # 2) Forcer la production (aucun debug,aucune base locale).
 os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings.prod"
 
-# 3) Secrets et configuration — à remplacer par tes vraies valeurs.
+# 3) Seuls les réglages non secrets sont fixés ici. Les secrets (DJANGO_SECRET_KEY,
+# GOOGLE_CLIENT_SECRET, EMAIL_HOST_PASSWORD, RESEND_API_KEY, DATABASE_URL...) doivent
+# être chargés depuis un fichier hors Git (ex. /home/<USER>/prod_env.sh en mode 0600),
+# par exemple : exec(open(f"/home/{USER}/prod_env.sh").read())
+# GOOGLE_SITE_VERIFICATION est un jeton PUBLIC de vérification Search Console.
+os.environ["GOOGLE_SITE_VERIFICATION"] = "TON_JETON_PUBLIC_SEARCH_CONSOLE"
 os.environ["DJANGO_SECRET_KEY"] = "GENERE_AVEC_get_random_secret_key"
 os.environ["DJANGO_ALLOWED_HOSTS"] = "SaaSPharmacie.pythonanywhere.com"
 os.environ["CORS_ALLOWED_ORIGINS"] = "https://SaaSPharmacie.pythonanywhere.com"
 os.environ["DJANGO_CSRF_TRUSTED_ORIGINS"] = "https://SaaSPharmacie.pythonanywhere.com"
 # PILOTE GRATUIT : ne PAS definir DATABASE_URL -> SQLite persistant dans
 # /home/<USER>/db.sqlite3 (PostgreSQL est payant sur PythonAnywhere gratuit).
-# Pour un vrai Postgres GRATUIT : creer une base Supabase/Neon et décommenter :
-# os.environ["DATABASE_URL"] = "postgres://user:pass@host:5432/db"
+# Pour PostgreSQL : definir DATABASE_URL dans prod_env.sh (jamais dans ce fichier).
 os.environ["GOOGLE_CLIENT_ID"] = "TON_CLIENT_ID.apps.googleusercontent.com"
 os.environ["GOOGLE_CLIENT_SECRET"] = "TON_SECRET_CLIENT"
 os.environ["EMAIL_BACKEND"] = "django.core.mail.backends.smtp.EmailBackend"

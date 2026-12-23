@@ -83,7 +83,7 @@ class SubscriptionMeView(APIView):
         # Statut, visibilité et jours restants : source unique dans le modèle.
         data["effective_status"] = subscription.effective_status()
         data["days_left"] = subscription.days_left()
-        data["publicly_visible"] = subscription.is_publishable()
+        data["publicly_visible"] = Subscription.objects.is_publicly_visible(pharmacy)
         # Dernière déclaration de paiement : statut affiché au pharmacien.
         last_payment = subscription.payments.order_by("-created_at").first()
         data["payment_status"] = last_payment.status if last_payment else None

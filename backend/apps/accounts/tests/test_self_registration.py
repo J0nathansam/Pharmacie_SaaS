@@ -27,7 +27,7 @@ def test_connected_user_without_pharmacy_can_register_one():
     response = client.post(reverse("auth-register-pharmacy"), {
         "google_sub": "google-sub-123",
         "email": "pharmacien@gmail.com",
-        "name": "Pharmacie du Centre",
+        "pharmacy_name": "Pharmacie du Centre",
         "address": "Bujumbura",
         "phone": "+25779999999",
         "license_number": "AB-1234",
@@ -51,7 +51,7 @@ def test_registered_pharmacy_is_not_publicly_visible_before_admin_validation():
     client.post(reverse("auth-register-pharmacy"), {
         "google_sub": "google-sub-123",
         "email": "pharmacien@gmail.com",
-        "name": "Pharmacie Test",
+        "pharmacy_name": "Pharmacie Test",
         "license_number": "AB-1234",
     }, format="json")
     pharmacy = Pharmacy.objects.get(name="Pharmacie Test")

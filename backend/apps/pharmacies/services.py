@@ -22,6 +22,18 @@ def change_status(pharmacy, new_status, reason="", actor=None):
     return pharmacy
 
 
+WRITE_ROLES = (Membership.Role.TITULAIRE, Membership.Role.GESTIONNAIRE)
+
+
+def can_write_profile(user, pharmacy):
+    """Seuls titulaire et gestionnaire peuvent modifier le profil ou clôturer."""
+    return Membership.objects.filter(
+        user=user, pharmacy=pharmacy,
+        status=Membership.Status.ACCEPTE,
+        role__in=WRITE_ROLES,
+    ).exists()
+
+
 def active_pharmacy_for(user, session=None):
     """Résout la pharmacie active depuis les memberships acceptés.
 

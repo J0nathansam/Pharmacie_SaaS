@@ -145,5 +145,11 @@
   "fQuartier": "Umurenge",
   "fWhatsapp": "WhatsApp",
   "pilotInfo": "Igihe cy’igerageza cy’ubuntu:",
-  "pilotThen": "Nyuma y’iminsi 10, kwiyandikisha ku kwezi cyangwa ku mwaka birakenewe kugira ngo ugumane kugaragara."
+  "pilotThen": "Nyuma y’iminsi 10, kwiyandikisha ku kwezi cyangwa ku mwaka birakenewe kugira ngo ugumane kugaragara.",
+  "genericError": "Habaye ikibazo. Ongera ugerageze cyangwa usubiremo ipaji.",
+  "loadError": "Amakuru ntashobora gupakirwa, subiremo ipaji.",
+  "sessionExpired": "Igihe cy’injira cyarangiye, injira ukoresheje Google.",
+  "regRequired": "Andika izina rya farumasi n’nimero y’uruhushya rwo gukora.",
+  "regSavedReload": "Farumasi yawe yanditswe. Subiremo ipaji kugira ngo winjire mu mwanya wawe.",
+  "expPending": "Kwiyandikisha kwawe ntikuratangira."
 }

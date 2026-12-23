@@ -35,9 +35,11 @@ class SubscriptionQuerySet(models.QuerySet):
         return any(sub.pharmacy_id == pharmacy.pk for sub in self._publishable_queryset())
 
     def publicly_visible_pharmacies(self):
-        """Pharmacies dont l'abonnement autorise la publication."""
+        """Pharmacies validées ET dont l'abonnement autorise la publication."""
         ids = {sub.pharmacy_id for sub in self._publishable_queryset()}
-        return Pharmacy.objects.filter(pk__in=ids)
+        return Pharmacy.objects.filter(
+            pk__in=ids, status=Pharmacy.Status.VALIDEE
+        )
 
 
 class Subscription(models.Model):

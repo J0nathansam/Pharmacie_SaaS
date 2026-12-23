@@ -145,5 +145,11 @@
   "fQuartier": "District",
   "fWhatsapp": "WhatsApp",
   "pilotInfo": "Free trial period:",
-  "pilotThen": "After these 10 days, a monthly or yearly subscription is required to stay visible."
+  "pilotThen": "After these 10 days, a monthly or yearly subscription is required to stay visible.",
+  "genericError": "Something went wrong. Please retry or reload the page.",
+  "loadError": "Unable to load data, please reload the page.",
+  "sessionExpired": "Your session has expired, please sign in with Google again.",
+  "regRequired": "Enter at least the pharmacy name and the operating licence number.",
+  "regSavedReload": "Your pharmacy has been registered. Reload the page to open your space.",
+  "expPending": "Your subscription has not started yet."
 }

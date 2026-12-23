@@ -1,15 +1,17 @@
 // Administration : validation / rejet des paiements et tarifs d'abonnement (BIF).
 const $=s=>document.querySelector(s);
-const request=(p,m,b)=>requestApi(p,m,b).catch(e=>{throw e});
+const request=(p,m,b)=>requestApi(p,m,b);
 const post=(p,b)=>request(p,"POST",b||{});
 
 // --- Tarifs BIF (source unique : la DB, modifiable ici par l'admin) ---
 async function loadTarifs(){
   try{
     const d=await request("subscriptions/plans/","GET");
+    if(!Array.isArray(d.data))throw new Error("Liste des tarifs inattendue");
     const monthly=d.data.find(p=>p.code==="mensuel"),yearly=d.data.find(p=>p.code==="annuel");
-    if(monthly)$("#pm").value=monthly.price_bif;
-    if(yearly)$("#pa").value=yearly.price_bif;
+    if(!monthly||!yearly)throw new Error("Formules mensuelle/annuelle manquantes");
+    $("#pm").value=monthly.price_bif;
+    $("#pa").value=yearly.price_bif;
   }catch(e){
     $("#tm").textContent=errMsg(e)||"Chargement des tarifs impossible.";
     $("#tm").className="st no"
@@ -25,7 +27,7 @@ $("#tf").onsubmit=async e=>{
       request("subscriptions/admin/plans/annuel/","PATCH",{price_bif:y}),
     ]);
     status.textContent="Tarifs enregistrés. Le pharmacien verra ces montants.";status.className="st ok"
-  }catch(err){status.textContent=errMsg(err);status.className="st no"}
+  }catch(err){status.textContent=errMsg(err)||"Erreur inattendue";status.className="st no"}
 };
 
 // --- Validation / rejet des déclarations de paiement ---
@@ -41,7 +43,7 @@ document.querySelectorAll(".pay-validate").forEach(b=>b.onclick=async()=>{
     await post("payments/"+id+"/validate/");
     announce(id,"Paiement validé — abonnement activé.",true);b.disabled=true;
     card(id).querySelector(".pay-reject").disabled=true
-  }catch(err){announce(id,errMsg(err),false)}
+  }catch(err){announce(id,errMsg(err)||"Erreur inattendue",false)}
 });
 document.querySelectorAll(".pay-reject").forEach(b=>b.onclick=async()=>{
   const id=b.dataset.id;
@@ -52,6 +54,6 @@ document.querySelectorAll(".pay-reject").forEach(b=>b.onclick=async()=>{
     await post("payments/"+id+"/reject/",{reason:reason.trim()});
     announce(id,"Paiement rejeté.",true);b.disabled=true;
     card(id).querySelector(".pay-validate").disabled=true
-  }catch(err){announce(id,errMsg(err),false)}
+  }catch(err){announce(id,errMsg(err)||"Erreur inattendue",false)}
 });
 loadTarifs();

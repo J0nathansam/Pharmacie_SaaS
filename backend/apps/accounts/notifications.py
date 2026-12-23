@@ -8,17 +8,24 @@ logger = logging.getLogger(__name__)
 
 
 def _send(subject, message, recipient):
-    """Envoi tolerant : une panne email ne bloque jamais la requete metier."""
+    """Envoi tolerant : une panne email ne bloque jamais la requete metier.
+
+    Renvoie True si au moins un message a ete envoye, False sinon.
+    """
     try:
-        send_mail(
+        sent = send_mail(
             subject=subject,
             message=message,
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[recipient],
-            fail_silently=True,
+            fail_silently=False,
         )
+        if not sent:
+            logger.error("Notification email non envoyee (0 message): %s", subject)
+        return bool(sent)
     except Exception:
         logger.exception("Notification email echouee: %s", subject)
+        return False
 
 
 def notify_admin_new_pharmacy(pharmacy):
@@ -27,7 +34,7 @@ def notify_admin_new_pharmacy(pharmacy):
         role="titulaire"
     ).select_related("user").first()
     owner_email = owner.user.email if owner else "non renseigne"
-    _send(
+    return _send(
         subject="[Pharmacie SaaS] Nouvelle demande d'inscription",
         message=(
             f"Pharmacie : {pharmacy.name}\n"
@@ -43,7 +50,7 @@ def notify_admin_new_pharmacy(pharmacy):
 def notify_admin_new_payment(payment):
     """Previent l'admin qu'un nouveau paiement attend verification."""
     pharmacy = payment.subscription.pharmacy
-    _send(
+    return _send(
         subject="[Pharmacie SaaS] Nouveau paiement a verifier",
         message=(
             f"Pharmacie : {pharmacy.name}\n"
@@ -62,8 +69,9 @@ def notify_pharmacist_expiry(pharmacy, days_left, price_bif, grace_days=7):
         role="titulaire"
     ).select_related("user").first()
     if not owner:
-        return
-    _send(
+        logger.warning("Rappel d'échéance ignoré : aucun titulaire pour %s", pharmacy.name)
+        return False
+    return _send(
         subject="[Pharmacie SaaS] Votre abonnement arrive à échéance",
         message=(
             f"Bonjour,\n\nL'abonnement de « {pharmacy.name} » expire dans "
@@ -84,8 +92,9 @@ def notify_pharmacist_validated(pharmacy):
         role="titulaire"
     ).select_related("user").first()
     if not owner:
-        return
-    _send(
+        logger.warning("Rappel d'échéance ignoré : aucun titulaire pour %s", pharmacy.name)
+        return False
+    return _send(
         subject="[Pharmacie SaaS] Votre pharmacie est validee",
         message=(
             f"Bonjour,\n\nVotre pharmacie « {pharmacy.name} » a ete validee. "

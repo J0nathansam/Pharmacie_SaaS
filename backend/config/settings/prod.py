@@ -26,6 +26,24 @@ SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+# Défense en profondeur contre le XSS et l'injection de scripts tiers.
+CSP_DEFAULT = (
+    "default-src 'self'; "
+    "script-src 'self' https://accounts.google.com; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: https://www.google.com; "
+    "connect-src 'self' https://accounts.google.com; "
+    "frame-ancestors 'none'; "
+    "object-src 'none'; "
+    "base-uri 'self'"
+)
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "config.security.CSPMiddleware",
+    *[m for m in MIDDLEWARE if m != "django.middleware.security.SecurityMiddleware"],
+]
 
 # CSRF : origines de confiance (HTTPS), sinon les POST depuis le navigateur echouent.
 CSRF_TRUSTED_ORIGINS = env("DJANGO_CSRF_TRUSTED_ORIGINS")  # noqa: F405

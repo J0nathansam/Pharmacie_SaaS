@@ -138,7 +138,12 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ),
     "EXCEPTION_HANDLER": "config.api.api_exception_handler",
-    "DEFAULT_THROTTLE_RATES": {"payment": "10/hour"},
+    "DEFAULT_THROTTLE_RATES": {
+        "payment": "10/hour",
+        "register": "5/hour",
+        "auth": "20/min",
+        "admin": "120/min",
+    },
 }
 SPECTACULAR_SETTINGS = {
     "TITLE": "Pharmacie SaaS API",

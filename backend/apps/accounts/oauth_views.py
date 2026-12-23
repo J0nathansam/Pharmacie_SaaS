@@ -1,44 +1,51 @@
 """Callback GIS en mode redirect : Google POSTe le credential sur cette vue."""
+import logging
+
 from django.contrib.auth import login
-from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
+from django.core.cache import cache
+from django.http import HttpResponseNotAllowed, HttpResponseRedirect, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from apps.accounts.models import User
 from apps.accounts.services import InvalidGoogleToken, verify_google_token
 
+logger = logging.getLogger(__name__)
+
+
+def _throttled(request):
+    """Limite les POST au callback (20/min par IP) pour éviter l'abus de verify_oauth2_token."""
+    ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or request.META.get("REMOTE_ADDR", "?")
+    key = f"oauth-cb:{ip}"
+    n = cache.get(key, 0)
+    if n >= 20:
+        return True
+    cache.set(key, n + 1, 60)
+    return False
+
 
 @csrf_exempt
 def google_credential_callback(request):
-    """Reçoit `credential` (id_token) de Google via form POST, ouvre la session.
+    """Reçoit `credential` (id_token) de Google via POST uniquement.
 
-    CSRF est compense par la verification serveur du jeton Google (signature,
-    aud, iss, exp). Aucune donnee utilisateur n'est acceptee du navigateur.
+    GET est refuse : un jeton dans l'URL fuirait dans les logs/Referer et
+    permettrait un login-CSF. CSRF est compense par la verification serveur
+    du jeton Google (signature, aud, iss, exp).
     """
-    params = request.POST if request.method == "POST" else request.GET
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    if _throttled(request):
+        return JsonResponse({"success": False, "error": "Trop de tentatives."}, status=429)
     id_token = (
-        params.get("credential", "")
-        or params.get("id_token", "")
-        or request.GET.get("credential", "")
-        or request.GET.get("id_token", "")
+        request.POST.get("credential", "")
+        or request.POST.get("id_token", "")
     )
     if not id_token:
-        # Diagnostic : on renvoie ce que Google a reellement envoye.
-        return JsonResponse({
-            "success": False,
-            "error": "Jeton absent.",
-            "debug": {
-                "method": request.method,
-                "params": list(params.keys()),
-                "get": list(request.GET.keys()),
-            },
-        }, status=400)
+        return JsonResponse({"success": False, "error": "Jeton absent."}, status=400)
     try:
         claims = verify_google_token(id_token)
     except InvalidGoogleToken as exc:
-        # On renvoie le detail (audience/expiration/email) pour diagnostiquer.
-        return JsonResponse(
-            {"success": False, "error": f"Jeton Google invalide : {exc}"}, status=401
-        )
+        logger.warning("Callback Google : jeton invalide : %s", exc)
+        return JsonResponse({"success": False, "error": "Jeton Google invalide."}, status=401)
 
     user = User.objects.filter(google_sub=claims.sub).first()
     if user is None:
@@ -46,9 +53,9 @@ def google_credential_callback(request):
             email=claims.email, google_sub=claims.sub, full_name=claims.full_name
         )
     user.backend = "apps.accounts.backends.GoogleOIDCBackend"
+    request.session.cycle_key()  # évite la fixation de session
     login(request, user)
     # Aiguillage par le drapeau serveur is_staff (jamais par l'email en dur).
     return HttpResponseRedirect(
         "/administration/" if user.is_staff else "/espace-pharmacie/"
     )
-

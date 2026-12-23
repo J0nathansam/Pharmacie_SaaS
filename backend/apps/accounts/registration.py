@@ -1,6 +1,7 @@
 """Inscriptions : demande d'inscription pharmacie et bootstrap administrateur."""
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
@@ -16,26 +17,28 @@ class PharmacyRegistrationView(APIView):
 
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_scope = "register"
+    throttle_classes = [ScopedRateThrottle]
 
     def post(self, request):
         from django.conf import settings
         from django.contrib.auth import get_user
-        from apps.accounts.services import InvalidGoogleToken, verify_google_token
+        from django.db import transaction
+        from apps.accounts.serializers import PharmacyRegistrationSerializer
 
-        data = request.data
-        name = (data.get("pharmacy_name") or data.get("name") or "").strip()
-        if not name:
-            return Response(fail("pharmacy_name requis.", "validation"), status=400)
+        serializer = PharmacyRegistrationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        name = data["pharmacy_name"]
 
         # Session Django déjà ouverte par le callback Google : source de vérité.
         session_user = get_user(request._request)
         if session_user is not None and session_user.is_authenticated:
             existing = session_user
             sub = existing.google_sub
-            email = existing.email
             created = False
         elif settings.DEBUG:
-            # Developpement : le sub est fourni (tests locaux, sans Google).
+            # Developpement uniquement : le sub est fourni (tests locaux).
             try:
                 email = validate_pharmacist_email(data.get("email", ""))
             except ValueError:
@@ -46,21 +49,12 @@ class PharmacyRegistrationView(APIView):
             existing = User.objects.filter(google_sub=sub).first()
             created = existing is None
         else:
-            # Production sans session : l'email est d'abord valide, puis
-            # l'identite est verifiee par le jeton Google (jamais par le client).
-            try:
-                validate_pharmacist_email(data.get("email", ""))
-            except ValueError:
-                return Response(fail("Adresse email invalide.", "validation"), status=400)
-            id_token = data.get("id_token", "")
-            try:
-                claims = verify_google_token(id_token)
-            except InvalidGoogleToken:
-                return Response(fail("Jeton Google invalide.", "invalid_token"), status=401)
-            sub = claims.sub
-            email = claims.email
-            existing = User.objects.filter(google_sub=sub).first()
-            created = existing is None
+            # En production, l'inscription exige une session Google ouverte.
+            return Response(
+                fail("Connectez-vous avec Google avant d'inscrire votre pharmacie.", "authentication"),
+                status=401,
+            )
+
         if existing is not None and Membership.objects.filter(
             user=existing, status=Membership.Status.ACCEPTE
         ).exists():
@@ -74,37 +68,48 @@ class PharmacyRegistrationView(APIView):
             existing = User.objects.create_user(
                 email=email, google_sub=sub, full_name=data.get("full_name", "")
             )
-        pharmacy = Pharmacy.objects.create(
-            name=name,
-            address=data.get("address", ""),
-            quarter=data.get("quarter", ""),
-            phone=data.get("phone", ""),
-            whatsapp=data.get("whatsapp", ""),
-            opening_hour=data.get("opening_hour") or None,
-            closing_hour=data.get("closing_hour") or None,
-            on_duty=bool(data.get("on_duty", False)),
-            show_prices=bool(data.get("show_prices", False)),
-            license_number=data.get("license_number", ""),
-            status=Pharmacy.Status.BROUILLON,
-        )
-        Membership.objects.create(
-            user=existing, pharmacy=pharmacy,
-            role=Membership.Role.TITULAIRE, status=Membership.Status.ACCEPTE,
-        )
+        with transaction.atomic():
+            pharmacy = Pharmacy.objects.create(
+                name=name,
+                address=data.get("address", ""),
+                quarter=data.get("quarter", ""),
+                phone=data.get("phone", ""),
+                whatsapp=data.get("whatsapp", ""),
+                opening_hour=data.get("opening_hour"),
+                closing_hour=data.get("closing_hour"),
+                on_duty=data.get("on_duty", False),
+                show_prices=data.get("show_prices", False),
+                license_number=data["license_number"],
+                status=Pharmacy.Status.BROUILLON,
+            )
+            Membership.objects.create(
+                user=existing, pharmacy=pharmacy,
+                role=Membership.Role.TITULAIRE, status=Membership.Status.ACCEPTE,
+            )
+            plan, _ = Plan.objects.get_or_create(
+                code="pilote", defaults={"price_bif": 0, "duration_days": 10}
+            )
+            plan.duration_days = 10
+            plan.save(update_fields=["duration_days"])
+            from datetime import timedelta
+            from django.utils import timezone
+
+            Subscription.objects.create(
+                pharmacy=pharmacy, plan=plan,
+                starts_at=timezone.now(),
+                ends_at=timezone.now() + timedelta(days=plan.duration_days),
+                status=Subscription.Status.ACTIVE,
+            )
+            from apps.pharmacies.models import AuditLog
+
+            AuditLog.objects.create(
+                actor=existing, action="pharmacy_created", object_type="pharmacy",
+                object_id=str(pharmacy.pk), result=pharmacy.status,
+                reason=f"licence={pharmacy.license_number}",
+            )
         from apps.accounts.notifications import notify_admin_new_pharmacy
 
         notify_admin_new_pharmacy(pharmacy)
-        plan, _ = Plan.objects.get_or_create(
-            code="pilote", defaults={"price_bif": 0, "duration_days": 10}
-        )
-        from django.utils import timezone
-        from datetime import timedelta
-
-        Subscription.objects.create(
-            pharmacy=pharmacy, plan=plan,
-            starts_at=timezone.now(), ends_at=timezone.now() + timedelta(days=plan.duration_days),
-            status=Subscription.Status.ACTIVE,
-        )
         # La session retient la pharmacie fraîchement créée comme active.
         request.session["active_pharmacy_id"] = pharmacy.pk
         payload = {

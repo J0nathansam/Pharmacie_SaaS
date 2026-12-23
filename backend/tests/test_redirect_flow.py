@@ -14,10 +14,14 @@ def test_callback_route_exists():
 
 
 def test_callback_rejects_get_without_token():
-    # Le callback accepte GET et POST (diagnostic), mais refuse sans jeton.
+    # GET est interdit : un jeton dans l'URL fuirait dans les logs (login-CSRF).
     response = Client().get(reverse("auth-google-callback"))
-    assert response.status_code == 400
-    assert response.json()["error"] == "Jeton absent."
+    assert response.status_code == 405
+
+
+def test_callback_rejects_get_even_with_token():
+    response = Client().get(reverse("auth-google-callback"), {"credential": "fake"})
+    assert response.status_code == 405
 
 
 def test_callback_rejects_missing_credential():

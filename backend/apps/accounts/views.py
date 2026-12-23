@@ -4,6 +4,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.models import AccountRecoveryToken, User
@@ -44,6 +45,8 @@ class GoogleLoginView(APIView):
 
     permission_classes = [AllowAny]
     authentication_classes = []
+    throttle_scope = "auth"
+    throttle_classes = [ScopedRateThrottle]
 
     def post(self, request):
         serializer = GoogleLoginSerializer(data=request.data)

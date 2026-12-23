@@ -28,3 +28,34 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ["id", "email", "full_name", "google_sub", "is_active"]
         read_only_fields = fields
+
+
+class PharmacyRegistrationSerializer(serializers.Serializer):
+    """Validation stricte du profil complet à l'inscription (aucun 500 sur entrée libre)."""
+
+    pharmacy_name = serializers.CharField(min_length=2, max_length=200, trim_whitespace=True)
+    address = serializers.CharField(max_length=300, allow_blank=True, required=False, trim_whitespace=True)
+    quarter = serializers.CharField(max_length=100, allow_blank=True, required=False, trim_whitespace=True)
+    phone = serializers.CharField(max_length=20, allow_blank=True, required=False, trim_whitespace=True)
+    whatsapp = serializers.CharField(max_length=20, allow_blank=True, required=False, trim_whitespace=True)
+    opening_hour = serializers.TimeField(required=False, allow_null=True)
+    closing_hour = serializers.TimeField(required=False, allow_null=True)
+    on_duty = serializers.BooleanField(required=False, default=False)
+    show_prices = serializers.BooleanField(required=False, default=False)
+    license_number = serializers.CharField(
+        min_length=3, max_length=100, trim_whitespace=True,
+        error_messages={"required": "Le numéro d'autorisation d'exercer est obligatoire."},
+    )
+    # Champs acceptés uniquement en DEBUG (tests locaux) : ignorés dès qu'une
+    # session Google est ouverte, et jamais utilisés en production.
+    email = serializers.CharField(required=False, allow_blank=True)
+    google_sub = serializers.CharField(required=False, allow_blank=True)
+    full_name = serializers.CharField(required=False, allow_blank=True)
+
+    def validate(self, attrs):
+        o, c = attrs.get("opening_hour"), attrs.get("closing_hour")
+        if o and c and o >= c:
+            raise serializers.ValidationError(
+                {"closing_hour": "La fermeture doit être après l'ouverture."}
+            )
+        return attrs
