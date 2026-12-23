@@ -170,5 +170,8 @@
   "st_validee": "Pharmacie vérifiée",
   "st_refusee": "Demande refusée",
   "st_suspendue": "Suspendue",
-  "st_cloturee": "Clôturée"
+  "st_cloturee": "Clôturée",
+  "f2Burundi": "Adresse complète (n° de maison/bâtiment, avenue ou rue, repère)",
+  "fQuartierBurundi": "Quartier / Commune (Bujumbura)",
+  "whatsapp": "WhatsApp"
 }

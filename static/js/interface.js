@@ -17,12 +17,31 @@ async function loadCatalog(){
 }
 const mn=id=>{const m=CATALOG.find(x=>String(x.id)===String(id));return m?(m.name+(m.dosage?" "+m.dosage:"")):"Médicament "+id;};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let mode="med",sel=[],ran="",nm="",pending=[];
+let mode="med",sel=[],ran="",nm="",pending=[],geo=null;
+// Position optionnelle : jamais conservée, uniquement transmise pour calculer la distance.
+function askGeo(){
+  if(!navigator.geolocation)return;
+  navigator.geolocation.getCurrentPosition(
+    pos=>{geo={lat:pos.coords.latitude,lon:pos.coords.longitude};if(ran)runSearch()},
+    ()=>{}, {timeout:5000,maximumAge:600000}
+  );
+}
 const t=k=>T[k]||"",nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 // Échappement HTML pour toute donnée API injectée dans innerHTML (XSS stocké).
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeTel=s=>/^\+?[0-9 ().-]{1,25}$/.test(String(s||""))?encodeURIComponent(String(s)):"";
-const km=d=>d===999||d==null?"—":new Intl.NumberFormat(L,{minimumFractionDigits:1}).format(d)+" km",pr=v=>new Intl.NumberFormat(L).format(v)+" FBu";
+// Distance précise : mètres si < 1 km, sinon km. 999 = inconnue (jamais "999 km").
+const dist=d=>{
+  if(d===999||d==null||!Number.isFinite(d))return "—";
+  if(d<1)return new Intl.NumberFormat(L,{maximumFractionDigits:0}).format(Math.round(d*1000))+" m";
+  return new Intl.NumberFormat(L,{minimumFractionDigits:1,maximumFractionDigits:1}).format(d)+" km";
+};
+const km=dist,pr=v=>new Intl.NumberFormat(L).format(v)+" FBu";
+// Horaire lisible : "08:30" -> "08h30".
+const hhmm=s=>s?String(s).replace("h",":").replace(":","h"):"";
+// Format Burundi : N° maison/bâtiment, avenue/rue, quartier/commune, Bujumbura.
+const fullAddress=p=>[p.address,p.quarter,"Bujumbura"].filter(Boolean).join(", ");
+const waLink=s=>{const d=String(s||"").replace(/[^\d]/g,"");return d.length>=8?"https://wa.me/"+d:""};
 const fx=p=>`<p class="st ${p.f?"ok":"ck"}">${t(p.f?"ok":"ck")}</p>`;
 function tags(){const u=$("#tags");u.innerHTML="";sel.forEach((name,i)=>{const li=document.createElement("li"),b=document.createElement("button");li.append(name);b.type="button";b.textContent="×";b.setAttribute("aria-label",t("rm")+" "+name);b.onclick=()=>{sel.splice(i,1);tags()};li.append(b);u.append(li)})}
 function add(){const q=$("#q").value.trim(),e=$("#err");if(q.length<3){e.textContent=t("unk");return 0}e.textContent="";if(!sel.includes(q))sel.push(q);$("#q").value="";tags();return 1}
@@ -30,15 +49,29 @@ async function runSearch(){const u=$("#rl");u.innerHTML='<li class="card">…</l
 try{
 let url=API+"search/?";
 if(mode=="med")url+="medicaments="+encodeURIComponent(sel.join(","));else url+="pharmacie="+encodeURIComponent(nm);
+if(geo)url+="&lat="+encodeURIComponent(geo.lat)+"&lon="+encodeURIComponent(geo.lon);
 const r=await fetch(url,{credentials:"same-origin"}),d=await r.json();
 if(!d.success)throw new Error("api");const data=d.data;
 if(mode=="med"&&data.ambiguous&&data.ambiguous.length){$("#err").textContent=t("unk")+": "+data.ambiguous.join(", ");}
-RESULTS=mode=="med"?(data.results||[]):(data.results||[]).map(p=>({id:p.id,name:p.name,address:p.address,f:true,d:null,g:false,h:[null,null],t:p.phone||"",s:{}}));
-u.innerHTML=RESULTS.length?RESULTS.map((p,i)=>`<li class="card"><h3>${esc(p.name)}</h3><p>${mode=="med"?t("found")+" : "+esc(p.found)+" "+t("of")+" "+sel.length+" · ":""}${km(p.d)}</p>${fx(p)}<a class="b" href="#pharmacie-${i}">${t("see")}</a></li>`).join(""):`<li class="card">${t(mode=="med"?"none":"nn")}</li>`;
+RESULTS=mode=="med"?(data.results||[]):(data.results||[]).map(p=>({...p,f:true,d:null,g:false,h:[null,null],s:p.s||{}}));
+u.innerHTML=RESULTS.length?RESULTS.map((p,i)=>`<li class="card"><h3>${esc(p.name)}</h3><p>${esc(fullAddress(p))}</p><p>${mode=="med"?t("found")+" : "+esc(p.found)+" "+t("of")+" "+sel.length+" · ":""}${esc(dist(p.d))}</p>${fx(p)}<a class="b" href="#pharmacie-${i}">${t("see")}</a></li>`).join(""):`<li class="card">${t(mode=="med"?"none":"nn")}</li>`;
 }catch(e){u.innerHTML=`<li class="card">${t("hint2")}</li>`}}
-function card(i){const p=RESULTS[i];if(!p)return;const h=(p.h[0]??"")+":00 "+t("to")+" "+(p.h[1]??"")+":00";
-const ls=Object.keys(p.s||{});
-$("#fiche").innerHTML=`<a class="b o" href="#resultats">${t("back")}</a><h2>${esc(p.name)}</h2><p>${esc(p.address||"")}</p><p>${t("hrs")} : ${esc(h)}${p.g?" · <strong>"+t("gd")+"</strong>":""}</p>${fx(p)}<h3>${t("stock")}</h3><ul class="sl">${ls.length?ls.map(m=>{const s=p.s[m],y=s&&s[0];return`<li><span>${esc(mn(m))}${RX[m]?" <small>("+t("rx")+")</small>":""}</span><span class="${y?"ok":"no"}">${y?t("av")+(s[1]?" · "+pr(s[1]):""):t("out")}</span></li>`}).join(""):`<li>${t("stock")}</li>`}</ul><div class="act">${safeTel(p.t)?`<a class="b" href="tel:${safeTel(p.t)}"><svg class="i" aria-hidden="true"><use href="#p"/></svg>${t("call")}</a>`:""}<a class="b o" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.name||"")+" Bujumbura")}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#r"/></svg>${t("way")}</a></div><p class="hint">${t("hint2")}</p>`}
+function card(i){
+  const p=RESULTS[i];if(!p)return;
+  const h=(hhmm(p.h&&p.h[0])||"—")+" – "+(hhmm(p.h&&p.h[1])||"—");
+  const ls=Object.keys(p.s||{}).sort((a,b)=>mn(a).localeCompare(mn(b),L));
+  const call=safeTel(p.t),wa=waLink(p.whatsapp||p.t),map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(fullAddress(p));
+  $("#fiche").innerHTML=`<a class="b o" href="#resultats">${esc(t("back"))}</a>`
+    +`<h2>${esc(p.name)}</h2><p>${esc(fullAddress(p))}</p>`
+    +`<p>${esc(t("hrs"))} : ${esc(h)}${p.g?" · <strong>"+esc(t("gd"))+"</strong>":""}${p.d!=null&&p.d!==999?" · "+esc(dist(p.d)):""}</p>${fx(p)}`
+    +`<h3>${esc(t("stock"))}</h3><ul class="sl">`
+    + (ls.length?ls.map(m=>{const s=p.s[m],y=s&&s[0];return`<li><span>${esc(mn(m))}${RX[m]?" <small>("+esc(t("rx"))+")</small>":""}</span><span class="${y?"ok":"no"}">${y?esc(t("av"))+(s[1]?" · "+esc(pr(s[1])):""):esc(t("out"))}</span></li>`}).join(""):`<li>${esc(t("stock"))}</li>`)
+    +`</ul><div class="act">`
+    + (call?`<a class="b" href="tel:${call}"><svg class="i" aria-hidden="true"><use href="#p"/></svg>${esc(t("call"))}</a>`:"")
+    + (wa?`<a class="b" href="${wa}" target="_blank" rel="noopener">${esc(t("whatsapp"))}</a>`:"")
+    + `<a class="b o" href="${map}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#r"/></svg>${esc(t("way"))}</a>`
+    +`</div><p class="hint">${esc(t("hint2"))}</p>`;
+}
 function view(top){const h=location.hash.slice(1),n=h.match(/^pharmacie-(\d+)$/);let v="accueil";if(ran&&h=="resultats")v=h;if(ran&&n&&RESULTS[+n[1]])v="fiche";
 $$("main>section").forEach(s=>s.hidden=s.id!=v);if(v=="resultats")runSearch();if(v=="fiche")card(+n[1]);if(top)scrollTo(0,0)}
 function setMode(){$("#lq").textContent=t(mode=="med"?"lm":"lp");$("#add").hidden=mode!="med";$("#tags").hidden=mode!="med";$$(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==mode))}
@@ -52,5 +85,5 @@ $("#add").onclick=add;
 $("#pz").onclick=()=>{$("#mq").classList.toggle("p");pz2()};
 $("#f").onsubmit=e=>{e.preventDefault();if(mode=="med"){if($("#q").value.trim()&&!add())return;if(!sel.length){$("#err").textContent=t("need");return}}else nm=$("#q").value.trim();ran=mode;location.hash="resultats";view(1)};
 addEventListener("hashchange",()=>view(1));
-(async()=>{await loadI18n("fr");await loadCatalog();lang()})();
+(async()=>{await loadI18n("fr");await loadCatalog();lang();askGeo()})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/static/sw.js").catch(()=>{});

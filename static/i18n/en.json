@@ -170,5 +170,8 @@
   "st_validee": "Verified pharmacy",
   "st_refusee": "Application refused",
   "st_suspendue": "Suspended",
-  "st_cloturee": "Closed"
+  "st_cloturee": "Closed",
+  "f2Burundi": "Full address (house/building no., avenue or street, landmark)",
+  "fQuartierBurundi": "District / Commune (Bujumbura)",
+  "whatsapp": "WhatsApp"
 }

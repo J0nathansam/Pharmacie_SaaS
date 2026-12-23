@@ -20,19 +20,32 @@ def search_medicines(terms, now=None, lat=None, lon=None):
     from apps.search.geo import distance_for, origin_from, sort_key
 
     origin = origin or origin_from({})
+    from apps.catalog.query import parse_medicine_query
+    from apps.catalog.services import normalize
+
     ambiguous = []
     resolved = []
+    constraints = []
     for term in terms:
-        medicine = resolve_medicine(term)
+        parsed = parse_medicine_query(term)
+        medicine = (
+            resolve_medicine(parsed["name"])
+            or resolve_medicine(term)
+        )
         if medicine is None and term.strip():
             ambiguous.append(term.strip())
         elif medicine is not None:
             resolved.append(medicine)
+            constraints.append(parsed)
     medicines = resolved
     if not medicines:
         empty = _wrap([], ambiguous)
         return empty
     ids = [m.pk for m in medicines]
+    # Contraintes de dosage et de prix : indexées par medicine_id.
+    by_med = {}
+    for med, parsed in zip(medicines, constraints):
+        by_med[med.pk] = parsed
     from apps.subscriptions.models import Subscription
 
     publishable = set(Subscription.objects.publicly_visible_pharmacies().values_list("id", flat=True))
@@ -48,17 +61,33 @@ def search_medicines(terms, now=None, lat=None, lon=None):
             item.pharmacy_id,
             {"pharmacy": item.pharmacy, "items": [], "found_ids": set()},
         )
+        parsed = by_med.get(item.medicine_id, {})
+        if parsed.get("dosage") and normalize(item.medicine.dosage) != normalize(parsed["dosage"]):
+            continue
+        if parsed.get("price") is not None:
+            if item.price_bif is None or float(item.price_bif) > parsed["price"]:
+                continue
         entry["items"].append(item)
         entry["found_ids"].add(item.medicine_id)
 
+    # Fiche pharmacie : afficher TOUT le stock de la pharmacie (pas seulement
+    # les médicaments recherchés), avec dosage et prix si autorisé.
+    all_stock = visible_stock_items(now=now).filter(
+        pharmacy_id__in=[e["pharmacy"].pk for e in grouped.values()]
+    ).select_related("pharmacy", "medicine")
+
     results = []
     for entry in grouped.values():
+        if not entry["items"]:
+            continue
         pharmacy = entry["pharmacy"]
         found = len(entry["found_ids"])
         ages = [age_days(item, now) for item in entry["items"]]
         freshness = "ok" if all(stock_status(a) == "ok" for a in ages) else "check"
         stock = {}
-        for item in entry["items"]:
+        for item in all_stock:
+            if item.pharmacy_id != pharmacy.pk:
+                continue
             row = [bool(item.available)]
             if pharmacy.show_prices and item.price_bif is not None:
                 row.append(float(item.price_bif))
@@ -67,6 +96,8 @@ def search_medicines(terms, now=None, lat=None, lon=None):
             "id": pharmacy.pk,
             "name": pharmacy.name,
             "address": pharmacy.address,
+            "quarter": pharmacy.quarter,
+            "whatsapp": pharmacy.whatsapp,
             "found": found,
             "total": len(medicines),
             "freshness": freshness,
@@ -74,8 +105,8 @@ def search_medicines(terms, now=None, lat=None, lon=None):
             "d": distance_for(pharmacy, *origin),
             "g": pharmacy.on_duty,
             "h": [
-                pharmacy.opening_hour.hour if pharmacy.opening_hour else None,
-                pharmacy.closing_hour.hour if pharmacy.closing_hour else None,
+                pharmacy.opening_hour.strftime("%H:%M") if pharmacy.opening_hour else None,
+                pharmacy.closing_hour.strftime("%H:%M") if pharmacy.closing_hour else None,
             ],
             "t": pharmacy.phone,
             "s": stock,
@@ -103,7 +134,7 @@ def search_pharmacies(query):
         Subscription.objects.publicly_visible_pharmacies()
         .filter(name__icontains=query)
         .order_by("pk")
-        .values("id", "name", "address", "phone", "whatsapp")
+        .values("id", "name", "address", "quarter", "phone", "whatsapp")
     )
 
 
