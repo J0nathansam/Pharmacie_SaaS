@@ -51,7 +51,25 @@ def origin_from(params):
     )
 
 
+def parse_distance_query(text):
+    """Reconnaît une distance maximale ('500 m', '2 km', '1,5 km') -> km, sinon None."""
+    import re
+    from apps.catalog.services import normalize
+
+    s = normalize(text)
+    m = re.fullmatch(r"(\d+(?:[.,]\d+)?)\s*(km|kilometres?|m|metres?)\b", s)
+    if not m:
+        return None
+    value = float(m.group(1).replace(",", "."))
+    km = value if m.group(2).startswith("km") else value / 1000
+    if km <= 0 or km > 100:
+        return None
+    return km
+
+
 def sort_key(result):
     """nb trouvés → fraîcheur → distance (inconnus en fin) → id."""
-    bucket = 0 if result["d"] < UNKNOWN_DISTANCE else 1
-    return (-result["found"], 0 if result["f"] else 1, bucket, result["d"], result["id"])
+    d = result.get("d")
+    d = UNKNOWN_DISTANCE if d is None else d
+    bucket = 0 if d < UNKNOWN_DISTANCE else 1
+    return (-result["found"], 0 if result["f"] else 1, bucket, d, result["id"])

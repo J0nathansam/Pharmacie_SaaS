@@ -22,13 +22,18 @@ class SearchView(APIView):
         terms = [t.strip() for t in terms_raw.split(",") if t.strip()]
         pharmacy_query = request.query_params.get("pharmacie", "").strip()
         ambiguous = []
+        lat, lon = origin_from(request.query_params)
+        supplied = (
+            request.query_params.get("lat") is not None
+            and request.query_params.get("lon") is not None
+        )
         if pharmacy_query:
-            results = search_pharmacies(pharmacy_query)
+            results = search_pharmacies(
+                pharmacy_query, lat=lat if supplied else None, lon=lon if supplied else None
+            )
         elif terms:
-            lat, lon = origin_from(request.query_params)
             # `origin_from` replie sur le centre : on ne transmet la position patient
             # que si elle etait valide, afin de ne pas la journaliser ni la persister.
-            supplied = request.query_params.get("lat") is not None and request.query_params.get("lon") is not None
             results = search_medicines(
                 terms, lat=lat if supplied else None, lon=lon if supplied else None
             )

@@ -74,7 +74,12 @@ function card(i){
 }
 function view(top){const h=location.hash.slice(1),n=h.match(/^pharmacie-(\d+)$/);let v="accueil";if(ran&&h=="resultats")v=h;if(ran&&n&&RESULTS[+n[1]])v="fiche";
 $$("main>section").forEach(s=>s.hidden=s.id!=v);if(v=="resultats")runSearch();if(v=="fiche")card(+n[1]);if(top)scrollTo(0,0)}
-function setMode(){$("#lq").textContent=t(mode=="med"?"lm":"lp");$("#add").hidden=mode!="med";$("#tags").hidden=mode!="med";$$(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==mode))}
+function setMode(){
+  $("#lq").textContent=t(mode=="med"?"lm":"lp");
+  $("#q").placeholder=mode=="med"?t("phSearch"):t("phSearchPh");
+  $("#add").hidden=mode!="med";$("#tags").hidden=mode!="med";
+  $$(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==mode))
+}
 const IC=["m1","m2","m3","m4","m5","m6","m7"];
 function pz2(){const p=$("#mq").classList.contains("p");$("#pz").textContent=t(p?"pl":"pz");$("#pz").setAttribute("aria-pressed",p)}
 function mq(){const c=t("cap").split("|"),f=a=>IC.map((k,i)=>`<div class="mi"${a?' aria-hidden="true"':""}><svg aria-hidden="true"><use href="#${k}"/></svg><span>${c[i]}</span></div>`).join("");$("#mqt").innerHTML=f(0)+f(1);$("#mq").setAttribute("aria-label",t("mql"));pz2()}

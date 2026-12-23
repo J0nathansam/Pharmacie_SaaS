@@ -193,5 +193,6 @@
   "phDosage": "Ex. 500 mg",
   "phPrice": "Ex. 1500",
   "phReference": "Ex. TX-2026-000123",
-  "phSearch": "Ex. Paracétamol, 500 mg, 1500 FBu…"
+  "phSearch": "Ex. Paracétamol, 500 mg, 1500 FBu…",
+  "phSearchPh": "Nom de pharmacie ou distance max (ex. Pharmacie du Centre, 500 m, 2 km)…"
 }

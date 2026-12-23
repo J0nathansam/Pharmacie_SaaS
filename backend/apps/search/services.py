@@ -5,6 +5,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from apps.catalog.services import resolve_medicine
+from apps.search.geo import UNKNOWN_DISTANCE, distance_for
 from apps.pharmacies.models import Pharmacy
 from apps.stocks.services import age_days, stock_status, visible_stock_items
 
@@ -126,16 +127,55 @@ def _wrap(results, ambiguous):
     return wrapped
 
 
-def search_pharmacies(query):
-    """Recherche d'une pharmacie par nom (validée ET abonnement actif)."""
-    from apps.subscriptions.models import Subscription
+def search_pharmacies(query, lat=None, lon=None):
+    """Recherche par nom OU par distance maximale ('500 m', '2 km').
 
-    return list(
-        Subscription.objects.publicly_visible_pharmacies()
-        .filter(name__icontains=query)
-        .order_by("pk")
-        .values("id", "name", "address", "quarter", "phone", "whatsapp")
-    )
+    Pharmacies validées ET abonnement actif, triées de la plus proche à la plus
+    éloignée, avec tout le stock visible pour la fiche pharmacie.
+    """
+    from apps.subscriptions.models import Subscription
+    from apps.search.geo import UNKNOWN_DISTANCE, origin_from, parse_distance_query, sort_key
+
+    max_km = parse_distance_query(query)
+    origin = origin_from({}) if lat is None or lon is None else (lat, lon)
+    qs = Subscription.objects.publicly_visible_pharmacies()
+
+    if max_km is None:
+        qs = qs.filter(name__icontains=query)
+    pharmacies = list(qs)
+    results = []
+    for pharmacy in pharmacies:
+        d = distance_for(pharmacy, *origin)
+        if max_km is not None and (d >= UNKNOWN_DISTANCE or d > max_km):
+            continue
+        hours = [
+            pharmacy.opening_hour.strftime("%H:%M") if pharmacy.opening_hour else None,
+            pharmacy.closing_hour.strftime("%H:%M") if pharmacy.closing_hour else None,
+        ]
+        stock = {}
+        for item in visible_stock_items(now=timezone.now()).filter(pharmacy=pharmacy).select_related("medicine"):
+            row = [bool(item.available)]
+            if pharmacy.show_prices and item.price_bif is not None:
+                row.append(float(item.price_bif))
+            stock[str(item.medicine_id)] = row
+        results.append({
+            "id": pharmacy.pk,
+            "name": pharmacy.name,
+            "address": pharmacy.address,
+            "quarter": pharmacy.quarter,
+            "whatsapp": pharmacy.whatsapp,
+            "found": len(stock),
+            "total": len(stock),
+            "freshness": "ok",
+            "f": True,
+            "d": d if lat is not None and lon is not None else None,
+            "g": pharmacy.on_duty,
+            "h": hours,
+            "t": pharmacy.phone,
+            "s": stock,
+        })
+    results.sort(key=lambda r: (r["d"] if r["d"] is not None else 999, sort_key(r)[4]))
+    return results
 
 
 def log_search(term):
