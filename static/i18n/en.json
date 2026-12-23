@@ -139,7 +139,7 @@
   "monthlyPrice": "Monthly (FBu)",
   "yearlyPrice": "Yearly (FBu)",
   "saveTarifs": "Save prices",
-  "regIntro": "Fill in your pharmacy’s full profile in one go. It will be verified by the administrator before becoming visible to patients. You get a free 10-day trial, then a subscription is required.",
+  "regIntro": "Fill in your pharmacy’s full profile and attach your operating licence in one go. It will be verified by the administrator before becoming visible to patients. You get a free 10-day trial, then a subscription is required.",
   "regLicence": "Operating licence number",
   "regSubmit": "Register my pharmacy",
   "fQuartier": "District",
@@ -151,5 +151,9 @@
   "sessionExpired": "Your session has expired, please sign in with Google again.",
   "regRequired": "Enter at least the pharmacy name and the operating licence number.",
   "regSavedReload": "Your pharmacy has been registered. Reload the page to open your space.",
-  "expPending": "Your subscription has not started yet."
+  "expPending": "Your subscription has not started yet.",
+  "regProof": "Operating licence document",
+  "regProofHint": "PDF, JPEG or PNG, 5 MB max. Kept for administrator verification.",
+  "regProofRequired": "Attach your operating licence document (PDF, JPEG or PNG).",
+  "adminLicenses": "Operating licences to verify"
 }

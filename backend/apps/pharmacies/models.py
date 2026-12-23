@@ -46,6 +46,33 @@ class Pharmacy(models.Model):
         return self.name
 
 
+class LicenseDocument(models.Model):
+    """Justificatif d'autorisation d'exercer, stocké hors webroot (jamais servi publiquement)."""
+
+    class Status(models.TextChoices):
+        SUBMITTED = "soumis", "Soumis"
+        APPROVED = "approuve", "Approuvé"
+        REJECTED = "rejete", "Rejeté"
+
+    pharmacy = models.OneToOneField(
+        Pharmacy, on_delete=models.CASCADE, related_name="license_document"
+    )
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
+    )
+    file_path = models.CharField(max_length=500)
+    original_name = models.CharField(max_length=255)
+    mime_type = models.CharField(max_length=50)
+    size_bytes = models.PositiveIntegerField()
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.SUBMITTED)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="reviewed_licenses",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+
 class Membership(models.Model):
     """Lien explicite entre un compte Google et une pharmacie, avec rôle."""
 

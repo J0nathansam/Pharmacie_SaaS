@@ -16,6 +16,23 @@
 {% endfor %}
 </ul>
 
+<h2 data-i="adminLicenses">Autorisations d’exercer à vérifier</h2>
+<ul>
+{% for doc in pending_licenses %}
+<li class="card" data-license="{{ doc.pk }}">
+  <div>{{ doc.pharmacy.name }} — {{ doc.pharmacy.license_number }} — {{ doc.original_name }}</div>
+  <div class="row2">
+    <a class="b o" href="/api/v1/admin/licenses/{{ doc.pk }}/file/" target="_blank" rel="noopener">Voir le justificatif</a>
+    <button type="button" class="b lic-approve" data-id="{{ doc.pk }}">Approuver</button>
+    <button type="button" class="b o lic-reject" data-id="{{ doc.pk }}">Rejeter</button>
+  </div>
+  <p class="st" data-licmsg="{{ doc.pk }}" role="status"></p>
+</li>
+{% empty %}
+<li class="card">Aucune autorisation en attente.</li>
+{% endfor %}
+</ul>
+
 <h2 data-i="adminPayments">Paiements à vérifier</h2>
 <ul id="pending-payments">
 {% for pay in pending_payments %}

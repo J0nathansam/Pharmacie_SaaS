@@ -56,4 +56,22 @@ document.querySelectorAll(".pay-reject").forEach(b=>b.onclick=async()=>{
     card(id).querySelector(".pay-validate").disabled=true
   }catch(err){announce(id,errMsg(err)||"Erreur inattendue",false)}
 });
+// --- Autorisations d'exercer ---
+function announceLicense(id,text,ok){
+  const p=document.querySelector('[data-licmsg="'+id+'"]');
+  if(p){p.textContent=text;p.className="st "+(ok?"ok":"no")}
+}
+document.querySelectorAll(".lic-approve, .lic-reject").forEach(b=>b.onclick=async()=>{
+  const id=b.dataset.id,approve=b.classList.contains("lic-approve");
+  if(!approve&&!confirm("Rejeter cette autorisation d'exercer ?"))return;
+  try{
+    await request("admin/licenses/"+id+"/review/","PATCH",{
+      status:approve?"approuve":"rejete",
+      reason:approve?"":(prompt("Motif du rejet :")||""),
+    });
+    announceLicense(id,approve?"Autorisation approuvée.":"Autorisation rejetée.",true);
+    document.querySelectorAll('.lic-approve[data-id="'+id+'"], .lic-reject[data-id="'+id+'"]')
+      .forEach(x=>x.disabled=true)
+  }catch(err){announceLicense(id,errMsg(err)||"Erreur inattendue",false)}
+});
 loadTarifs();

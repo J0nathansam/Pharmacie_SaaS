@@ -120,6 +120,46 @@ class PharmacyRegistrationView(APIView):
         return Response(ok(payload), status=201 if created else 200)
 
 
+class PharmacyLicenseUploadView(APIView):
+    """Dépôt du justificatif d'autorisation d'exercer pour sa propre pharmacie."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_scope = "register"
+    throttle_classes = [ScopedRateThrottle]
+
+    def post(self, request):
+        from django.contrib.auth import get_user
+        from django.core.exceptions import ValidationError
+        from apps.pharmacies.license_files import validate_and_save
+        from apps.pharmacies.models import AuditLog, LicenseDocument
+        from apps.pharmacies.services import active_pharmacy_for
+
+        user = get_user(request._request)
+        if user is None or not user.is_authenticated:
+            return Response(fail("Authentification requise.", "authentication"), status=401)
+        pharmacy = active_pharmacy_for(user, session=request.session)
+        if pharmacy is None:
+            return Response(fail("Aucune pharmacie associée.", "forbidden"), status=403)
+        try:
+            path, name, mime, size = validate_and_save(request.FILES.get("file"), pharmacy.pk)
+        except ValidationError as exc:
+            return Response(fail("; ".join(exc.messages), "validation"), status=400)
+        doc, _ = LicenseDocument.objects.update_or_create(
+            pharmacy=pharmacy,
+            defaults={
+                "uploaded_by": user, "file_path": path, "original_name": name,
+                "mime_type": mime, "size_bytes": size, "status": LicenseDocument.Status.SUBMITTED,
+            },
+        )
+        AuditLog.objects.create(
+            actor=user, action="license_uploaded", object_type="pharmacy",
+            object_id=str(pharmacy.pk), result=doc.status,
+            reason=f"{mime} ({size} o) — {name}",
+        )
+        return Response(ok({"pharmacy_id": pharmacy.pk, "status": doc.status}), status=201)
+
+
 class AdminCreateView(APIView):
     """Bootstrap d'un compte administrateur (à désactiver hors développement)."""
 

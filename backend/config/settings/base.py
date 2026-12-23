@@ -123,6 +123,8 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Justificatifs d'autorisation d'exercer : hors webroot, jamais servis by /static/.
+PHARMACIE_UPLOAD_DIR = env("PHARMACIE_UPLOAD_DIR", default="")
 STATICFILES_DIRS = [
     BASE_DIR.parent / "static",
     BASE_DIR.parent / "pwa",

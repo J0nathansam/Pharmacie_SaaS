@@ -139,7 +139,7 @@
   "monthlyPrice": "Mensuel (FBu)",
   "yearlyPrice": "Annuel (FBu)",
   "saveTarifs": "Enregistrer les tarifs",
-  "regIntro": "Renseignez le profil complet de votre pharmacie en une seule fois. Elle sera vérifiée par l’administration avant d’être visible aux patients. Vous disposez de 10 jours d’essai gratuit, puis un abonnement est obligatoire.",
+  "regIntro": "Renseignez le profil complet de votre pharmacie et joignez votre autorisation d’exercer en une seule fois. Elle sera vérifiée par l’administration avant d’être visible aux patients. Vous disposez de 10 jours d’essai gratuit, puis un abonnement est obligatoire.",
   "regLicence": "Numéro d’autorisation d’exercer",
   "regSubmit": "Enregistrer ma pharmacie",
   "fQuartier": "Quartier",
@@ -151,5 +151,9 @@
   "sessionExpired": "Votre session a expiré, reconnectez-vous avec Google.",
   "regRequired": "Indiquez au moins le nom de la pharmacie et le numéro d’autorisation d’exercer.",
   "regSavedReload": "Votre pharmacie a été enregistrée. Rechargez la page pour accéder à votre espace.",
-  "expPending": "Votre abonnement n’a pas encore commencé."
+  "expPending": "Votre abonnement n’a pas encore commencé.",
+  "regProof": "Justificatif d’autorisation d’exercer",
+  "regProofHint": "PDF, JPEG ou PNG, 5 Mo maximum. Conserver pour vérification par l’administration.",
+  "regProofRequired": "Ajoutez le justificatif de votre autorisation d’exercer (PDF, JPEG ou PNG).",
+  "adminLicenses": "Autorisations d’exercer à vérifier"
 }

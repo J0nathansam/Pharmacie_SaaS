@@ -139,7 +139,7 @@
   "monthlyPrice": "Ukwezi (FBu)",
   "yearlyPrice": "Umwaka (FBu)",
   "saveTarifs": "Bika ibiciro",
-  "regIntro": "Uzuza umwirondoro wuzuye wa farumasi yawe rimwe gusa. Ubuyobozi buzagenzura mbere yo kuyerekana abarwayi. Ufite iminsi 10 y’igerageza y’ubuntu, nyuma yaho kwiyandikisha birakenewe.",
+  "regIntro": "Uzuza umwirondoro wuzuye wa farumasi yawe unashyiramo uruhushya rwo gukora rimwe gusa. Ubuyobozi buzagenzura mbere yo kuyerekana abarwayi. Ufite iminsi 10 y’igerageza y’ubuntu, nyuma yaho kwiyandikisha birakenewe.",
   "regLicence": "Nimero y’uruhushya rwo gukora",
   "regSubmit": "Andika farumasi yanjye",
   "fQuartier": "Umurenge",
@@ -151,5 +151,9 @@
   "sessionExpired": "Igihe cy’injira cyarangiye, injira ukoresheje Google.",
   "regRequired": "Andika izina rya farumasi n’nimero y’uruhushya rwo gukora.",
   "regSavedReload": "Farumasi yawe yanditswe. Subiremo ipaji kugira ngo winjire mu mwanya wawe.",
-  "expPending": "Kwiyandikisha kwawe ntikuratangira."
+  "expPending": "Kwiyandikisha kwawe ntikuratangira.",
+  "regProof": "Inyandiko y’uruhushya rwo gukora",
+  "regProofHint": "PDF, JPEG cyangwa PNG, ntirenga 5 Mo. Ibikwa kugira ngo umuyobozi agenzure.",
+  "regProofRequired": "Shyiramo inyandiko y’uruhushya rwo gukora (PDF, JPEG cyangwa PNG).",
+  "adminLicenses": "uruhushya rwo gukora rwo kugenzura"
 }

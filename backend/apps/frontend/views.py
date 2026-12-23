@@ -98,9 +98,15 @@ def administration(request):
     pending_payments = Payment.objects.filter(
         status=Payment.Status.PENDING
     ).select_related("subscription").order_by("-created_at")[:50]
+    from apps.pharmacies.models import LicenseDocument
+
+    pending_licenses = LicenseDocument.objects.filter(
+        status=LicenseDocument.Status.SUBMITTED
+    ).select_related("pharmacy").order_by("-uploaded_at")[:50]
     return render(request, "admin.html", _context(request, {
         "pending_pharmacies": pending_pharmacies,
         "pending_payments": pending_payments,
+        "pending_licenses": pending_licenses,
         "audit_url": "/api/v1/admin/audit/",
     }))
 

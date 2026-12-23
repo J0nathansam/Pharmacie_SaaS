@@ -2,7 +2,11 @@
 from django.urls import include, path
 
 from apps.accounts.oauth_views import google_credential_callback
-from apps.accounts.registration import AdminCreateView, PharmacyRegistrationView
+from apps.accounts.registration import (
+    AdminCreateView,
+    PharmacyLicenseUploadView,
+    PharmacyRegistrationView,
+)
 from apps.accounts.views import GoogleLoginView, LogoutView, MeView, RecoverConfirmView, RecoverView
 
 urlpatterns = [
@@ -14,6 +18,7 @@ urlpatterns = [
     path("auth/recover/", RecoverView.as_view(), name="auth-recover"),
     path("auth/recover/confirm/", RecoverConfirmView.as_view(), name="auth-recover-confirm"),
     path("auth/register/pharmacy/", PharmacyRegistrationView.as_view(), name="auth-register-pharmacy"),
+    path("auth/register/pharmacy/license/", PharmacyLicenseUploadView.as_view(), name="pharmacy-license-upload"),
     path("auth/admin/create/", AdminCreateView.as_view(), name="auth-admin-create"),
     path("", include("apps.pharmacies.urls")),
     path("pharmacies/me/stocks/", include("apps.stocks.urls")),

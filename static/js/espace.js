@@ -108,6 +108,18 @@ $("#rf-inscription").onsubmit=async e=>{
       on_duty:$("#rd").checked,show_prices:$("#rp").checked,
       license_number:$("#rl").value.trim(),
     })});
+    // Justificatif obligatoire : PDF / JPEG / PNG, 5 Mo max, hors webroot.
+    const f=$("#rfile").files[0];
+    if(!f){err.textContent=t("regProofRequired");btn.disabled=false;return}
+    if(f.size>5*1024*1024||!/^(application\/pdf|image\/(jpeg|png))$/.test(f.type)){
+      err.textContent=t("regProofHint");btn.disabled=false;return
+    }
+    const fd=new FormData();fd.append("file",f);
+    const ur=await fetch(API_BASE+"auth/register/pharmacy/license/",{
+      method:"POST",body:fd,credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}
+    });
+    const ud=await ur.json().catch(()=>({}));
+    if(!ur.ok||!ud.success)throw new ApiError(ur.status,(ud.error&&ud.error.code)||null,errMsg(ud)||"HTTP "+ur.status,ud);
     try{await loadAll()}catch(loadErr){err.textContent=t("regSavedReload");return}
   }catch(ex){err.textContent=errMsg(ex)||t("genericError")}
   finally{btn.disabled=false}
