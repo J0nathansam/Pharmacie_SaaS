@@ -13,6 +13,7 @@ def _context(request=None, extra=None):
     return {
         "GOOGLE_CLIENT_ID": client_id,
         "GOOGLE_ENABLED": bool(client_id),
+        "GOOGLE_SITE_VERIFICATION": getattr(settings, "GOOGLE_SITE_VERIFICATION", ""),
         "is_staff": is_staff,
         **(extra or {}),
     }
