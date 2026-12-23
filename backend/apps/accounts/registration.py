@@ -70,14 +70,14 @@ class PharmacyRegistrationView(APIView):
 
         notify_admin_new_pharmacy(pharmacy)
         plan, _ = Plan.objects.get_or_create(
-            code="pilote", defaults={"price_bif": 0, "duration_days": 60}
+            code="pilote", defaults={"price_bif": 0, "duration_days": 10}
         )
         from django.utils import timezone
         from datetime import timedelta
 
         Subscription.objects.create(
             pharmacy=pharmacy, plan=plan,
-            starts_at=timezone.now(), ends_at=timezone.now() + timedelta(days=60),
+            starts_at=timezone.now(), ends_at=timezone.now() + timedelta(days=plan.duration_days),
             status=Subscription.Status.ACTIVE,
         )
         payload = {
