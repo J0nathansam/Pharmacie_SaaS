@@ -34,6 +34,7 @@ async function loadAll(){
   items=stock.data||[];catalog=cats.data||[];pays=pay.data||[];
   $("#f1").value=p.name||"";$("#f2").value=p.address||"";$("#f9").value=p.quarter||"";$("#f3").value=p.phone||"";$("#f4").value=p.whatsapp||"";
   $("#f5").value=p.opening_hour||"";$("#f6").value=p.closing_hour||"";$("#f7").checked=!!p.on_duty;$("#f8").checked=!!p.show_prices;
+  $("#flat").value=p.latitude??"";$("#flon").value=p.longitude??"";
   const s=sub.data;
   if(s&&s.plan&&s.effective_status!=="en_attente"){
     const d=Number.isFinite(Date.parse(s.ends_at))?new Date(s.ends_at).toLocaleDateString(L,{dateStyle:"long"}):"—";
@@ -80,7 +81,24 @@ function hist(){const u=$("#ph");u.innerHTML="";pays.forEach(p=>{const li=docume
 function view(){const needsReg=auth&&!mePharmacy;const h=location.hash.slice(1),v=auth?(["stock","profil","abonnement"].includes(h)?h:"stock"):"connexion";
   $("#connexion").hidden=!!auth;$("#inscription").hidden=!needsReg;$("#app").hidden=!auth||needsReg;
   ["stock","profil","abonnement"].forEach(k=>$("#p-"+k).hidden=k!=v);$$(".tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")=="#"+v?"page":"false"))}
-function lang(){document.documentElement.lang=L;$$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$$(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==L));applyPlanPrice();status();rows();hist();view()}
+function lang(){
+  document.documentElement.lang=L;
+  $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  $$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  $$(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==L));
+  applyPlanPrice();status();rows();hist();view()
+}
+// Géolocalisation optionnelle : remplit latitude/longitude, jamais stockée ailleurs.
+function fillGeo(latId,lonId,msgId){
+  if(!navigator.geolocation){$(msgId).textContent=t("gpsUnavailable");return}
+  navigator.geolocation.getCurrentPosition(
+    pos=>{$(latId).value=pos.coords.latitude.toFixed(6);$(lonId).value=pos.coords.longitude.toFixed(6);$(msgId).textContent=t("gpsOk")},
+    ()=>{$(msgId).textContent=t("gpsDenied")},
+    {timeout:8000,maximumAge:600000}
+  )
+}
+$("#rgeo").onclick=()=>fillGeo("#rlat","#rlon","#re");
+$("#fgeo").onclick=()=>fillGeo("#flat","#flon","#pm");
 $$(".lang button").forEach(b=>b.onclick=async()=>{try{await loadI18n(b.dataset.l);lang()}catch(e){console.warn(e)}});
 // Connexion Google (mode redirect : le callback serveur ouvre la session).
 function initGoogle(){
@@ -157,7 +175,14 @@ $("#imp").onchange=async e=>{
   },"#msg","genericError")
 };
 $("#qf").onsubmit=async e=>{e.preventDefault();
-  await safe(()=>api("pharmacies/me/",{method:"PATCH",body:JSON.stringify({name:$("#f1").value,address:$("#f2").value,quarter:$("#f9").value.trim(),phone:$("#f3").value,whatsapp:$("#f4").value,opening_hour:$("#f5").value,closing_hour:$("#f6").value,on_duty:$("#f7").checked,show_prices:$("#f8").checked})}).then(()=>{$("#pm").textContent=t("saved")}),"#pm","genericError")
+  const lat=$("#flat").value.trim(),lon=$("#flon").value.trim();
+  await safe(()=>api("pharmacies/me/",{method:"PATCH",body:JSON.stringify({
+    name:$("#f1").value,address:$("#f2").value,quarter:$("#f9").value.trim(),
+    phone:$("#f3").value,whatsapp:$("#f4").value,
+    opening_hour:$("#f5").value,closing_hour:$("#f6").value,
+    on_duty:$("#f7").checked,show_prices:$("#f8").checked,
+    latitude:lat===""?null:Number(lat),longitude:lon===""?null:Number(lon),
+  })}).then(()=>{$("#pm").textContent=t("saved")}),"#pm","genericError")
 };
 $("#rf-inscription").onsubmit=async e=>{
   e.preventDefault();
@@ -171,6 +196,8 @@ $("#rf-inscription").onsubmit=async e=>{
       opening_hour:$("#ro").value,closing_hour:$("#rc").value,
       on_duty:$("#rd").checked,show_prices:$("#rp").checked,
       license_number:$("#rl").value.trim(),
+      latitude:$("#rlat").value.trim()===""?null:Number($("#rlat").value.trim()),
+      longitude:$("#rlon").value.trim()===""?null:Number($("#rlon").value.trim()),
     })});
     // Justificatif obligatoire : PDF / JPEG / PNG, 5 Mo max, hors webroot.
     const f=$("#rfile").files[0];

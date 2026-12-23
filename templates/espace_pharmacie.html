@@ -10,7 +10,7 @@
 <main>
 <section id="connexion">
 <h1 data-i="h1c">Connexion à votre espace</h1>
-<p class="hint">Google vérifie votre identité — aucun mot de passe n'est stocké. Cliquez sur le bouton ci-dessous, puis saisissez votre adresse email dans la fenêtre Google qui s'ouvrira.</p>
+<p class="hint">Google vérifie votre identité — aucun mot de passe n'est stocké. Cliquez sur le bouton ci-dessous, puis choisissez votre compte Google.</p>
 <div id="gbtn"></div>
 <button class="b" type="button" id="gsubmit" data-i="si" hidden>Se connecter</button>
 <form id="lf" novalidate></form>
@@ -19,15 +19,18 @@
 <h1 data-i="regTitle"></h1>
 <p class="hint" data-i="regIntro"></p>
 <form id="rf-inscription" novalidate>
-<label for="rn" data-i="f1"></label><input id="rn" required>
-<label for="ra" data-i="f2Burundi"></label><input id="ra" placeholder="Ex. N° 12, Avenue du Commerce">
-<label for="rqr" data-i="fQuartierBurundi"></label><input id="rqr" placeholder="Ex. Centre-ville, Bujumbura">
-<label for="rt" data-i="f3"></label><input id="rt" type="tel">
-<label for="rw" data-i="fWhatsapp"></label><input id="rw" type="tel">
+<label for="rn" data-i="f1"></label><input id="rn" data-ph="phName" required>
+<label for="ra" data-i="f2Burundi"></label><input id="ra" data-ph="phAddress">
+<label for="rqr" data-i="fQuartierBurundi"></label><input id="rqr" data-ph="phQuarter">
+<label for="rt" data-i="f3"></label><input id="rt" type="tel" data-ph="phPhone">
+<label for="rw" data-i="fWhatsapp"></label><input id="rw" type="tel" data-ph="phPhone">
 <div class="row2"><div><label for="ro" data-i="f5"></label><input id="ro" type="time" value="08:00"></div><div><label for="rc" data-i="f6"></label><input id="rc" type="time" value="20:00"></div></div>
 <label class="cb"><input type="checkbox" id="rd"><span data-i="f7"></span></label>
 <label class="cb"><input type="checkbox" id="rp" checked><span data-i="f8"></span></label>
-<label for="rl" data-i="regLicence"></label><input id="rl">
+<label for="rl" data-i="regLicence"></label><input id="rl" data-ph="phLicence">
+<div class="row2"><div><label for="rlat" data-i="gpsLat"></label><input id="rlat" type="number" step="any" data-ph="phLat"></div><div><label for="rlon" data-i="gpsLon"></label><input id="rlon" type="number" step="any" data-ph="phLon"></div></div>
+<p class="hint" data-i="gpsHint"></p>
+<button class="b o" type="button" id="rgeo" data-i="gpsBtn" style="margin:0"></button>
 <label for="rfile" data-i="regProof"></label><input id="rfile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
 <p class="hint" data-i="regProofHint"></p>
 <p class="err" id="re" role="alert"></p>
@@ -44,12 +47,12 @@
 <div class="act"><button class="b" type="button" id="cf" data-i="cf" style="margin:0"></button></div>
 <p id="msg" role="status" class="st ok"></p>
 <label for="imp" data-i="imp"></label><input id="imp" type="file" accept=".csv,.txt"><p class="hint" data-i="impH"></p>
-<label for="sq" data-i="sq"></label><input id="sq" type="search" autocomplete="off">
+<label for="sq" data-i="sq"></label><input id="sq" type="search" autocomplete="off" data-ph="phSearchStock">
 <form id="addm" hidden novalidate>
   <h3 data-i="addMedTitle"></h3>
-  <label for="nm" data-i="addMedName"></label><input id="nm">
-  <label for="nd" data-i="addMedDosage"></label><input id="nd" placeholder="500 mg">
-  <label for="np" data-i="pr"></label><input id="np" type="number" min="0" inputmode="numeric">
+  <label for="nm" data-i="addMedName"></label><input id="nm" data-ph="phMedName">
+  <label for="nd" data-i="addMedDosage"></label><input id="nd" data-ph="phDosage">
+  <label for="np" data-i="pr"></label><input id="np" type="number" min="0" inputmode="numeric" data-ph="phPrice">
   <p class="err" id="ae" role="alert"></p>
   <button class="b" type="submit" data-i="addMedBtn"></button>
 </form>
@@ -58,14 +61,17 @@
 <div id="p-profil" hidden>
 <h2 data-i="n2"></h2>
 <form id="qf" novalidate>
-<label for="f1" data-i="f1"></label><input id="f1">
-<label for="f2" data-i="f2Burundi"></label><input id="f2" placeholder="Ex. N° 12, Avenue du Commerce">
-<label for="f9" data-i="fQuartierBurundi"></label><input id="f9" placeholder="Ex. Centre-ville, Bujumbura">
-<label for="f3" data-i="f3"></label><input id="f3" type="tel">
-<label for="f4" data-i="fWhatsapp"></label><input id="f4" type="tel">
+<label for="f1" data-i="f1"></label><input id="f1" data-ph="phName">
+<label for="f2" data-i="f2Burundi"></label><input id="f2" data-ph="phAddress">
+<label for="f9" data-i="fQuartierBurundi"></label><input id="f9" data-ph="phQuarter">
+<label for="f3" data-i="f3"></label><input id="f3" type="tel" data-ph="phPhone">
+<label for="f4" data-i="fWhatsapp"></label><input id="f4" type="tel" data-ph="phPhone">
 <div class="row2"><div><label for="f5" data-i="f5"></label><input id="f5" type="time" value="08:00"></div><div><label for="f6" data-i="f6"></label><input id="f6" type="time" value="20:00"></div></div>
 <label class="cb"><input type="checkbox" id="f7"><span data-i="f7"></span></label>
 <label class="cb"><input type="checkbox" id="f8" checked><span data-i="f8"></span></label>
+<div class="row2"><div><label for="flat" data-i="gpsLat"></label><input id="flat" type="number" step="any" data-ph="phLat"></div><div><label for="flon" data-i="gpsLon"></label><input id="flon" type="number" step="any" data-ph="phLon"></div></div>
+<p class="hint" data-i="gpsHint"></p>
+<button class="b o" type="button" id="fgeo" data-i="gpsBtn" style="margin:0"></button>
 <button class="b" type="submit" data-i="save"></button>
 </form>
 <p id="pm" role="status" class="st ok"></p>
@@ -89,7 +95,7 @@
 <option value="ecocash">EcoCash</option>
 </select>
 <label for="am" data-i="amt"></label><input id="am" type="number" min="0" step="1" inputmode="numeric" readonly>
-<label for="rf" data-i="ref"></label><input id="rf" autocomplete="off">
+<label for="rf" data-i="ref"></label><input id="rf" autocomplete="off" data-ph="phReference">
 <p class="err" id="pe" role="alert"></p>
 <button class="b" type="submit" data-i="decl" style="margin-top:0"></button>
 </form>

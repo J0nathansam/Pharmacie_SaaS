@@ -22,6 +22,16 @@ class PharmacyPrivateSerializer(serializers.ModelSerializer):
         fields = PRIVATE_FIELDS
         read_only_fields = ["id", "status", "status_reason", "license_number"]
 
+    def validate_latitude(self, value):
+        if value is not None and not -90 <= float(value) <= 90:
+            raise serializers.ValidationError("Latitude hors limites (-90 à 90).")
+        return value
+
+    def validate_longitude(self, value):
+        if value is not None and not -180 <= float(value) <= 180:
+            raise serializers.ValidationError("Longitude hors limites (-180 à 180).")
+        return value
+
 
 class PharmacyPublicSerializer(serializers.ModelSerializer):
     """Whitelist stricte : aucun justificatif, aucun prix non autorisé."""

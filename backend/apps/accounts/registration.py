@@ -80,6 +80,8 @@ class PharmacyRegistrationView(APIView):
                 on_duty=data.get("on_duty", False),
                 show_prices=data.get("show_prices", False),
                 license_number=data["license_number"],
+                latitude=data.get("latitude"),
+                longitude=data.get("longitude"),
                 status=Pharmacy.Status.BROUILLON,
             )
             Membership.objects.create(

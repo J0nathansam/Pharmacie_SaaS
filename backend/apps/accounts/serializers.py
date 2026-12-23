@@ -46,6 +46,22 @@ class PharmacyRegistrationSerializer(serializers.Serializer):
         min_length=3, max_length=100, trim_whitespace=True,
         error_messages={"required": "Le numéro d'autorisation d'exercer est obligatoire."},
     )
+    latitude = serializers.DecimalField(
+        max_digits=9, decimal_places=6, required=False, allow_null=True
+    )
+    longitude = serializers.DecimalField(
+        max_digits=9, decimal_places=6, required=False, allow_null=True
+    )
+
+    def validate_latitude(self, value):
+        if value is not None and not -90 <= float(value) <= 90:
+            raise serializers.ValidationError("Latitude hors limites.")
+        return value
+
+    def validate_longitude(self, value):
+        if value is not None and not -180 <= float(value) <= 180:
+            raise serializers.ValidationError("Longitude hors limites.")
+        return value
     # Champs acceptés uniquement en DEBUG (tests locaux) : ignorés dès qu'une
     # session Google est ouverte, et jamais utilisés en production.
     email = serializers.CharField(required=False, allow_blank=True)

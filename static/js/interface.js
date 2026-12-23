@@ -78,7 +78,7 @@ function setMode(){$("#lq").textContent=t(mode=="med"?"lm":"lp");$("#add").hidde
 const IC=["m1","m2","m3","m4","m5","m6","m7"];
 function pz2(){const p=$("#mq").classList.contains("p");$("#pz").textContent=t(p?"pl":"pz");$("#pz").setAttribute("aria-pressed",p)}
 function mq(){const c=t("cap").split("|"),f=a=>IC.map((k,i)=>`<div class="mi"${a?' aria-hidden="true"':""}><svg aria-hidden="true"><use href="#${k}"/></svg><span>${c[i]}</span></div>`).join("");$("#mqt").innerHTML=f(0)+f(1);$("#mq").setAttribute("aria-label",t("mql"));pz2()}
-function lang(){document.documentElement.lang=L;mq();$$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$$(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==L));$("#dl").innerHTML=CATALOG.map(m=>`<option value="${esc(m.name)}">`).join("");setMode();tags();view()}
+function lang(){document.documentElement.lang=L;mq();$$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));$$(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==L));$("#dl").innerHTML=CATALOG.map(m=>`<option value="${esc(m.name)}">`).join("");setMode();tags();view()}
 $$(".lang button").forEach(b=>b.onclick=async()=>{await loadI18n(b.dataset.l);lang()});
 $$(".tabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;$("#q").value="";$("#err").textContent="";setMode()});
 $("#add").onclick=add;
