@@ -20,6 +20,7 @@ class SearchView(APIView):
     def get(self, request):
         terms_raw = request.query_params.get("medicaments") or request.query_params.get("q") or ""
         terms = [t.strip() for t in terms_raw.split(",") if t.strip()]
+        pharmacy_mode = "pharmacie" in request.query_params
         pharmacy_query = request.query_params.get("pharmacie", "").strip()
         ambiguous = []
         lat, lon = origin_from(request.query_params)
@@ -27,7 +28,9 @@ class SearchView(APIView):
             request.query_params.get("lat") is not None
             and request.query_params.get("lon") is not None
         )
-        if pharmacy_query:
+        if pharmacy_mode:
+            # Sans saisie : toutes les pharmacies enregistrées ; avec nom ou
+            # distance : filtre correspondant (voir search_pharmacies).
             results = search_pharmacies(
                 pharmacy_query, lat=lat if supplied else None, lon=lon if supplied else None
             )

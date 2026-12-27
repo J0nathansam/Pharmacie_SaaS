@@ -46,6 +46,34 @@ class Pharmacy(models.Model):
         return self.name
 
 
+class PrescriptionRequest(models.Model):
+    """Ordonnance envoyée volontairement par un patient à UNE pharmacie choisie.
+
+    Aucune identité patient, aucun compte : fichier stocké hors webroot, accès
+    strictement réservé aux membres de la pharmacie destinataire.
+    """
+
+    class Status(models.TextChoices):
+        ENVOYEE = "envoyee", "Envoyée"
+        LUE = "lue", "Lue"
+        TRAITEE = "traitee", "Traitée"
+
+    pharmacy = models.ForeignKey(
+        Pharmacy, on_delete=models.CASCADE, related_name="prescriptions"
+    )
+    file_path = models.CharField(max_length=500)
+    original_name = models.CharField(max_length=255)
+    mime_type = models.CharField(max_length=50)
+    size_bytes = models.PositiveIntegerField()
+    note = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.ENVOYEE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
 class LicenseDocument(models.Model):
     """Justificatif d'autorisation d'exercer, stocké hors webroot (jamais servi publiquement)."""
 

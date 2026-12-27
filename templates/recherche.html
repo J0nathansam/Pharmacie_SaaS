@@ -20,6 +20,7 @@
 <p class="err" id="err" role="alert"></p>
 <ul id="tags" aria-live="polite"></ul>
 <button class="b" type="submit"><svg class="i" aria-hidden="true"><use href="#s"/></svg><span data-i="go">Chercher</span></button>
+<p class="hint" id="geostatus" role="status"></p>
 </form>
 <p class="hint" data-i="hint">Ajoutez chaque médicament de votre ordonnance, puis lancez la recherche.</p>
 </div>
@@ -40,4 +41,4 @@
 </main>
 
 {% endblock %}
-{% block extra_script %}<script src="{% static 'js/interface.js' %}"></script>{% endblock %}
+{% block extra_script %}<script src="{% static 'js/api.js' %}"></script><script src="{% static 'js/interface.js' %}"></script>{% endblock %}

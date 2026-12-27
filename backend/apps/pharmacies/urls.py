@@ -2,6 +2,11 @@
 from django.urls import path
 
 from apps.pharmacies.license_views import AdminLicenseFileView, AdminLicenseReviewView
+from apps.pharmacies.prescription_views import (
+    PrescriptionFileView,
+    PrescriptionListView,
+    PrescriptionStatusView,
+)
 from apps.pharmacies.views import (
     AdminPharmaciesView,
     AdminPharmacyStatusView,
@@ -18,4 +23,7 @@ urlpatterns = [
     path("admin/pharmacies/<int:pk>/status/", AdminPharmacyStatusView.as_view(), name="admin-pharmacy-status"),
     path("admin/licenses/<int:pk>/file/", AdminLicenseFileView.as_view(), name="admin-license-file"),
     path("admin/licenses/<int:pk>/review/", AdminLicenseReviewView.as_view(), name="admin-license-review"),
+    path("pharmacies/me/prescriptions/", PrescriptionListView.as_view(), name="prescription-list"),
+    path("pharmacies/me/prescriptions/<int:pk>/file/", PrescriptionFileView.as_view(), name="prescription-file"),
+    path("pharmacies/me/prescriptions/<int:pk>/status/", PrescriptionStatusView.as_view(), name="prescription-status"),
 ]

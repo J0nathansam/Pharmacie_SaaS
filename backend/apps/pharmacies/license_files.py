@@ -26,10 +26,10 @@ def upload_dir():
     return path
 
 
-def validate_and_save(uploaded_file, pharmacy_id):
+def validate_and_save(uploaded_file, pharmacy_id, prefix="licence", required_message=None):
     """Valide le contenu et enregistre le fichier ; renvoie (path, name, mime, size)."""
     if uploaded_file is None:
-        raise ValidationError("Le justificatif d'autorisation d'exercer est obligatoire.")
+        raise ValidationError(required_message or "Le justificatif d'autorisation d'exercer est obligatoire.")
     content = uploaded_file.read(MAX_BYTES + 1)
     if not content:
         raise ValidationError("Le fichier est vide.")
@@ -39,7 +39,7 @@ def validate_and_save(uploaded_file, pharmacy_id):
     if mime is None:
         raise ValidationError("Format non accepté : PDF, JPEG ou PNG uniquement.")
     ext = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png"}[mime]
-    safe_name = f"licence-{int(pharmacy_id)}-{secrets.token_hex(12)}.{ext}"
+    safe_name = f"{prefix}-{int(pharmacy_id)}-{secrets.token_hex(12)}.{ext}"
     dest = upload_dir() / safe_name
     with open(dest, "wb") as fh:
         fh.write(content)

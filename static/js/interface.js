@@ -20,15 +20,21 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let mode="med",sel=[],ran="",nm="",pending=[],geo=null;
 // Position optionnelle : jamais conservée, uniquement transmise pour calculer la distance.
 function askGeo(){
-  if(!navigator.geolocation)return;
+  const box=$("#geostatus");
+  if(!navigator.geolocation){if(box)box.textContent=t("geoNo");return}
+  if(box)box.textContent=t("geoAsking");
   navigator.geolocation.getCurrentPosition(
-    pos=>{geo={lat:pos.coords.latitude,lon:pos.coords.longitude};if(ran)runSearch()},
-    ()=>{}, {timeout:5000,maximumAge:600000}
+    pos=>{
+      geo={lat:pos.coords.latitude,lon:pos.coords.longitude};
+      if(box)box.textContent=t("geoOk");
+      if(ran)runSearch()
+    },
+    ()=>{if(box)box.textContent=t("geoDenied")},
+    {timeout:8000,maximumAge:600000,enableHighAccuracy:false}
   );
 }
 const t=k=>T[k]||"",nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-// Échappement HTML pour toute donnée API injectée dans innerHTML (XSS stocké).
-const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// esc(), errMsg() et csrfToken() proviennent de api.js (chargé avant ce script).
 const safeTel=s=>/^\+?[0-9 ().-]{1,25}$/.test(String(s||""))?encodeURIComponent(String(s)):"";
 // Distance précise : mètres si < 1 km, sinon km. 999 = inconnue (jamais "999 km").
 const dist=d=>{
@@ -48,13 +54,13 @@ function add(){const q=$("#q").value.trim(),e=$("#err");if(q.length<3){e.textCon
 async function runSearch(){const u=$("#rl");u.innerHTML='<li class="card">…</li>';
 try{
 let url=API+"search/?";
-if(mode=="med")url+="medicaments="+encodeURIComponent(sel.join(","));else url+="pharmacie="+encodeURIComponent(nm);
+if(mode=="med")url+="medicaments="+encodeURIComponent(sel.join(","));else url+="pharmacie="+encodeURIComponent(nm||"");
 if(geo)url+="&lat="+encodeURIComponent(geo.lat)+"&lon="+encodeURIComponent(geo.lon);
 const r=await fetch(url,{credentials:"same-origin"}),d=await r.json();
 if(!d.success)throw new Error("api");const data=d.data;
 if(mode=="med"&&data.ambiguous&&data.ambiguous.length){$("#err").textContent=t("unk")+": "+data.ambiguous.join(", ");}
-RESULTS=mode=="med"?(data.results||[]):(data.results||[]).map(p=>({...p,f:true,d:null,g:false,h:[null,null],s:p.s||{}}));
-u.innerHTML=RESULTS.length?RESULTS.map((p,i)=>`<li class="card"><h3>${esc(p.name)}</h3><p>${esc(fullAddress(p))}</p><p>${mode=="med"?t("found")+" : "+esc(p.found)+" "+t("of")+" "+sel.length+" · ":""}${esc(dist(p.d))}</p>${fx(p)}<a class="b" href="#pharmacie-${i}">${t("see")}</a></li>`).join(""):`<li class="card">${t(mode=="med"?"none":"nn")}</li>`;
+RESULTS=data.results||[];
+u.innerHTML=RESULTS.length?RESULTS.map((p,i)=>`<li class="card"><h3>${esc(p.name)}</h3><p>${esc(fullAddress(p))}</p><p>${mode=="med"?t("found")+" : "+esc(p.found)+" "+t("of")+" "+sel.length+" · ":""}${esc(dist(p.d))}${p.h&&p.h[0]?" · "+esc(hhmm(p.h[0])+"–"+hhmm(p.h[1])):""}</p>${fx(p)}<a class="b" href="#pharmacie-${i}">${t("see")}</a></li>`).join(""):`<li class="card">${t(mode=="med"?"none":"nn")}</li>`;
 }catch(e){u.innerHTML=`<li class="card">${t("hint2")}</li>`}}
 function card(i){
   const p=RESULTS[i];if(!p)return;
@@ -70,7 +76,27 @@ function card(i){
     + (call?`<a class="b" href="tel:${call}"><svg class="i" aria-hidden="true"><use href="#p"/></svg>${esc(t("call"))}</a>`:"")
     + (wa?`<a class="b" href="${wa}" target="_blank" rel="noopener">${esc(t("whatsapp"))}</a>`:"")
     + `<a class="b o" href="${map}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#r"/></svg>${esc(t("way"))}</a>`
-    +`</div><p class="hint">${esc(t("hint2"))}</p>`;
+    +`</div>`
+    +`<div class="rx-send"><button class="b o" type="button" id="rxbtn" data-pharm="${esc(p.id)}">${esc(t("sendRx"))}</button>`
+    +`<form id="rxform" hidden novalidate><label for="rxfile">${esc(t("rxFile"))}</label><input id="rxfile" type="file" accept=".pdf,.jpg,.jpeg,.png">`
+    +`<label for="rxnote">${esc(t("rxNote"))}</label><input id="rxnote" data-ph="phRxNote">`
+    +`<p class="err" id="rxerr" role="alert"></p><p class="st ok" id="rxok" role="status"></p>`
+    +`<button class="b" type="submit">${esc(t("sendRxNow"))}</button></form></div>`
+    +`<p class="hint">${esc(t("hint2"))}</p>`;
+  $("#rxbtn").onclick=()=>{$("#rxform").hidden=!$("#rxform").hidden;$("#rxerr").textContent=""};
+  $("#rxform").onsubmit=async e=>{
+    e.preventDefault();
+    const f=$("#rxfile").files[0],err=$("#rxerr"),okBox=$("#rxok");
+    err.textContent="";okBox.textContent="";
+    if(!f){err.textContent=t("rxRequired");return}
+    const fd=new FormData();fd.append("pharmacy_id",p.id);fd.append("file",f);fd.append("note",$("#rxnote").value.trim());
+    try{
+      const r=await fetch(API+"prescriptions/",{method:"POST",body:fd,credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok||!d.success){err.textContent=errMsg(d)||t("genericError");return}
+      okBox.textContent=t("rxSent")+" "+esc(p.name);$("#rxfile").value="";$("#rxnote").value="";$("#rxform").hidden=true
+    }catch(ex){err.textContent=errMsg(ex)||t("genericError")}
+  };
 }
 function view(top){const h=location.hash.slice(1),n=h.match(/^pharmacie-(\d+)$/);let v="accueil";if(ran&&h=="resultats")v=h;if(ran&&n&&RESULTS[+n[1]])v="fiche";
 $$("main>section").forEach(s=>s.hidden=s.id!=v);if(v=="resultats")runSearch();if(v=="fiche")card(+n[1]);if(top)scrollTo(0,0)}

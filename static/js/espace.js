@@ -3,7 +3,7 @@ let T={},U={},D={},L="fr";
 async function loadI18n(lang){const r=await fetch("/i18n/"+lang+"/");if(!r.ok)throw new Error("Traductions indisponibles ("+r.status+")");const d=await r.json();T=d;U=d;D=d;L=lang;}
 // Données réelles chargées depuis l'API — plus aucun stock fictif ni date simulée.
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let auth=0,mePharmacy=null,items=[],catalog=[],pays=[],preview=null,plans=[];
+let auth=0,mePharmacy=null,items=[],catalog=[],pays=[],preview=null,plans=[],prescriptions=[];
 const t=k=>T[k]||"",nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(),nf=v=>new Intl.NumberFormat(L).format(v);
 const medOf=id=>catalog.find(x=>String(x.id)===String(id));
 // Nom complet "Paracétamol 500 mg" : priorité aux données renvoyées par le stock
@@ -30,10 +30,12 @@ async function loadAll(){
   auth=1;const p=me.data.pharmacy||null;mePharmacy=p;
   if(!p){view();return}
   // 2) Données métier : les erreurs remontent et sont affichées dans #app.
-  const [stock,cats,sub,pay]=await Promise.all([
+  const [stock,cats,sub,pay,rx]=await Promise.all([
     api("pharmacies/me/stocks/"),api("catalog/medicines/"),
     api("subscriptions/me/"),api("payments/"),
+    api("pharmacies/me/prescriptions/"),
   ]);
+  prescriptions=rx.data||[];
   $("#pn").textContent=p.name||"";
   const st=p.status||"brouillon";
   $("#pstat").textContent=t("st_"+st)||st;
@@ -68,7 +70,25 @@ async function loadAll(){
   }
   pm.hidden=parts.length===0;
   if(parts.length){pm.className="st "+(s&&s.effective_status==="active"?"ok":"ck");pm.innerHTML=parts.map(esc).join("<br>")}
-  status();rows();hist();view()
+  status();rows();hist();rxList();view()
+}
+function rxList(){
+  const u=$("#rxl");if(!u)return;u.innerHTML="";
+  if(!prescriptions.length){u.innerHTML="<li class=\"card\">"+esc(t("rxEmpty"))+"</li>";return}
+  prescriptions.forEach(d=>{
+    const li=document.createElement("li");li.className="card";
+    const a=document.createElement("div");a.textContent=(d.original_name||"Ordonnance")+" · "+d.status+(d.note?" · "+d.note:"");
+    const div=document.createElement("div");div.className="ct";
+    const link=document.createElement("a");link.className="b o";link.href=API_BASE+"pharmacies/me/prescriptions/"+d.id+"/file/";
+    link.target="_blank";link.rel="noopener";link.textContent=t("rxView");
+    div.append(link);
+    if(d.status!=="traitee"){
+      const btn=document.createElement("button");btn.type="button";btn.className="b";btn.textContent=t("rxMark");
+      btn.onclick=async()=>{await safe(async()=>{await api("pharmacies/me/prescriptions/"+d.id+"/status/",{method:"PATCH",body:JSON.stringify({status:"lue"})});await loadAll()},"#msg","genericError")};
+      div.append(btn)
+    }
+    li.append(a,div);u.append(li)
+  })
 }
 function status(){const n=items.filter(x=>x.available).length;$("#kp").innerHTML="<div><b>"+n+"</b>"+t("k1")+"</div><div><b>"+(items.length-n)+"</b>"+t("k2")+"</div><div><b>"+items.length+"</b>"+t("k3")+"</div>";
 if(!items.length){$("#stt").className="stt";$("#stt").innerHTML=t("hint2");return}
