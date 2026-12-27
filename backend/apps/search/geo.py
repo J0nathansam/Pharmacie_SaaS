@@ -5,7 +5,7 @@ from decimal import InvalidOperation
 from django.conf import settings
 
 UNKNOWN_DISTANCE = getattr(settings, "SEARCH_UNKNOWN_DISTANCE_KM", 999.0)
-MIN_DISTANCE = 0.05
+MIN_DISTANCE = 0.001  # 1 m minimum (jamais de plancher à 50 m)
 
 
 def haversine(lat1, lon1, lat2, lon2):
@@ -57,10 +57,11 @@ def parse_distance_query(text):
     from apps.catalog.services import normalize
 
     s = normalize(text)
-    m = re.fullmatch(r"(\d+(?:[.,]\d+)?)\s*(km|kilometres?|m|metres?)\b", s)
+    m = re.fullmatch(r"(\d{1,3}(?:[\s\u202f]\d{3})+|\d+(?:[.,]\d+)?)\s*(km|kilometers?|kilometres?|m|meters?|metres?)\b", s)
     if not m:
         return None
-    value = float(m.group(1).replace(",", "."))
+    raw = m.group(1)
+    value = float(raw.replace(" ", "").replace("\u202f", "").replace(",", "."))
     km = value if m.group(2).startswith("km") else value / 1000
     if km <= 0 or km > 100:
         return None

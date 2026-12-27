@@ -174,7 +174,8 @@ def search_pharmacies(query, lat=None, lon=None):
             "t": pharmacy.phone,
             "s": stock,
         })
-    results.sort(key=lambda r: (r["d"] if r["d"] is not None else 999, sort_key(r)[4]))
+    # Proximité d'abord (la plus proche en tête), puis stabilité par id.
+    results.sort(key=lambda r: (r["d"] if r["d"] is not None else UNKNOWN_DISTANCE, r["id"]))
     return results
 
 

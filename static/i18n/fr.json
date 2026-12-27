@@ -209,5 +209,6 @@
   "geoAsking": "Recherche de votre position…",
   "geoOk": "Position active — distances calculées depuis vous.",
   "geoDenied": "Position non autorisée — distances depuis le centre de Bujumbura.",
-  "geoNo": "Géolocalisation indisponible — distances depuis le centre de Bujumbura."
+  "geoNo": "Géolocalisation indisponible — distances depuis le centre de Bujumbura.",
+  "searchUnavailable": "La recherche est momentanément indisponible. Réessayez dans un instant."
 }

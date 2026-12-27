@@ -61,7 +61,10 @@ if(!d.success)throw new Error("api");const data=d.data;
 if(mode=="med"&&data.ambiguous&&data.ambiguous.length){$("#err").textContent=t("unk")+": "+data.ambiguous.join(", ");}
 RESULTS=data.results||[];
 u.innerHTML=RESULTS.length?RESULTS.map((p,i)=>`<li class="card"><h3>${esc(p.name)}</h3><p>${esc(fullAddress(p))}</p><p>${mode=="med"?t("found")+" : "+esc(p.found)+" "+t("of")+" "+sel.length+" · ":""}${esc(dist(p.d))}${p.h&&p.h[0]?" · "+esc(hhmm(p.h[0])+"–"+hhmm(p.h[1])):""}</p>${fx(p)}<a class="b" href="#pharmacie-${i}">${t("see")}</a></li>`).join(""):`<li class="card">${t(mode=="med"?"none":"nn")}</li>`;
-}catch(e){u.innerHTML=`<li class="card">${t("hint2")}</li>`}}
+}catch(e){
+  console.warn("Recherche indisponible:",e);
+  u.innerHTML=`<li class="card">${esc(t("searchUnavailable")||t("hint2"))}</li>`
+}}
 function card(i){
   const p=RESULTS[i];if(!p)return;
   const h=(hhmm(p.h&&p.h[0])||"—")+" – "+(hhmm(p.h&&p.h[1])||"—");

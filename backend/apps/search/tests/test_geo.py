@@ -30,7 +30,7 @@ def test_distance_for_pharmacy_without_coords_is_sentinel():
 
 def test_distance_for_has_floor_against_zero():
     distance = distance_for(Pharmacy(latitude=-3.3822, longitude=29.3586), -3.3822, 29.3586)
-    assert distance == 0.05
+    assert distance == 0.001  # 1 m minimum, jamais 0 m ni un plancher de 50 m
 
 
 def test_sort_key_puts_unknown_last():
