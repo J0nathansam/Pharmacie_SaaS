@@ -29,6 +29,15 @@ def test_espace_shows_received_prescriptions(client):
     assert "pharmacies/me/prescriptions/" in js
 
 
+def test_directions_url_links_patient_to_pharmacy(client):
+    from pathlib import Path
+
+    js = (Path(__file__).resolve().parents[2] / "static/js/interface.js").read_text(encoding="utf-8")
+    assert "maps/dir/?api=1" in js
+    assert "&origin=" in js and "&destination=" in js
+    assert "wayFromMe" in js
+
+
 def test_sw_caches_assets_but_never_api(client):
     from pathlib import Path
 

@@ -27,7 +27,8 @@ function askGeo(){
     pos=>{
       geo={lat:pos.coords.latitude,lon:pos.coords.longitude};
       if(box)box.textContent=t("geoOk");
-      if(ran)runSearch()
+      if(ran)runSearch();
+      if(location.hash.startsWith("#pharmacie-"))card(Number(location.hash.slice("#pharmacie-".length)))
     },
     ()=>{if(box)box.textContent=t("geoDenied")},
     {timeout:8000,maximumAge:600000,enableHighAccuracy:false}
@@ -48,6 +49,19 @@ const hhmm=s=>s?String(s).replace("h",":").replace(":","h"):"";
 // Format Burundi : N° maison/bâtiment, avenue/rue, quartier/commune, Bujumbura.
 const fullAddress=p=>[p.address,p.quarter,"Bujumbura"].filter(Boolean).join(", ");
 const waLink=s=>{const d=String(s||"").replace(/[^\d]/g,"");return d.length>=8?"https://wa.me/"+d:""};
+// Itinéraire Google Maps avec ligne reliant le point du patient au point de la pharmacie
+// quand les deux positions sont connues ; sinon recherche par adresse complète.
+const okCoord=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))&&Number(v)!==0;
+const mapUrl=p=>{
+  const plat=p&&p.latitude,plon=p&&p.longitude;
+  if(geo&&okCoord(plat)&&okCoord(plon)){
+    return "https://www.google.com/maps/dir/?api=1"
+      +"&origin="+encodeURIComponent(geo.lat+","+geo.lon)
+      +"&destination="+encodeURIComponent(Number(plat)+","+Number(plon))
+      +"&travelmode=walking";
+  }
+  return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(fullAddress(p));
+};
 const fx=p=>`<p class="st ${p.f?"ok":"ck"}">${t(p.f?"ok":"ck")}</p>`;
 function tags(){const u=$("#tags");u.innerHTML="";sel.forEach((name,i)=>{const li=document.createElement("li"),b=document.createElement("button");li.append(name);b.type="button";b.textContent="×";b.setAttribute("aria-label",t("rm")+" "+name);b.onclick=()=>{sel.splice(i,1);tags()};li.append(b);u.append(li)})}
 function add(){const q=$("#q").value.trim(),e=$("#err");if(q.length<3){e.textContent=t("unk");return 0}e.textContent="";if(!sel.includes(q))sel.push(q);$("#q").value="";tags();return 1}
@@ -69,7 +83,7 @@ function card(i){
   const p=RESULTS[i];if(!p)return;
   const h=(hhmm(p.h&&p.h[0])||"—")+" – "+(hhmm(p.h&&p.h[1])||"—");
   const ls=Object.keys(p.s||{}).sort((a,b)=>mn(a).localeCompare(mn(b),L));
-  const call=safeTel(p.t),wa=waLink(p.whatsapp||p.t),map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(fullAddress(p));
+  const call=safeTel(p.t),wa=waLink(p.whatsapp||p.t),map=mapUrl(p);
   $("#fiche").innerHTML=`<a class="b o" href="#resultats">${esc(t("back"))}</a>`
     +`<h2>${esc(p.name)}</h2><p>${esc(fullAddress(p))}</p>`
     +`<p>${esc(t("hrs"))} : ${esc(h)}${p.g?" · <strong>"+esc(t("gd"))+"</strong>":""}${p.d!=null&&p.d!==999?" · "+esc(dist(p.d)):""}</p>${fx(p)}`
@@ -78,7 +92,7 @@ function card(i){
     +`</ul><div class="act">`
     + (call?`<a class="b" href="tel:${call}"><svg class="i" aria-hidden="true"><use href="#p"/></svg>${esc(t("call"))}</a>`:"")
     + (wa?`<a class="b" href="${wa}" target="_blank" rel="noopener">${esc(t("whatsapp"))}</a>`:"")
-    + `<a class="b o" href="${map}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#r"/></svg>${esc(t("way"))}</a>`
+    + `<a class="b o" href="${map}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#r"/></svg>${esc(geo&&okCoord(p.latitude)&&okCoord(p.longitude)?t("wayFromMe"):t("way"))}</a>`
     +`</div>`
     +`<div class="rx-send"><button class="b o" type="button" id="rxbtn" data-pharm="${esc(p.id)}">${esc(t("sendRx"))}</button>`
     +`<form id="rxform" hidden novalidate><label for="rxfile">${esc(t("rxFile"))}</label><input id="rxfile" type="file" accept=".pdf,.jpg,.jpeg,.png">`

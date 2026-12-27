@@ -210,5 +210,6 @@
   "geoOk": "Location active — distances calculated from you.",
   "geoDenied": "Location denied — distances from central Bujumbura.",
   "geoNo": "Geolocation unavailable — distances from central Bujumbura.",
-  "searchUnavailable": "Search is temporarily unavailable. Please try again shortly."
+  "searchUnavailable": "Search is temporarily unavailable. Please try again shortly.",
+  "wayFromMe": "Directions from my location"
 }
