@@ -66,7 +66,8 @@ async function loadAll(){
     }
   }
   if(s&&s.payment_status){
-    parts.push(t(s.pending_payment?"reqReview":s.payment_status==="valide"?"reqValidated":"reqStatus")+" "+esc(s.payment_status));
+    const ps=s.payment_status;
+    parts.push(t(s.pending_payment?"reqReview":ps==="valide"?"reqValidated":"reqStatus")+(ps==="valide"||s.pending_payment?"":" "+esc(t("pay_"+ps)||ps)));
   }
   pm.hidden=parts.length===0;
   if(parts.length){pm.className="st "+(s&&s.effective_status==="active"?"ok":"ck");pm.innerHTML=parts.map(esc).join("<br>")}

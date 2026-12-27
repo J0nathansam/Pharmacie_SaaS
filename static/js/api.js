@@ -9,7 +9,16 @@ const flattenError=e=>{
   if(typeof e==="object")return e.message||e.detail||Object.values(e).map(flattenError).filter(Boolean).join(" ; ");
   return String(e);
 };
-const errMsg=e=>flattenError(e&&e.error?e.error:e)||(e&&e.status?"Erreur HTTP "+e.status:"")||"";
+// Codes d'erreur backend -> libellés i18n (FR/EN/RN) quand disponibles.
+const _tt=k=>typeof t==="function"?t(k):"";
+const errMsg=e=>{
+  const body=e&&e.body?e.body:(e&&e.error?e:e);
+  const code=body&&body.error&&body.error.code;
+  const mapped=code?_tt("err_"+code):"";
+  if(mapped)return mapped;
+  const d=body&&body.error?body.error:e;
+  return flattenError(d)||(e&&e.status?(_tt("err_http")||"Erreur HTTP "+e.status):"")||""
+};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 class ApiError extends Error{
   constructor(status,code,message,body){super(message);this.name="ApiError";this.status=status;this.code=code;this.body=body;this.auth=status===401}

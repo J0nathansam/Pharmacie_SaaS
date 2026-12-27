@@ -10,7 +10,7 @@ async function loadCatalog(){
     const r=await fetch(API+"catalog/medicines/");
     if(!r.ok)throw new Error("Catalogue HTTP "+r.status);
     const d=await r.json();
-    if(!d||!Array.isArray(d.data))throw new Error("Catalogue invalide");
+    if(!d||!Array.isArray(d.data))throw new Error(t("catInvalid"));
     CATALOG=d.data;CATALOG.forEach(m=>RX[m.id]=m.prescription_only);CATALOG_READY=true;
     $("#dl").innerHTML=CATALOG.map(m=>`<option value="${esc(m.name)}">`).join("");
   }catch(e){console.warn("Catalogue indisponible:",e);$("#err").textContent=t("loadError")||"Catalogue indisponible."}

@@ -1,33 +1,46 @@
-// Administration : validation / rejet des paiements et tarifs d'abonnement (BIF).
-const $=s=>document.querySelector(s);
+// Administration : validation / rejet des paiements, tarifs BIF, autorisations, ordonnances.
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const request=(p,m,b)=>requestApi(p,m,b);
 const post=(p,b)=>request(p,"POST",b||{});
+let T={},L="fr";
+const t=k=>T[k]||"";
+async function loadAdminI18n(){
+  try{
+    const r=await fetch("/i18n/"+L+"/");if(!r.ok)return;
+    T=await r.json();
+    document.documentElement.lang=L;
+    $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+    $$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  }catch(e){console.warn(e)}
+}
+loadAdminI18n();
+$$("[data-al]").forEach(b=>b.onclick=async()=>{L=b.dataset.al;await loadAdminI18n();$$("[data-al]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.al===L))});
 
 // --- Tarifs BIF (source unique : la DB, modifiable ici par l'admin) ---
 async function loadTarifs(){
   try{
     const d=await request("subscriptions/plans/","GET");
-    if(!Array.isArray(d.data))throw new Error("Liste des tarifs inattendue");
+    if(!Array.isArray(d.data))throw new Error(t("adminTarifsInvalid"));
     const monthly=d.data.find(p=>p.code==="mensuel"),yearly=d.data.find(p=>p.code==="annuel");
-    if(!monthly||!yearly)throw new Error("Formules mensuelle/annuelle manquantes");
+    if(!monthly||!yearly)throw new Error(t("adminTarifsMissing"));
     $("#pm").value=monthly.price_bif;
     $("#pa").value=yearly.price_bif;
   }catch(e){
-    $("#tm").textContent=errMsg(e)||"Chargement des tarifs impossible.";
+    $("#tm").textContent=errMsg(e)||t("adminTarifsLoadErr");
     $("#tm").className="st no"
   }
 }
 $("#tf").onsubmit=async e=>{
   e.preventDefault();
   const m=Number($("#pm").value),y=Number($("#pa").value),status=$("#tm");
-  if(!(m>0&&y>0)){status.textContent="Les deux montants doivent être positifs.";status.className="st no";return}
+  if(!(m>0&&y>0)){status.textContent=t("adminTarifsPositive");status.className="st no";return}
   try{
     await Promise.all([
       request("subscriptions/admin/plans/mensuel/","PATCH",{price_bif:m}),
       request("subscriptions/admin/plans/annuel/","PATCH",{price_bif:y}),
     ]);
-    status.textContent="Tarifs enregistrés. Le pharmacien verra ces montants.";status.className="st ok"
-  }catch(err){status.textContent=errMsg(err)||"Erreur inattendue";status.className="st no"}
+    status.textContent=t("adminTarifsSaved");status.className="st ok"
+  }catch(err){status.textContent=errMsg(err)||t("adminUnexpected");status.className="st no"}
 };
 
 // --- Validation / rejet des déclarations de paiement ---
@@ -38,24 +51,25 @@ function announce(id,text,ok){
 }
 document.querySelectorAll(".pay-validate").forEach(b=>b.onclick=async()=>{
   const id=b.dataset.id;
-  if(!confirm("Valider ce paiement et activer l'abonnement ?"))return;
+  if(!confirm(t("adminConfirmPay")))return;
   try{
     await post("payments/"+id+"/validate/");
-    announce(id,"Paiement validé — abonnement activé.",true);b.disabled=true;
+    announce(id,t("adminPayValidated"),true);b.disabled=true;
     card(id).querySelector(".pay-reject").disabled=true
-  }catch(err){announce(id,errMsg(err)||"Erreur inattendue",false)}
+  }catch(err){announce(id,errMsg(err)||t("adminUnexpected"),false)}
 });
 document.querySelectorAll(".pay-reject").forEach(b=>b.onclick=async()=>{
   const id=b.dataset.id;
-  const reason=prompt("Motif du rejet (obligatoire) :");
+  const reason=prompt(t("adminRejectReason"));
   if(reason===null)return;
-  if(!reason.trim()){announce(id,"Un motif est obligatoire.",false);return}
+  if(!reason.trim()){announce(id,t("adminReasonRequired"),false);return}
   try{
     await post("payments/"+id+"/reject/",{reason:reason.trim()});
-    announce(id,"Paiement rejeté.",true);b.disabled=true;
+    announce(id,t("adminPayRejected"),true);b.disabled=true;
     card(id).querySelector(".pay-validate").disabled=true
-  }catch(err){announce(id,errMsg(err)||"Erreur inattendue",false)}
+  }catch(err){announce(id,errMsg(err)||t("adminUnexpected"),false)}
 });
+
 // --- Autorisations d'exercer ---
 function announceLicense(id,text,ok){
   const p=document.querySelector('[data-licmsg="'+id+'"]');
@@ -63,15 +77,15 @@ function announceLicense(id,text,ok){
 }
 document.querySelectorAll(".lic-approve, .lic-reject").forEach(b=>b.onclick=async()=>{
   const id=b.dataset.id,approve=b.classList.contains("lic-approve");
-  if(!approve&&!confirm("Rejeter cette autorisation d'exercer ?"))return;
+  if(!approve&&!confirm(t("adminConfirmLic")))return;
   try{
     await request("admin/licenses/"+id+"/review/","PATCH",{
       status:approve?"approuve":"rejete",
-      reason:approve?"":(prompt("Motif du rejet :")||""),
+      reason:approve?"":(prompt(t("adminRejectReason"))||""),
     });
-    announceLicense(id,approve?"Autorisation approuvée.":"Autorisation rejetée.",true);
+    announceLicense(id,approve?t("adminLicApproved"):t("adminLicRejected"),true);
     document.querySelectorAll('.lic-approve[data-id="'+id+'"], .lic-reject[data-id="'+id+'"]')
       .forEach(x=>x.disabled=true)
-  }catch(err){announceLicense(id,errMsg(err)||"Erreur inattendue",false)}
+  }catch(err){announceLicense(id,errMsg(err)||t("adminUnexpected"),false)}
 });
 loadTarifs();

@@ -5,10 +5,10 @@
 {% block content %}
 <main class="insc">
 <section>
-<h1>Accès à l'administration</h1>
-<p class="hint">Cet espace est réservé aux administrateurs. Connectez-vous avec votre compte Google pour y accéder.</p>
-<p><a class="b" href="{% url 'frontend-espace' %}">Se connecter avec Google</a></p>
-<p><a class="b o" href="{% url 'frontend-accueil' %}">Retour à la recherche</a></p>
+<h1 data-i="adminAccessTitle">Accès à l'administration</h1>
+<p class="hint" data-i="adminAccessHint">Cet espace est réservé aux administrateurs. Connectez-vous avec votre compte Google pour y accéder.</p>
+<p><a class="b" href="{% url 'frontend-espace' %}" data-i="adminAccessLogin">Se connecter avec Google</a></p>
+<p><a class="b o" href="{% url 'frontend-accueil' %}" data-i="adminAccessBack">Retour à la recherche</a></p>
 </section>
 </main>
 {% endblock %}
