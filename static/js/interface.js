@@ -85,7 +85,7 @@ if(!d.success)throw new Error("api");const data=d.data;
 if(mode=="med"&&data.ambiguous&&data.ambiguous.length){$("#err").textContent=t("unk")+": "+data.ambiguous.join(", ");}
 RESULTS=data.results||[];
 const header=mode==="ph"?`<li class="card hint">${esc(nm?t("phFiltered"):t("phNearby"))}${geo?" · "+esc(t("geoOk")):""}</li>`:"";
-u.innerHTML=(header+(RESULTS.length?RESULTS.map((p,i)=>`<li class="card"><h3>${esc(p.name)}</h3><p>${esc(fullAddress(p))}</p><p>${mode=="med"?t("found")+" : "+esc(p.found)+" "+t("of")+" "+sel.length+" · ":""}${esc(dist(p.d))}${p.h&&p.h[0]?" · "+esc(hhmm(p.h[0])+"–"+hhmm(p.h[1])):""}</p>${fx(p)}<a class="b" href="#pharmacie-${i}">${esc(t("see"))}</a></li>`).join(""):`<li class="card">${esc(t(mode=="med"?"none":"nn"))}</li>`));
+u.innerHTML=(header+(RESULTS.length?RESULTS.map((p,i)=>`<li class="card"><h3>${esc(p.name)}</h3><p>${esc(fullAddress(p))}</p><p>${mode=="med"?t("found")+" : "+esc(p.found)+" "+t("of")+" "+sel.length+" · ":""}${esc(dist(p.d))}${p.h&&p.h[0]?" · "+esc(hhmm(p.h[0])+"–"+hhmm(p.h[1])):""}${p.g?" · <strong>"+esc(t("gd"))+"</strong>":""}</p>${fx(p)}<a class="b" href="#pharmacie-${i}">${esc(t("see"))}</a></li>`).join(""):`<li class="card">${esc(t(mode=="med"?"none":"nn"))}</li>`));
 }catch(e){
   console.warn("Recherche indisponible:",e);
   u.innerHTML=`<li class="card">${esc(t("searchUnavailable")||t("hint2"))}</li>`
