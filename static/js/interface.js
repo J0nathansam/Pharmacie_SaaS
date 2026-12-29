@@ -46,8 +46,18 @@ const dist=d=>{
 const km=dist,pr=v=>new Intl.NumberFormat(L).format(v)+" FBu";
 // Horaire lisible : "08:30" -> "08h30".
 const hhmm=s=>s?String(s).replace("h",":").replace(":","h"):"";
-// Format Burundi : N° maison/bâtiment, avenue/rue, quartier/commune, Bujumbura.
-const fullAddress=p=>[p.address,p.quarter,"Bujumbura"].filter(Boolean).join(", ");
+// Adresse affichée du plus large au plus précis (décroissant) :
+// Bujumbura, Quartier/Commune, Avenue/Rue, N° maison/bâtiment.
+const formatAddress=raw=>{
+  const parts=String(raw||"").split(",").map(s=>s.trim()).filter(Boolean);
+  // Si le numéro de maison/bâtiment a été saisi en tête, on le déplace en fin.
+  const first=parts[0]||"";
+  if(parts.length>1&&/^(?:n[°o]\s*|num[ée]ro\s*)?\d+[a-z]?(?:\s+bis)?$/i.test(first)){
+    parts.push(parts.shift());
+  }
+  return parts.join(", ")
+};
+const fullAddress=p=>["Bujumbura",p.quarter,formatAddress(p.address)].filter(Boolean).join(", ");
 const waLink=s=>{const d=String(s||"").replace(/[^\d]/g,"");return d.length>=8?"https://wa.me/"+d:""};
 // Itinéraire Google Maps avec ligne reliant le point du patient au point de la pharmacie
 // quand les deux positions sont connues ; sinon recherche par adresse complète.

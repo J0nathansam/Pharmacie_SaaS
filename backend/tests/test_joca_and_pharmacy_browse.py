@@ -20,6 +20,12 @@ def test_legal_pages_are_aligned_on_joca(lang):
     assert "+257 76 27 87 51" in data["confidentialite"]
 
 
+def test_address_is_displayed_from_broadest_to_most_specific():
+    js = (ROOT / "static/js/interface.js").read_text(encoding="utf-8")
+    assert '["Bujumbura",p.quarter,formatAddress(p.address)]' in js
+    assert "parts.push(parts.shift())" in js
+
+
 def test_pharmacy_tab_lists_immediately_and_filters_as_you_type():
     js = (ROOT / "static/js/interface.js").read_text(encoding="utf-8")
     assert 'if(mode==="ph"){ran="ph";location.hash="resultats";view(1)}' in js
