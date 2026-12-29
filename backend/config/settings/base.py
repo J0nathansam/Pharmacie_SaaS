@@ -146,6 +146,7 @@ REST_FRAMEWORK = {
         "auth": "20/min",
         "admin": "120/min",
         "search": "120/min",
+        "prescription": "20/hour",
     },
 }
 SPECTACULAR_SETTINGS = {

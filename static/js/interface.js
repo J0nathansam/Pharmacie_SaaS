@@ -119,8 +119,8 @@ function card(i){
     +`<form id="rxform" hidden novalidate><label for="rxfile">${esc(t("rxFile"))}</label><input id="rxfile" type="file" accept=".pdf,.jpg,.jpeg,.png">`
     +`<div id="rxpreview" class="rx-preview" hidden></div>`
     +`<label for="rxnote">${esc(t("rxNote"))}</label><input id="rxnote" data-ph="phRxNote">`
-    +`<p class="err" id="rxerr" role="alert"></p><p class="st ok" id="rxok" role="status"></p>`
-    +`<button class="b" type="submit">${esc(t("sendRxNow"))}</button></form></div>`
+    +`<button class="b" type="submit">${esc(t("sendRxNow"))}</button></form>`
+    +`<p class="err" id="rxerr" role="alert"></p><p class="st ok" id="rxok" role="status"></p></div>`
     +`<p class="hint">${esc(t("hint2"))}</p>`;
   $("#rxbtn").onclick=()=>{$("#rxform").hidden=!$("#rxform").hidden;$("#rxerr").textContent="";$("#rxok").textContent=""};
   // Aperçu compact du fichier choisi ; clic -> plein écran (lightbox), sans reflow.
