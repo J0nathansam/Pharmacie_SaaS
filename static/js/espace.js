@@ -102,14 +102,17 @@ function rxList(){
       link.target="_blank";link.rel="noopener";link.textContent=t("rxView");
       div.append(link);
       if(d.status!=="traitee"){
-        const btn=document.createElement("button");btn.type="button";btn.className="b";btn.textContent=t("rxMark");
+        const label=d.status==="lue"?t("rxAlreadyRead"):t("rxMark");
+        const btn=document.createElement("button");btn.type="button";btn.className="b"+(d.status==="lue"?" o":"");btn.textContent=label;
         btn.onclick=async()=>{
+          if(btn.disabled)return;
           btn.disabled=true;btn.textContent=t("rxMarking");
           await safe(async()=>{
             await api("pharmacies/me/prescriptions/"+d.id+"/status/",{method:"PATCH",body:JSON.stringify({status:"lue"})});
             await loadAll()
           },"#rxl2","genericError");
-          if(document.body.contains(btn)){btn.disabled=false;btn.textContent=t("rxMark")}
+          // Reste cliquable après mise à jour, avec le libellé « Déjà lue ».
+          if(document.body.contains(btn)){btn.disabled=false;btn.textContent=t("rxAlreadyRead")}
         };
         div.append(btn)
       }

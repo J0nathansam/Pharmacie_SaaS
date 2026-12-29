@@ -285,5 +285,6 @@
   "delCheckRequired": "Shyiraho ikimenyetso cy’ukwemeza kugira ngo ukomeze.",
   "delFinalConfirm": "Wemeza gusiba burundu farumasi yawe n’amakuru yayo yose?",
   "delDone": "Farumasi yawe yasibwe. Ubuyobozi bwamenyeshejwe.",
-  "close": "Funga"
+  "close": "Funga",
+  "rxAlreadyRead": "Yasomwe"
 }
