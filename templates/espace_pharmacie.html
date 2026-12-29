@@ -75,6 +75,19 @@
 <button class="b" type="submit" data-i="save"></button>
 </form>
 <p id="pm" role="status" class="st ok"></p>
+<div id="del-box" class="del-box">
+  <h3 data-i="delTitle"></h3>
+  <p class="hint" data-i="delWarning"></p>
+  <button class="b o" type="button" id="del-open" data-i="delBtn"></button>
+  <form id="delf" hidden novalidate>
+    <label for="delreason" data-i="delReason"></label>
+    <textarea id="delreason" rows="3" data-ph="phDelReason"></textarea>
+    <p class="hint" data-i="delConfirmHint"></p>
+    <label class="cb"><input type="checkbox" id="delcheck"><span data-i="delCheck"></span></label>
+    <p class="err" id="delerr" role="alert"></p>
+    <button class="b o" type="submit" data-i="delConfirmBtn"></button>
+  </form>
+</div>
 </div>
 <div id="p-abonnement" hidden>
 <h2 data-i="n3"></h2>

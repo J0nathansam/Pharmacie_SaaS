@@ -272,5 +272,17 @@
   "err_network": "Connection lost. Check your network and try again.",
   "processing": "Processing…",
   "geoEnable": "Enable my location",
-  "rxSelected": "Selected file"
+  "rxSelected": "Selected file",
+  "delTitle": "Delete my pharmacy",
+  "delWarning": "This permanently deletes your pharmacy and all its data (stock, profile, subscription, payments, prescriptions, licence document). The administrator will be notified by email. Use only before production launch.",
+  "delBtn": "Delete my pharmacy",
+  "delReason": "Reason for deletion (required)",
+  "phDelReason": "E.g. Closure, duplicate before production",
+  "delConfirmHint": "The reason and confirmation below are required. No administrator approval is needed: they will only receive an information email.",
+  "delCheck": "I understand this deletion is permanent",
+  "delConfirmBtn": "Confirm permanent deletion",
+  "delReasonShort": "Enter a reason of at least 10 characters.",
+  "delCheckRequired": "Tick the confirmation box to continue.",
+  "delFinalConfirm": "Confirm permanent deletion of your pharmacy and all its data?",
+  "delDone": "Your pharmacy has been deleted. The administrator has been notified."
 }

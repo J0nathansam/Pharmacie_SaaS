@@ -52,3 +52,7 @@ main{padding-bottom:32px}
 .rx-title{font-weight:700}
 .rx-meta{color:var(--mut);font-size:.875rem;margin:2px 0}
 .rx-note{margin:6px 0;font-size:.9rem}
+.del-box{margin:24px 0;padding:14px;border:1px solid var(--red);border-radius:8px;background:rgba(220,38,38,.04)}
+.del-box h3{color:var(--red);margin:0 0 6px}
+#delf{margin-top:10px}
+#delreason{width:100%;box-sizing:border-box}

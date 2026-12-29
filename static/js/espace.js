@@ -281,6 +281,24 @@ $("#rf-inscription").onsubmit=async e=>{
   }catch(ex){err.textContent=errMsg(ex)||t("genericError")}
   finally{btn.disabled=false;btn.textContent=t("regSubmit")}
 };
+// Suppression de la pharmacie : confirmation + motif obligatoire + case à cocher.
+$("#del-open").onclick=()=>{$("#delf").hidden=!$("#delf").hidden;$("#delerr").textContent=""};
+$("#delf").onsubmit=async e=>{
+  e.preventDefault();
+  const reason=$("#delreason").value.trim(),err=$("#delerr"),btn=e.target.querySelector("button[type=submit]");
+  err.textContent="";
+  if(reason.length<10){err.textContent=t("delReasonShort");return}
+  if(!$("#delcheck").checked){err.textContent=t("delCheckRequired");return}
+  if(!confirm(t("delFinalConfirm")))return;
+  await busy(btn,"processing",async()=>{
+    try{
+      await api("pharmacies/me/delete/",{method:"DELETE",body:JSON.stringify({confirm:true,reason})});
+      auth=0;mePharmacy=null;items=[];pays=[];prescriptions=[];
+      location.hash="connexion";view();
+      $("#msg").textContent=t("delDone")
+    }catch(ex){err.textContent=errMsg(ex)||t("genericError")}
+  })
+};
 $("#pl").onchange=applyPlanPrice;
 $("#pf").onsubmit=async e=>{
   e.preventDefault();

@@ -272,5 +272,17 @@
   "err_network": "Ihuza ryacitse. Reba urusobe rw’imiyoboro wongere ugerageze.",
   "processing": "Birakorwa…",
   "geoEnable": "Emera aho ndi",
-  "rxSelected": "Dosiye yatoranyijwe"
+  "rxSelected": "Dosiye yatoranyijwe",
+  "delTitle": "Siba farumasi yanjye",
+  "delWarning": "Iki gikorwa gisiba burundu farumasi yawe n’amakuru yayo yose (ububiko, umwirondoro, kwiyandikisha, ubwishyu, inyandiko z’imiti, uruhushya). Ubuyobozi buzamenyeshwa na imeyeli. Koresha gusa mbere yo gutangira gukora byuzuye.",
+  "delBtn": "Siba farumasi yanjye",
+  "delReason": "Impamvu yo gusiba (irakenewe)",
+  "phDelReason": "Urugero: Gufunga, ibyo byari byanditswe kabiri mbere ya prod",
+  "delConfirmHint": "Impamvu n’ukwemeza birakenewe. Nta kwemeza kw’ubuyobozi bisabwa: bazongera kubona gusa ubutumwa bw’amakuru.",
+  "delCheck": "Ndumva ko gusiba ari burundu",
+  "delConfirmBtn": "Emeza gusiba burundu",
+  "delReasonShort": "Andika impamvu y’inyuguti 10 byibuze.",
+  "delCheckRequired": "Shyiraho ikimenyetso cy’ukwemeza kugira ngo ukomeze.",
+  "delFinalConfirm": "Wemeza gusiba burundu farumasi yawe n’amakuru yayo yose?",
+  "delDone": "Farumasi yawe yasibwe. Ubuyobozi bwamenyeshejwe."
 }

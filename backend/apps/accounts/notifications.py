@@ -63,6 +63,22 @@ def notify_admin_new_payment(payment):
     )
 
 
+def notify_admin_deletion_request(name, license_number, reason, owner_email):
+    """Informe l'admin qu'un pharmacien a supprimé sa pharmacie (pour nettoyage)."""
+    return _send(
+        subject="[Pharmacie SaaS] Pharmacie supprimée par son responsable",
+        message=(
+            f"Pharmacie supprimée : {name}\n"
+            f"Numéro d'autorisation : {license_number}\n"
+            f"Responsable : {owner_email or 'non renseigné'}\n"
+            f"Motif : {reason}\n"
+            "Toutes les données liées (stock, abonnement, paiements, ordonnances, "
+            "justificatif) ont été supprimées. Aucune action de validation n'est requise."
+        ),
+        recipient=settings.ADMIN_NOTIFICATION_EMAIL,
+    )
+
+
 def notify_pharmacist_expiry(pharmacy, days_left, price_bif, grace_days=7):
     """Rappel d'échéance : invite le pharmacien à renouveler avant masquage."""
     owner = pharmacy.memberships.filter(

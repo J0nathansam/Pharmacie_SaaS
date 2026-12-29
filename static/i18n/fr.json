@@ -272,5 +272,17 @@
   "err_network": "Connexion interrompue. Vérifiez votre réseau et réessayez.",
   "processing": "Traitement…",
   "geoEnable": "Autoriser ma position",
-  "rxSelected": "Fichier sélectionné"
+  "rxSelected": "Fichier sélectionné",
+  "delTitle": "Supprimer ma pharmacie",
+  "delWarning": "Cette action supprime définitivement votre pharmacie et toutes ses données (stock, profil, abonnement, paiements, ordonnances, justificatif). L’administrateur sera informé par e-mail. À utiliser uniquement avant la mise en production.",
+  "delBtn": "Supprimer ma pharmacie",
+  "delReason": "Motif de la suppression (obligatoire)",
+  "phDelReason": "Ex. Fermeture de l’établissement, doublon avant la prod",
+  "delConfirmHint": "Le motif et la confirmation ci-dessous sont obligatoires. Aucune décision de l’administrateur n’est requise : il recevra uniquement un message d’information.",
+  "delCheck": "Je comprends que cette suppression est définitive",
+  "delConfirmBtn": "Confirmer la suppression définitive",
+  "delReasonShort": "Indiquez un motif d’au moins 10 caractères.",
+  "delCheckRequired": "Cochez la case de confirmation pour continuer.",
+  "delFinalConfirm": "Confirmer la suppression définitive de votre pharmacie et de toutes ses données ?",
+  "delDone": "Votre pharmacie a été supprimée. L’administrateur a été informé."
 }
