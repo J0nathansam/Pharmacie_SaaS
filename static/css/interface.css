@@ -69,3 +69,6 @@ main{padding-bottom:32px}
   .rx-file-info{font-size:.75rem}
   .rx-thumb{max-width:180px;height:94px;max-height:94px}
 }
+.rx-send{margin-top:14px}
+#rxbtn{margin-bottom:10px}
+#rxform{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}

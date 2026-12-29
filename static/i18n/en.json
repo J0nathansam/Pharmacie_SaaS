@@ -287,5 +287,8 @@
   "delDone": "Your pharmacy has been deleted. The administrator has been notified.",
   "close": "Close",
   "rxAlreadyRead": "Already read",
-  "rxSentAt": "Sent on"
+  "rxSentAt": "Sent on",
+  "rxState_envoyee": "Prescription sent. Awaiting review by the pharmacy.",
+  "rxState_lue": "Prescription received and read by the pharmacy.",
+  "rxState_traitee": "Prescription processed by the pharmacy."
 }

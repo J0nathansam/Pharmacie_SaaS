@@ -19,7 +19,10 @@ def _context(request=None, extra=None):
     }
 
 
+@ensure_csrf_cookie
 def accueil(request):
+    # Pose le cookie csrftoken : un patient neuf peut envoyer une ordonnance
+    # sans avoir jamais ouvert l'espace pharmacien ni l'administration.
     return render(request, "recherche.html", _context(request))
 
 

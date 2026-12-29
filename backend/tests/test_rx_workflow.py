@@ -19,6 +19,6 @@ def test_pharmacist_has_dedicated_ordonnances_tab_with_badge():
 def test_patient_send_is_locked_and_uses_stable_reference():
     js = (ROOT / "static/js/interface.js").read_text(encoding="utf-8")
     assert "if(sendingRx)return;" in js
-    assert 'fd.append("reference","rx-"+h.toString(36))' in js
+    assert 'fd.append("reference",rxRef(f))' in js
     assert 'code==="already_sent"?t("rxAlreadySent")' in js
     assert ' · ' not in js  # aucun séparateur point improvisé

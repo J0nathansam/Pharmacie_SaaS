@@ -1,7 +1,7 @@
 """Routes de l'API versionnée 1. Les modules de domaine seront inclus au fur et à mesure."""
 from django.urls import include, path
 
-from apps.pharmacies.prescription_views import PrescriptionSendView
+from apps.pharmacies.prescription_views import PrescriptionSendView, PrescriptionStatusView
 from apps.accounts.oauth_views import google_credential_callback
 from apps.accounts.registration import (
     AdminCreateView,
@@ -26,6 +26,7 @@ urlpatterns = [
     path("subscriptions/", include("apps.subscriptions.urls")),
     path("payments/", include("apps.payments.urls")),
     path("prescriptions/", PrescriptionSendView.as_view(), name="prescription-send"),
+    path("prescriptions/status/", PrescriptionStatusView.as_view(), name="prescription-status-patient"),
     path("admin/audit/", include("apps.audit.urls")),
     path("search/", include("apps.search.urls")),
     path("catalog/", include("apps.catalog.urls")),

@@ -116,13 +116,33 @@ function card(i){
     + `<a class="b o" href="${map}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#r"/></svg>${esc(geo&&okCoord(p.latitude)&&okCoord(p.longitude)?t("wayFromMe"):t("way"))}</a>`
     +`</div>`
     +`<div class="rx-send"><button class="b o" type="button" id="rxbtn" data-pharm="${esc(p.id)}">${esc(t("sendRx"))}</button>`
+    +`<p class="st" id="rxstate" role="status" hidden></p>`
     +`<form id="rxform" hidden novalidate><label for="rxfile">${esc(t("rxFile"))}</label><input id="rxfile" type="file" accept=".pdf,.jpg,.jpeg,.png">`
     +`<div id="rxpreview" class="rx-preview" hidden></div>`
     +`<label for="rxnote">${esc(t("rxNote"))}</label><input id="rxnote" data-ph="phRxNote">`
     +`<button class="b" type="submit">${esc(t("sendRxNow"))}</button></form>`
     +`<p class="err" id="rxerr" role="alert"></p><p class="st ok" id="rxok" role="status"></p></div>`
     +`<p class="hint">${esc(t("hint2"))}</p>`;
-  $("#rxbtn").onclick=()=>{$("#rxform").hidden=!$("#rxform").hidden;$("#rxerr").textContent="";$("#rxok").textContent=""};
+  const rxRef=(f)=>{
+    const raw=p.id+":"+((f&&f.name)||"")+":"+((f&&f.size)||"");
+    let h=0;for(let i=0;i<raw.length;i++)h=((h<<5)-h+raw.charCodeAt(i))>>>0;
+    return "rx-"+h.toString(36);
+  };
+  // Affiche l'état de l'ordonnance déjà envoyée à cette pharmacie, si elle existe.
+  const showRxState=async(f)=>{
+    const box=$("#rxstate");if(!box)return;
+    try{
+      const r=await fetch(API+"prescriptions/status/?pharmacy_id="+encodeURIComponent(p.id)
+        +"&reference="+encodeURIComponent(rxRef(f)),{credentials:"same-origin"});
+      if(!r.ok)return;
+      const d=await r.json();
+      const st=d&&d.data&&d.data.status;
+      if(st){box.textContent=t("rxState_"+st)||st;box.className="st "+(st==="lue"||st==="traitee"?"ok":"ck");box.hidden=false}
+      else{box.hidden=true;box.textContent=""}
+    }catch(e){/* état indisponible : on laisse le formulaire accessible */}
+  };
+  $("#rxbtn").onclick=()=>{$("#rxform").hidden=!$("#rxform").hidden;$("#rxerr").textContent="";$("#rxok").textContent="";if(!$("#rxform").hidden)showRxState($("#rxfile").files[0])};
+  $("#rxfile").onchange=()=>showRxState($("#rxfile").files[0]);
   // Aperçu compact du fichier choisi ; clic -> plein écran (lightbox), sans reflow.
   let rxUrl=null;
   const closeLightbox=()=>{
@@ -170,11 +190,9 @@ function card(i){
     sendingRx=true;submitBtn.disabled=true;submitBtn.textContent=t("sending");
     try{
       // Référence anonyme stable : évite les doubles envois à la même pharmacie.
-      const raw=p.id+":"+(f.name||"")+":"+f.size;
-      let h=0;for(let i=0;i<raw.length;i++)h=((h<<5)-h+raw.charCodeAt(i))>>>0;
       const fd=new FormData();
       fd.append("pharmacy_id",p.id);fd.append("file",f);
-      fd.append("note",$("#rxnote").value.trim());fd.append("reference","rx-"+h.toString(36));
+      fd.append("note",$("#rxnote").value.trim());fd.append("reference",rxRef(f));
       const r=await fetch(API+"prescriptions/",{method:"POST",body:fd,credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}});
       const d=await r.json().catch(()=>({}));
       if(!r.ok||!d.success){
@@ -186,7 +204,8 @@ function card(i){
       const pv=$("#rxpreview");if(pv){pv.hidden=true;pv.innerHTML=""}
       const sentAt=new Date().toLocaleString(L,{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
       okBox.textContent=t("rxSent")+" "+p.name+"  "+t("rxSelected")+" : "+f.name+"  "+t("rxSentAt")+" "+sentAt;
-      $("#rxfile").value="";$("#rxnote").value="";$("#rxform").hidden=true
+      $("#rxfile").value="";$("#rxnote").value="";$("#rxform").hidden=true;
+      showRxState(f);
     }catch(ex){err.textContent=errMsg(ex)||t("genericError")}
     finally{sendingRx=false;submitBtn.disabled=false;submitBtn.textContent=t("sendRxNow")}
   };

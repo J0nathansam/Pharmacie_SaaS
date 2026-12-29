@@ -90,6 +90,32 @@ class PrescriptionSendView(APIView):
         )
 
 
+class PrescriptionStatusView(APIView):
+    """Patient : état de son ordonnance pour une pharmacie (sans identité)."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_scope = "prescription"
+    throttle_classes = [ScopedRateThrottle]
+
+    def get(self, request):
+        try:
+            pharmacy_id = int(request.query_params.get("pharmacy_id"))
+        except (TypeError, ValueError):
+            return Response(fail("Pharmacie invalide.", "validation"), status=400)
+        ref = (request.query_params.get("reference") or "").strip()
+        import hashlib
+        patient_ref = hashlib.sha256(f"{pharmacy_id}:{ref}".encode("utf-8")).hexdigest()[:64]
+        doc = PrescriptionRequest.objects.filter(
+            pharmacy_id=pharmacy_id, patient_ref=patient_ref
+        ).order_by("-created_at").first()
+        return Response(ok({
+            "status": doc.status if doc else None,
+            "created_at": doc.created_at.isoformat() if doc and doc.created_at else None,
+            "original_name": doc.original_name if doc else None,
+        }), status=200)
+
+
 class _PharmacyScoped:
     authentication_classes = []
     permission_classes = [AllowAny]
@@ -143,7 +169,7 @@ class PrescriptionFileView(_PharmacyScoped, APIView):
         return resp
 
 
-class PrescriptionStatusView(_PharmacyScoped, APIView):
+class PrescriptionReviewView(_PharmacyScoped, APIView):
     """Pharmacien : marquer une ordonnance comme lue ou traitée."""
 
     def patch(self, request, pk):

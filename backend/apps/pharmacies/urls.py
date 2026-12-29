@@ -6,7 +6,7 @@ from apps.pharmacies.deletion_views import PharmacyDeleteView
 from apps.pharmacies.prescription_views import (
     PrescriptionFileView,
     PrescriptionListView,
-    PrescriptionStatusView,
+    PrescriptionReviewView,
 )
 from apps.pharmacies.views import (
     AdminPharmaciesView,
@@ -26,6 +26,6 @@ urlpatterns = [
     path("admin/licenses/<int:pk>/review/", AdminLicenseReviewView.as_view(), name="admin-license-review"),
     path("pharmacies/me/prescriptions/", PrescriptionListView.as_view(), name="prescription-list"),
     path("pharmacies/me/prescriptions/<int:pk>/file/", PrescriptionFileView.as_view(), name="prescription-file"),
-    path("pharmacies/me/prescriptions/<int:pk>/status/", PrescriptionStatusView.as_view(), name="prescription-status"),
+    path("pharmacies/me/prescriptions/<int:pk>/status/", PrescriptionReviewView.as_view(), name="prescription-status"),
     path("pharmacies/me/delete/", PharmacyDeleteView.as_view(), name="pharmacy-delete"),
 ]

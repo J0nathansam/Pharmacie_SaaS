@@ -287,5 +287,8 @@
   "delDone": "Farumasi yawe yasibwe. Ubuyobozi bwamenyeshejwe.",
   "close": "Funga",
   "rxAlreadyRead": "Yasomwe",
-  "rxSentAt": "Yoherejwe ku"
+  "rxSentAt": "Yoherejwe ku",
+  "rxState_envoyee": "Inyandiko yoherejwe. Irategereje gusomwa na farumasi.",
+  "rxState_lue": "Inyandiko yakiriwe kandi yasomwe na farumasi.",
+  "rxState_traitee": "Inyandiko yatunganywe na farumasi."
 }
