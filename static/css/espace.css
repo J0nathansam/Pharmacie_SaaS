@@ -63,3 +63,4 @@ main{padding-bottom:32px}
   .rx-meta,.rx-note{font-size:.8rem}
   #rxl2 .b,#rxl .b{padding:0 10px;font-size:.875rem}
 }
+.rx-time{color:var(--mut);font-size:.8rem;margin:0 0 2px}

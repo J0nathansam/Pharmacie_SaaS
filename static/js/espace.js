@@ -97,6 +97,14 @@ function rxList(){
       title.textContent=d.original_name||t("rxDefaultName");
       const meta=document.createElement("p");meta.className="rx-meta";
       meta.textContent=t("rx_"+d.status)||d.status;
+      if(d.created_at){
+        const dt=new Date(d.created_at);
+        if(!isNaN(dt.getTime())){
+          const when=document.createElement("p");when.className="rx-time";
+          when.textContent=t("rxSentAt")+" "+dt.toLocaleString(L,{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+          meta.after(when)
+        }
+      }
       const div=document.createElement("div");div.className="ct";
       const link=document.createElement("a");link.className="b o";link.href=API_BASE+"pharmacies/me/prescriptions/"+d.id+"/file/";
       link.target="_blank";link.rel="noopener";link.textContent=t("rxView");

@@ -54,9 +54,20 @@ class PrescriptionSendView(APIView):
         ).hexdigest()[:64]
         from datetime import timedelta
 
-        cooldown = timezone.now() - timedelta(hours=4)
+        now = timezone.now()
+        # 1) Verrou anti-clics multiples : aucune ordonnance à la même pharmacie
+        #    dans les 60 secondes, même avec un fichier différent.
         if PrescriptionRequest.objects.filter(
-            pharmacy=pharmacy, patient_ref=patient_ref, created_at__gte=cooldown
+            pharmacy=pharmacy, created_at__gte=now - timedelta(seconds=60)
+        ).exists():
+            return Response(
+                fail("Ordonnance déjà envoyée à l'instant. Patientez un peu avant de réessayer.", "already_sent"),
+                status=409,
+            )
+        # 2) Fenêtre de 4 h pour la même référence (même fichier) : évite les doublons.
+        if PrescriptionRequest.objects.filter(
+            pharmacy=pharmacy, patient_ref=patient_ref,
+            created_at__gte=now - timedelta(hours=4),
         ).exists():
             return Response(
                 fail(
@@ -106,7 +117,8 @@ class PrescriptionListView(_PharmacyScoped, APIView):
         return Response(ok([
             {
                 "id": d.pk, "original_name": d.original_name, "mime_type": d.mime_type,
-                "note": d.note, "status": d.status, "created_at": d.created_at,
+                "note": d.note, "status": d.status,
+                "created_at": d.created_at.isoformat() if d.created_at else None,
             }
             for d in docs
         ]), status=200)

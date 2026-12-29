@@ -286,5 +286,6 @@
   "delFinalConfirm": "Wemeza gusiba burundu farumasi yawe n’amakuru yayo yose?",
   "delDone": "Farumasi yawe yasibwe. Ubuyobozi bwamenyeshejwe.",
   "close": "Funga",
-  "rxAlreadyRead": "Yasomwe"
+  "rxAlreadyRead": "Yasomwe",
+  "rxSentAt": "Yoherejwe ku"
 }

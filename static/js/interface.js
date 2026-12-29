@@ -184,7 +184,8 @@ function card(i){
       }
       closeLightbox();
       const pv=$("#rxpreview");if(pv){pv.hidden=true;pv.innerHTML=""}
-      okBox.textContent=t("rxSent")+" "+p.name+"  "+t("rxSelected")+" : "+f.name;
+      const sentAt=new Date().toLocaleString(L,{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+      okBox.textContent=t("rxSent")+" "+p.name+"  "+t("rxSelected")+" : "+f.name+"  "+t("rxSentAt")+" "+sentAt;
       $("#rxfile").value="";$("#rxnote").value="";$("#rxform").hidden=true
     }catch(ex){err.textContent=errMsg(ex)||t("genericError")}
     finally{sendingRx=false;submitBtn.disabled=false;submitBtn.textContent=t("sendRxNow")}

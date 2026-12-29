@@ -286,5 +286,6 @@
   "delFinalConfirm": "Confirm permanent deletion of your pharmacy and all its data?",
   "delDone": "Your pharmacy has been deleted. The administrator has been notified.",
   "close": "Close",
-  "rxAlreadyRead": "Already read"
+  "rxAlreadyRead": "Already read",
+  "rxSentAt": "Sent on"
 }

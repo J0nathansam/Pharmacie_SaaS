@@ -286,5 +286,6 @@
   "delFinalConfirm": "Confirmer la suppression définitive de votre pharmacie et de toutes ses données ?",
   "delDone": "Votre pharmacie a été supprimée. L’administrateur a été informé.",
   "close": "Fermer",
-  "rxAlreadyRead": "Déjà lue"
+  "rxAlreadyRead": "Déjà lue",
+  "rxSentAt": "Envoyée le"
 }
