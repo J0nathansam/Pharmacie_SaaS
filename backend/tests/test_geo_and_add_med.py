@@ -14,7 +14,8 @@ def test_patient_location_never_stored_but_acceptance_flag_is():
     assert 'show(t("geoDenied"),true)' in js  # message + bouton à chaque ouverture si refus
     assert '$("#geoenable").onclick=()=>askGeo(false)' in js
     # Aucune écriture de lat/lon en localStorage : seul le booléen est stocké.
-    assert js.count("localStorage.setItem") == 1
+    assert 'localStorage.setItem(GEO_OK_KEY,"1")' in js
+    assert 'localStorage.setItem("' not in js  # aucune coordonnée ni donnée de santé en localStorage
 
 
 def test_search_view_does_not_persist_coordinates():

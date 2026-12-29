@@ -128,12 +128,17 @@ function card(i){
     let h=0;for(let i=0;i<raw.length;i++)h=((h<<5)-h+raw.charCodeAt(i))>>>0;
     return "rx-"+h.toString(36);
   };
+  const rxStoreKey="joca-rx-"+p.id;
+  const rxLastRef=()=>{try{return localStorage.getItem(rxStoreKey)||""}catch(e){return ""}};
+  const rxRemember=(ref)=>{try{localStorage.setItem(rxStoreKey,ref)}catch(e){}};
   // Affiche l'état de l'ordonnance déjà envoyée à cette pharmacie, si elle existe.
   const showRxState=async(f)=>{
     const box=$("#rxstate");if(!box)return;
+    const ref=f?rxRef(f):rxLastRef();
+    if(!ref){box.hidden=true;box.textContent="";return}
     try{
       const r=await fetch(API+"prescriptions/status/?pharmacy_id="+encodeURIComponent(p.id)
-        +"&reference="+encodeURIComponent(rxRef(f)),{credentials:"same-origin"});
+        +"&reference="+encodeURIComponent(ref),{credentials:"same-origin"});
       if(!r.ok)return;
       const d=await r.json();
       const st=d&&d.data&&d.data.status;
@@ -142,7 +147,6 @@ function card(i){
     }catch(e){/* état indisponible : on laisse le formulaire accessible */}
   };
   $("#rxbtn").onclick=()=>{$("#rxform").hidden=!$("#rxform").hidden;$("#rxerr").textContent="";$("#rxok").textContent="";if(!$("#rxform").hidden)showRxState($("#rxfile").files[0])};
-  $("#rxfile").onchange=()=>showRxState($("#rxfile").files[0]);
   // Aperçu compact du fichier choisi ; clic -> plein écran (lightbox), sans reflow.
   let rxUrl=null;
   const closeLightbox=()=>{
@@ -165,7 +169,7 @@ function card(i){
   };
   $("#rxfile").onchange=()=>{
     const box=$("#rxpreview");box.innerHTML="";box.hidden=true;
-    const f=$("#rxfile").files[0];if(!f)return;
+    const f=$("#rxfile").files[0];if(f)rxRemember(rxRef(f));showRxState(f);if(!f)return;
     const info=document.createElement("p");info.className="rx-file-info";
     info.textContent=t("rxSelected")+" : "+f.name+"  ("+Math.max(1,Math.round(f.size/1024))+" Ko)";
     box.append(info);
@@ -198,12 +202,14 @@ function card(i){
       if(!r.ok||!d.success){
         const code=d&&d.error&&d.error.code;
         err.textContent=(code==="already_sent"?t("rxAlreadySent"):null)||errMsg(d)||t("genericError");
+        if(code==="already_sent")showRxState(f);
         return
       }
       closeLightbox();
       const pv=$("#rxpreview");if(pv){pv.hidden=true;pv.innerHTML=""}
       const sentAt=new Date().toLocaleString(L,{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
       okBox.textContent=t("rxSent")+" "+p.name+"  "+t("rxSelected")+" : "+f.name+"  "+t("rxSentAt")+" "+sentAt;
+      rxRemember(rxRef(f));
       $("#rxfile").value="";$("#rxnote").value="";$("#rxform").hidden=true;
       showRxState(f);
     }catch(ex){err.textContent=errMsg(ex)||t("genericError")}

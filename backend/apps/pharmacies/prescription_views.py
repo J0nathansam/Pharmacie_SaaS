@@ -37,20 +37,12 @@ class PrescriptionSendView(APIView):
         ).first()
         if pharmacy is None or not Subscription.objects.is_publicly_visible(pharmacy):
             return Response(fail("Pharmacie introuvable.", "not_found"), status=404)
-        try:
-            path, name, mime, size = validate_and_save(
-                request.FILES.get("file"), pharmacy.pk,
-                prefix="ordonnance",
-                required_message="Joignez votre ordonnance (PDF, JPEG ou PNG).",
-            )
-        except ValidationError as exc:
-            return Response(fail("; ".join(exc.messages), "validation"), status=400)
         note = (request.data.get("note") or "").strip()[:1000]
         # Référence anonyme anti-doublon (jamais d'identité patient).
         raw_ref = str(request.data.get("reference") or "").strip()
         import hashlib
         patient_ref = hashlib.sha256(
-            f"{pharmacy.pk}:{raw_ref or name}".encode("utf-8")
+            f"{pharmacy.pk}:{raw_ref}".encode("utf-8")
         ).hexdigest()[:64]
         from datetime import timedelta
 
@@ -77,6 +69,15 @@ class PrescriptionSendView(APIView):
                 ),
                 status=409,
             )
+        # Écriture disque uniquement après les verrous : aucun fichier orphelin sur 409.
+        try:
+            path, name, mime, size = validate_and_save(
+                request.FILES.get("file"), pharmacy.pk,
+                prefix="ordonnance",
+                required_message="Joignez votre ordonnance (PDF, JPEG ou PNG).",
+            )
+        except ValidationError as exc:
+            return Response(fail("; ".join(exc.messages), "validation"), status=400)
         doc = PrescriptionRequest.objects.create(
             pharmacy=pharmacy, file_path=path, original_name=name,
             mime_type=mime, size_bytes=size, note=note, patient_ref=patient_ref,
@@ -95,7 +96,7 @@ class PrescriptionStatusView(APIView):
 
     authentication_classes = []
     permission_classes = [AllowAny]
-    throttle_scope = "prescription"
+    throttle_scope = "prescription_status"
     throttle_classes = [ScopedRateThrottle]
 
     def get(self, request):
@@ -109,10 +110,10 @@ class PrescriptionStatusView(APIView):
         doc = PrescriptionRequest.objects.filter(
             pharmacy_id=pharmacy_id, patient_ref=patient_ref
         ).order_by("-created_at").first()
+        # Jamais d'original_name : un nom de fichier peut contenir une identité.
         return Response(ok({
             "status": doc.status if doc else None,
             "created_at": doc.created_at.isoformat() if doc and doc.created_at else None,
-            "original_name": doc.original_name if doc else None,
         }), status=200)
 
 
