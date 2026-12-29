@@ -208,7 +208,7 @@
   "rxMark": "Yashyizweko nka isomwe",
   "geoAsking": "Turashaka aho uri…",
   "geoOk": "Aho uri birakora — intera ibarwa uhereye kuri wewe.",
-  "geoDenied": "Wanze kugaragaza aho uri — intera ibarwa uvuye hagati ya Bujumbura.",
+  "geoDenied": "Wanze kugaragaza aho uri. Intera ibarwa ivuye hagati ya Bujumbura. Kanda « Emera aho ndi » kugira ngo uyikoreshe.",
   "geoNo": "Kumenya aho uri ntibikora — intera ibarwa uvuye hagati ya Bujumbura.",
   "searchUnavailable": "Ubushakashatsi ntibushoboka kuri ubu. Ongera ugerageze gato nyuma.",
   "wayFromMe": "Inzira uhereye aho ndi",
@@ -270,5 +270,6 @@
   "working": "Birabikwa…",
   "err_already_sent": "Inyandiko yawe yamaze koherejwa kuri iyi farumasi. Ushobora kohereza indi nyuma y’amasaha make.",
   "err_network": "Ihuza ryacitse. Reba urusobe rw’imiyoboro wongere ugerageze.",
-  "processing": "Birakorwa…"
+  "processing": "Birakorwa…",
+  "geoEnable": "Emera aho ndi"
 }

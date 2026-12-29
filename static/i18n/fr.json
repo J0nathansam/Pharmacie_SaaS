@@ -208,7 +208,7 @@
   "rxMark": "Marquer comme lue",
   "geoAsking": "Recherche de votre position…",
   "geoOk": "Position active — distances calculées depuis vous.",
-  "geoDenied": "Position non autorisée — distances depuis le centre de Bujumbura.",
+  "geoDenied": "Position non autorisée. Les distances sont calculées depuis le centre de Bujumbura. Cliquez sur « Autoriser ma position » pour activer la vôtre.",
   "geoNo": "Géolocalisation indisponible — distances depuis le centre de Bujumbura.",
   "searchUnavailable": "La recherche est momentanément indisponible. Réessayez dans un instant.",
   "wayFromMe": "Itinéraire depuis ma position",
@@ -270,5 +270,6 @@
   "working": "Enregistrement…",
   "err_already_sent": "Votre ordonnance a déjà été envoyée à cette pharmacie. Vous pourrez en envoyer une nouvelle dans quelques heures.",
   "err_network": "Connexion interrompue. Vérifiez votre réseau et réessayez.",
-  "processing": "Traitement…"
+  "processing": "Traitement…",
+  "geoEnable": "Autoriser ma position"
 }

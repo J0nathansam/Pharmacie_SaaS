@@ -18,22 +18,32 @@ async function loadCatalog(){
 const mn=id=>{const m=CATALOG.find(x=>String(x.id)===String(id));return m?(m.name+(m.dosage?" "+m.dosage:"")):"Médicament "+id;};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let mode="med",sel=[],ran="",nm="",pending=[],geo=null;
-// Position optionnelle : jamais conservée, uniquement transmise pour calculer la distance.
-function askGeo(){
-  const box=$("#geostatus");
-  if(!navigator.geolocation){if(box)box.textContent=t("geoNo");return}
-  if(box)box.textContent=t("geoAsking");
+// Position optionnelle : jamais conservée (ni DB ni localStorage), uniquement
+// transmise en mémoire pour calculer la distance. Seul le booléen d'acceptation
+// est mémorisé localement pour ne plus reparler de position une fois acceptée.
+const GEO_OK_KEY="joca-geo-ok";
+const geoAccepted=()=>{try{return localStorage.getItem(GEO_OK_KEY)==="1"}catch(e){return false}};
+const setGeoAccepted=()=>{try{localStorage.setItem(GEO_OK_KEY,"1")}catch(e){}};
+function askGeo(silent=false){
+  const box=$("#geostatus"),btn=$("#geoenable");
+  const show=(msg,ask)=>{if(box)box.textContent=msg;if(btn)btn.hidden=!ask};
+  if(geoAccepted()&&geo){show(t("geoOk"),false);return}
+  if(!navigator.geolocation){show(t("geoNo"),false);return}
+  if(geoAccepted())silent=true;  // déjà autorisé : pas de message transitoire
+  if(!silent)show(t("geoAsking"),false);
   navigator.geolocation.getCurrentPosition(
     pos=>{
       geo={lat:pos.coords.latitude,lon:pos.coords.longitude};
-      if(box)box.textContent=t("geoOk");
+      setGeoAccepted();
+      show(t("geoOk"),false);
       if(ran)runSearch();
       if(location.hash.startsWith("#pharmacie-"))card(Number(location.hash.slice("#pharmacie-".length)))
     },
-    ()=>{if(box)box.textContent=t("geoDenied")},
+    ()=>{show(t("geoDenied"),true)},
     {timeout:8000,maximumAge:600000,enableHighAccuracy:false}
   );
 }
+$("#geoenable").onclick=()=>askGeo(false);
 const t=k=>T[k]||"",nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 // esc(), errMsg() et csrfToken() proviennent de api.js (chargé avant ce script).
 const safeTel=s=>/^\+?[0-9 ().-]{1,25}$/.test(String(s||""))?encodeURIComponent(String(s)):"";
