@@ -117,11 +117,30 @@ function card(i){
     +`</div>`
     +`<div class="rx-send"><button class="b o" type="button" id="rxbtn" data-pharm="${esc(p.id)}">${esc(t("sendRx"))}</button>`
     +`<form id="rxform" hidden novalidate><label for="rxfile">${esc(t("rxFile"))}</label><input id="rxfile" type="file" accept=".pdf,.jpg,.jpeg,.png">`
+    +`<div id="rxpreview" class="rx-preview" hidden></div>`
     +`<label for="rxnote">${esc(t("rxNote"))}</label><input id="rxnote" data-ph="phRxNote">`
     +`<p class="err" id="rxerr" role="alert"></p><p class="st ok" id="rxok" role="status"></p>`
     +`<button class="b" type="submit">${esc(t("sendRxNow"))}</button></form></div>`
     +`<p class="hint">${esc(t("hint2"))}</p>`;
-  $("#rxbtn").onclick=()=>{$("#rxform").hidden=!$("#rxform").hidden;$("#rxerr").textContent=""};
+  $("#rxbtn").onclick=()=>{$("#rxform").hidden=!$("#rxform").hidden;$("#rxerr").textContent="";$("#rxok").textContent=""};
+  // Aperçu du fichier choisi avant envoi : vérifier que c'est le bon document.
+  $("#rxfile").onchange=()=>{
+    const box=$("#rxpreview");box.innerHTML="";box.hidden=true;
+    const f=$("#rxfile").files[0];if(!f)return;
+    const info=document.createElement("p");info.className="rx-file-info";
+    info.textContent=t("rxSelected")+" : "+f.name+"  ("+Math.max(1,Math.round(f.size/1024))+" Ko)";
+    box.append(info);
+    if(/^image\/(jpeg|png)$/.test(f.type)){
+      const img=document.createElement("img");img.className="rx-thumb";img.alt=t("rxFile");
+      img.src=URL.createObjectURL(f);img.onload=()=>URL.revokeObjectURL(img.src);
+      box.append(img)
+    }else if(/pdf/i.test(f.name||"")){
+      const frame=document.createElement("iframe");frame.className="rx-thumb";frame.title=t("rxFile");
+      frame.src=URL.createObjectURL(f);frame.onload=()=>URL.revokeObjectURL(frame.src);
+      box.append(frame)
+    }
+    box.hidden=false
+  };
   let sendingRx=false;
   $("#rxform").onsubmit=async e=>{
     e.preventDefault();
@@ -145,7 +164,8 @@ function card(i){
         err.textContent=(code==="already_sent"?t("rxAlreadySent"):null)||errMsg(d)||t("genericError");
         return
       }
-      okBox.textContent=t("rxSent")+" "+p.name;$("#rxfile").value="";$("#rxnote").value="";$("#rxform").hidden=true
+      okBox.textContent=t("rxSent")+" "+p.name+"  "+t("rxSelected")+" : "+f.name;
+      $("#rxfile").value="";$("#rxnote").value="";$("#rxform").hidden=true
     }catch(ex){err.textContent=errMsg(ex)||t("genericError")}
     finally{sendingRx=false;submitBtn.disabled=false;submitBtn.textContent=t("sendRxNow")}
   };

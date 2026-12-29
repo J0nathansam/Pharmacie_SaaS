@@ -23,7 +23,7 @@ def test_prod_csp_allows_google_identity_services():
     csp = _prod_csp()
     assert "https://accounts.google.com" in csp
     assert "https://www.gstatic.com" in csp
-    assert "frame-src https://accounts.google.com" in csp
+    assert "frame-src blob: https://accounts.google.com" in csp
     assert "frame-ancestors 'none'" in csp
 
 

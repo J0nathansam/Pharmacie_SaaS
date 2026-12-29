@@ -271,5 +271,6 @@
   "err_already_sent": "Your prescription has already been sent to this pharmacy. You may send another one in a few hours.",
   "err_network": "Connection lost. Check your network and try again.",
   "processing": "Processing…",
-  "geoEnable": "Enable my location"
+  "geoEnable": "Enable my location",
+  "rxSelected": "Selected file"
 }

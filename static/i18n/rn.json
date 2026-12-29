@@ -271,5 +271,6 @@
   "err_already_sent": "Inyandiko yawe yamaze koherejwa kuri iyi farumasi. Ushobora kohereza indi nyuma y’amasaha make.",
   "err_network": "Ihuza ryacitse. Reba urusobe rw’imiyoboro wongere ugerageze.",
   "processing": "Birakorwa…",
-  "geoEnable": "Emera aho ndi"
+  "geoEnable": "Emera aho ndi",
+  "rxSelected": "Dosiye yatoranyijwe"
 }
