@@ -123,23 +123,41 @@ function card(i){
     +`<button class="b" type="submit">${esc(t("sendRxNow"))}</button></form></div>`
     +`<p class="hint">${esc(t("hint2"))}</p>`;
   $("#rxbtn").onclick=()=>{$("#rxform").hidden=!$("#rxform").hidden;$("#rxerr").textContent="";$("#rxok").textContent=""};
-  // Aperçu du fichier choisi avant envoi : vérifier que c'est le bon document.
+  // Aperçu compact du fichier choisi ; clic -> plein écran (lightbox), sans reflow.
+  let rxUrl=null;
+  const closeLightbox=()=>{
+    const lb=$("#rxlightbox");if(!lb)return;
+    lb.hidden=true;lb.innerHTML="";
+    if(rxUrl){URL.revokeObjectURL(rxUrl);rxUrl=null}
+  };
+  const openLightbox=(url,isPdf)=>{
+    let lb=$("#rxlightbox");
+    if(!lb){lb=document.createElement("div");lb.id="rxlightbox";lb.className="rx-lightbox";document.body.append(lb)}
+    lb.innerHTML="";
+    const close=document.createElement("button");close.type="button";close.className="b o lb-close";close.textContent=t("close");
+    const body=document.createElement("div");body.className="lb-body";
+    const view=document.createElement(isPdf?"iframe":"img");
+    view.src=url;if(!isPdf)view.alt=t("rxFile");else view.title=t("rxFile");
+    body.append(view);lb.append(close,body);lb.hidden=false;
+    close.onclick=closeLightbox;
+    lb.onclick=e=>{if(e.target===lb)closeLightbox()};
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#rxlightbox").hidden)closeLightbox()})
+  };
   $("#rxfile").onchange=()=>{
     const box=$("#rxpreview");box.innerHTML="";box.hidden=true;
     const f=$("#rxfile").files[0];if(!f)return;
     const info=document.createElement("p");info.className="rx-file-info";
     info.textContent=t("rxSelected")+" : "+f.name+"  ("+Math.max(1,Math.round(f.size/1024))+" Ko)";
     box.append(info);
-    if(/^image\/(jpeg|png)$/.test(f.type)){
-      const img=document.createElement("img");img.className="rx-thumb";img.alt=t("rxFile");
-      img.src=URL.createObjectURL(f);img.onload=()=>URL.revokeObjectURL(img.src);
-      box.append(img)
-    }else if(/pdf/i.test(f.name||"")){
-      const frame=document.createElement("iframe");frame.className="rx-thumb";frame.title=t("rxFile");
-      frame.src=URL.createObjectURL(f);frame.onload=()=>URL.revokeObjectURL(frame.src);
-      box.append(frame)
-    }
-    box.hidden=false
+    const isPdf=!/^image\/(jpeg|png)$/.test(f.type);
+    if(rxUrl){URL.revokeObjectURL(rxUrl);rxUrl=null}
+    rxUrl=URL.createObjectURL(f);
+    const media=document.createElement(isPdf?"iframe":"img");
+    media.className="rx-thumb";
+    if(!isPdf)media.alt=t("rxFile");else media.title=t("rxFile");
+    media.src=rxUrl;
+    media.onclick=()=>openLightbox(rxUrl,isPdf);
+    box.append(media);box.hidden=false
   };
   let sendingRx=false;
   $("#rxform").onsubmit=async e=>{
@@ -164,6 +182,8 @@ function card(i){
         err.textContent=(code==="already_sent"?t("rxAlreadySent"):null)||errMsg(d)||t("genericError");
         return
       }
+      closeLightbox();
+      const pv=$("#rxpreview");if(pv){pv.hidden=true;pv.innerHTML=""}
       okBox.textContent=t("rxSent")+" "+p.name+"  "+t("rxSelected")+" : "+f.name;
       $("#rxfile").value="";$("#rxnote").value="";$("#rxform").hidden=true
     }catch(ex){err.textContent=errMsg(ex)||t("genericError")}

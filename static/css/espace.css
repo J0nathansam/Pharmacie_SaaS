@@ -56,3 +56,10 @@ main{padding-bottom:32px}
 .del-box h3{color:var(--red);margin:0 0 6px}
 #delf{margin-top:10px}
 #delreason{width:100%;box-sizing:border-box}
+#rxl2 .card,#rxl .card{overflow-wrap:anywhere}
+#rxl2 .ct,#rxl .ct{gap:8px}
+@media(max-width:600px){
+  .rx-title{font-size:.95rem}
+  .rx-meta,.rx-note{font-size:.8rem}
+  #rxl2 .b,#rxl .b{padding:0 10px;font-size:.875rem}
+}

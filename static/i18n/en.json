@@ -284,5 +284,6 @@
   "delReasonShort": "Enter a reason of at least 10 characters.",
   "delCheckRequired": "Tick the confirmation box to continue.",
   "delFinalConfirm": "Confirm permanent deletion of your pharmacy and all its data?",
-  "delDone": "Your pharmacy has been deleted. The administrator has been notified."
+  "delDone": "Your pharmacy has been deleted. The administrator has been notified.",
+  "close": "Close"
 }

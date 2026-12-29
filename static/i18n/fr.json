@@ -284,5 +284,6 @@
   "delReasonShort": "Indiquez un motif d’au moins 10 caractères.",
   "delCheckRequired": "Cochez la case de confirmation pour continuer.",
   "delFinalConfirm": "Confirmer la suppression définitive de votre pharmacie et de toutes ses données ?",
-  "delDone": "Votre pharmacie a été supprimée. L’administrateur a été informé."
+  "delDone": "Votre pharmacie a été supprimée. L’administrateur a été informé.",
+  "close": "Fermer"
 }
