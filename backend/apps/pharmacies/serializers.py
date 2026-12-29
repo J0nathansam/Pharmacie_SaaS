@@ -2,6 +2,7 @@
 from rest_framework import serializers
 
 from apps.pharmacies.models import Pharmacy
+from apps.pharmacies.time_field import BlankToNoneTimeField
 
 PRIVATE_FIELDS = [
     "id", "name", "type", "address", "quarter", "latitude", "longitude",
@@ -16,6 +17,9 @@ PUBLIC_FIELDS = [
 
 class PharmacyPrivateSerializer(serializers.ModelSerializer):
     """Tous les champs de l'établissement pour les membres autorisés."""
+
+    opening_hour = BlankToNoneTimeField(required=False, allow_null=True)
+    closing_hour = BlankToNoneTimeField(required=False, allow_null=True)
 
     class Meta:
         model = Pharmacy

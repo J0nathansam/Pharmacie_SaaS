@@ -2,6 +2,7 @@
 from rest_framework import serializers
 
 from apps.accounts.models import User
+from apps.pharmacies.time_field import BlankToNoneTimeField
 from apps.accounts.validators import validate_pharmacist_email
 
 
@@ -38,8 +39,8 @@ class PharmacyRegistrationSerializer(serializers.Serializer):
     quarter = serializers.CharField(max_length=100, allow_blank=True, required=False, trim_whitespace=True)
     phone = serializers.CharField(max_length=20, allow_blank=True, required=False, trim_whitespace=True)
     whatsapp = serializers.CharField(max_length=20, allow_blank=True, required=False, trim_whitespace=True)
-    opening_hour = serializers.TimeField(required=False, allow_null=True)
-    closing_hour = serializers.TimeField(required=False, allow_null=True)
+    opening_hour = BlankToNoneTimeField(required=False, allow_null=True)
+    closing_hour = BlankToNoneTimeField(required=False, allow_null=True)
     on_duty = serializers.BooleanField(required=False, default=False)
     show_prices = serializers.BooleanField(required=False, default=False)
     license_number = serializers.CharField(

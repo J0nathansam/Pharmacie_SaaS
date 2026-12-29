@@ -208,7 +208,7 @@ $("#qf").onsubmit=async e=>{e.preventDefault();
   await safe(()=>api("pharmacies/me/",{method:"PATCH",body:JSON.stringify({
     name:$("#f1").value,address:$("#f2").value,quarter:$("#f9").value.trim(),
     phone:$("#f3").value,whatsapp:$("#f4").value,
-    opening_hour:$("#f5").value,closing_hour:$("#f6").value,
+    opening_hour:$("#f5").value||null,closing_hour:$("#f6").value||null,
     on_duty:$("#f7").checked,show_prices:$("#f8").checked,
     latitude:lat===""?null:Number(lat),longitude:lon===""?null:Number(lon),
   })}).then(()=>{$("#pm").textContent=t("saved")}),"#pm","genericError")
@@ -217,23 +217,26 @@ $("#rf-inscription").onsubmit=async e=>{
   e.preventDefault();
   const name=$("#rn").value.trim(),err=$("#re"),btn=e.target.querySelector("button[type=submit]");
   if(!name){err.textContent=t("regRequired");return}
-  err.textContent="";btn.disabled=true;
+  err.textContent="";
+  // Vérifier le justificatif AVANT de créer la pharmacie : sinon un dossier
+  // orphelin bloque toute nouvelle tentative (409 "déjà rattaché").
+  const f=$("#rfile").files[0];
+  if(!f){err.textContent=t("regProofRequired");return}
+  if(f.size>5*1024*1024||!/\.(pdf|jpe?g|png)$/i.test(f.name||"")){
+    err.textContent=t("regProofHint");return
+  }
+  btn.disabled=true;
   try{
-    const d=await api("auth/register/pharmacy/",{method:"POST",body:JSON.stringify({
+    await api("auth/register/pharmacy/",{method:"POST",body:JSON.stringify({
       pharmacy_name:name,address:$("#ra").value.trim(),quarter:$("#rqr").value.trim(),
       phone:$("#rt").value.trim(),whatsapp:$("#rw").value.trim(),
-      opening_hour:$("#ro").value,closing_hour:$("#rc").value,
+      opening_hour:$("#ro").value||null,closing_hour:$("#rc").value||null,
       on_duty:$("#rd").checked,show_prices:$("#rp").checked,
       license_number:$("#rl").value.trim(),
       latitude:$("#rlat").value.trim()===""?null:Number($("#rlat").value.trim()),
       longitude:$("#rlon").value.trim()===""?null:Number($("#rlon").value.trim()),
     })});
-    // Justificatif obligatoire : PDF / JPEG / PNG, 5 Mo max, hors webroot.
-    const f=$("#rfile").files[0];
-    if(!f){err.textContent=t("regProofRequired");btn.disabled=false;return}
-    if(f.size>5*1024*1024||!/^(application\/pdf|image\/(jpeg|png))$/.test(f.type)){
-      err.textContent=t("regProofHint");btn.disabled=false;return
-    }
+    // Le backend revérifie le contenu par magic bytes (PDF/JPEG/PNG).
     const fd=new FormData();fd.append("file",f);
     const ur=await fetch(API_BASE+"auth/register/pharmacy/license/",{
       method:"POST",body:fd,credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}
