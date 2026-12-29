@@ -24,7 +24,7 @@ def test_espace_shows_received_prescriptions(client):
 
     root = Path(__file__).resolve().parents[2]
     html = client.get(reverse("frontend-espace")).content.decode()
-    assert 'id="rxl"' in html
+    assert 'id="rxl2"' in html
     js = (root / "static/js/espace.js").read_text(encoding="utf-8")
     assert "pharmacies/me/prescriptions/" in js
 
