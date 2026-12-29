@@ -259,5 +259,14 @@
   "phFiltered": "Ibisubizo byungurujwe kuri",
   "rx_envoyee": "yoherejwe",
   "rx_lue": "yasomwe",
-  "rx_traitee": "yatunganywe"
+  "rx_traitee": "yatunganywe",
+  "rxTab": "Inyandiko z’imiti",
+  "rxHint": "Inyandiko z’imiti abarwayi bahereje kuri farumasi yawe.",
+  "rxDefaultName": "Inyandiko y’imiti",
+  "rxNoteLabel": "Ubusobanuro bw’umurwayi",
+  "rxMarking": "Birabikwa…",
+  "rxAlreadySent": "Inyandiko yawe yamaze koherejwa kuri iyi farumasi. Ushobora kohereza indi nyuma y’amasaha make.",
+  "sending": "Biraherejwe…",
+  "working": "Birabikwa…",
+  "err_already_sent": "Inyandiko yawe yamaze koherejwa kuri iyi farumasi. Ushobora kohereza indi nyuma y’amasaha make."
 }

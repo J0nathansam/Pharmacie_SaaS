@@ -66,6 +66,9 @@ class PrescriptionRequest(models.Model):
     mime_type = models.CharField(max_length=50)
     size_bytes = models.PositiveIntegerField()
     note = models.TextField(blank=True)
+    # Référence anonyme fournie par le navigateur pour éviter les doubles envois
+    # (aucune identité ni IP du patient n'est enregistrée).
+    patient_ref = models.CharField(max_length=64, blank=True, db_index=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ENVOYEE)
     created_at = models.DateTimeField(auto_now_add=True)
     read_at = models.DateTimeField(null=True, blank=True)

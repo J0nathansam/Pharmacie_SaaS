@@ -84,22 +84,22 @@ const r=await fetch(url,{credentials:"same-origin"}),d=await r.json();
 if(!d.success)throw new Error("api");const data=d.data;
 if(mode=="med"&&data.ambiguous&&data.ambiguous.length){$("#err").textContent=t("unk")+": "+data.ambiguous.join(", ");}
 RESULTS=data.results||[];
-const header=mode==="ph"?`<li class="card hint">${esc(nm?t("phFiltered"):t("phNearby"))}${geo?" · "+esc(t("geoOk")):""}</li>`:"";
-u.innerHTML=(header+(RESULTS.length?RESULTS.map((p,i)=>`<li class="card"><h3>${esc(p.name)}</h3><p>${esc(fullAddress(p))}</p><p>${mode=="med"?t("found")+" : "+esc(p.found)+" "+t("of")+" "+sel.length+" · ":""}${esc(dist(p.d))}${p.h&&p.h[0]?" · "+esc(hhmm(p.h[0])+"–"+hhmm(p.h[1])):""}${p.g?" · <strong>"+esc(t("gd"))+"</strong>":""}</p>${fx(p)}<a class="b" href="#pharmacie-${i}">${esc(t("see"))}</a></li>`).join(""):`<li class="card">${esc(t(mode=="med"?"none":"nn"))}</li>`));
+const header=mode==="ph"?`<li class="card hint">${esc(nm?t("phFiltered"):t("phNearby"))}${geo?"<br>"+esc(t("geoOk")):""}</li>`:"";
+u.innerHTML=(header+(RESULTS.length?RESULTS.map((p,i)=>`<li class="card"><h3>${esc(p.name)}</h3><p>${esc(fullAddress(p))}</p><p>${mode=="med"?t("found")+" : "+esc(p.found)+" "+t("of")+" "+sel.length+". ":""}${esc(dist(p.d))}${p.h&&p.h[0]?". "+esc(hhmm(p.h[0])+" "+t("to")+" "+hhmm(p.h[1])):""}</p>${p.g?'<p><strong>'+esc(t("gd"))+'</strong></p>':""}${fx(p)}<a class="b" href="#pharmacie-${i}">${esc(t("see"))}</a></li>`).join(""):`<li class="card">${esc(t(mode=="med"?"none":"nn"))}</li>`));
 }catch(e){
   console.warn("Recherche indisponible:",e);
   u.innerHTML=`<li class="card">${esc(t("searchUnavailable")||t("hint2"))}</li>`
 }}
 function card(i){
   const p=RESULTS[i];if(!p)return;
-  const h=(hhmm(p.h&&p.h[0])||"—")+" – "+(hhmm(p.h&&p.h[1])||"—");
+  const h=(hhmm(p.h&&p.h[0])||"")+" "+t("to")+" "+(hhmm(p.h&&p.h[1])||"");
   const ls=Object.keys(p.s||{}).sort((a,b)=>mn(a).localeCompare(mn(b),L));
   const call=safeTel(p.t),wa=waLink(p.whatsapp||p.t),map=mapUrl(p);
   $("#fiche").innerHTML=`<a class="b o" href="#resultats">${esc(t("back"))}</a>`
     +`<h2>${esc(p.name)}</h2><p>${esc(fullAddress(p))}</p>`
-    +`<p>${esc(t("hrs"))} : ${esc(h)}${p.g?" · <strong>"+esc(t("gd"))+"</strong>":""}${p.d!=null&&p.d!==999?" · "+esc(dist(p.d)):""}</p>${fx(p)}`
+    +`<p>${esc(t("hrs"))} : ${esc(h)}${p.d!=null&&p.d!==999?"  "+esc(dist(p.d)):""}</p>${p.g?'<p><strong>'+esc(t("gd"))+'</strong></p>':""}${fx(p)}`
     +`<h3>${esc(t("stock"))}</h3><ul class="sl">`
-    + (ls.length?ls.map(m=>{const s=p.s[m],y=s&&s[0];return`<li><span>${esc(mn(m))}${RX[m]?" <small>("+esc(t("rx"))+")</small>":""}</span><span class="${y?"ok":"no"}">${y?esc(t("av"))+(s[1]?" · "+esc(pr(s[1])):""):esc(t("out"))}</span></li>`}).join(""):`<li>${esc(t("stock"))}</li>`)
+    + (ls.length?ls.map(m=>{const s=p.s[m],y=s&&s[0];return`<li><span>${esc(mn(m))}${RX[m]?" <small>("+esc(t("rx"))+")</small>":""}</span><span class="${y?"ok":"no"}">${y?esc(t("av"))+(s[1]?"  "+esc(pr(s[1])):""):esc(t("out"))}</span></li>`}).join(""):`<li>${esc(t("stock"))}</li>`)
     +`</ul><div class="act">`
     + (call?`<a class="b" href="tel:${call}"><svg class="i" aria-hidden="true"><use href="#p"/></svg>${esc(t("call"))}</a>`:"")
     + (wa?`<a class="b" href="${wa}" target="_blank" rel="noopener">${esc(t("whatsapp"))}</a>`:"")
@@ -112,18 +112,32 @@ function card(i){
     +`<button class="b" type="submit">${esc(t("sendRxNow"))}</button></form></div>`
     +`<p class="hint">${esc(t("hint2"))}</p>`;
   $("#rxbtn").onclick=()=>{$("#rxform").hidden=!$("#rxform").hidden;$("#rxerr").textContent=""};
+  let sendingRx=false;
   $("#rxform").onsubmit=async e=>{
     e.preventDefault();
-    const f=$("#rxfile").files[0],err=$("#rxerr"),okBox=$("#rxok");
+    if(sendingRx)return;  // un seul envoi, même avec 3 clics rapides
+    const f=$("#rxfile").files[0],err=$("#rxerr"),okBox=$("#rxok"),submitBtn=e.target.querySelector("button[type=submit]");
     err.textContent="";okBox.textContent="";
     if(!f){err.textContent=t("rxRequired");return}
-    const fd=new FormData();fd.append("pharmacy_id",p.id);fd.append("file",f);fd.append("note",$("#rxnote").value.trim());
+    if(f.size>5*1024*1024||!/\.(pdf|jpe?g|png)$/i.test(f.name||"")){err.textContent=t("rxRequired");return}
+    sendingRx=true;submitBtn.disabled=true;submitBtn.textContent=t("sending");
     try{
+      // Référence anonyme stable : évite les doubles envois à la même pharmacie.
+      const raw=p.id+":"+(f.name||"")+":"+f.size;
+      let h=0;for(let i=0;i<raw.length;i++)h=((h<<5)-h+raw.charCodeAt(i))>>>0;
+      const fd=new FormData();
+      fd.append("pharmacy_id",p.id);fd.append("file",f);
+      fd.append("note",$("#rxnote").value.trim());fd.append("reference","rx-"+h.toString(36));
       const r=await fetch(API+"prescriptions/",{method:"POST",body:fd,credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}});
       const d=await r.json().catch(()=>({}));
-      if(!r.ok||!d.success){err.textContent=errMsg(d)||t("genericError");return}
-      okBox.textContent=t("rxSent")+" "+esc(p.name);$("#rxfile").value="";$("#rxnote").value="";$("#rxform").hidden=true
+      if(!r.ok||!d.success){
+        const code=d&&d.error&&d.error.code;
+        err.textContent=(code==="already_sent"?t("rxAlreadySent"):null)||errMsg(d)||t("genericError");
+        return
+      }
+      okBox.textContent=t("rxSent")+" "+p.name;$("#rxfile").value="";$("#rxnote").value="";$("#rxform").hidden=true
     }catch(ex){err.textContent=errMsg(ex)||t("genericError")}
+    finally{sendingRx=false;submitBtn.disabled=false;submitBtn.textContent=t("sendRxNow")}
   };
 }
 function view(top){const h=location.hash.slice(1),n=h.match(/^pharmacie-(\d+)$/);let v="accueil";if(ran&&h=="resultats")v=h;if(ran&&n&&RESULTS[+n[1]])v="fiche";

@@ -20,6 +20,12 @@ const api=(path,options={})=>requestApi(path,(options.method||"GET").toUpperCase
 const showErr=(sel,e,fallback)=>{const el=$(sel);if(el)el.textContent=errMsg(e)||t(fallback||"genericError")||"Erreur"};
 // Wrapper : toute mutation affiche son erreur au bon endroit, jamais de rejection silencieuse.
 async function safe(fn,sel,fallback){try{return await fn()}catch(e){showErr(sel,e,fallback);return null}}
+// Retour visuel immédiat sur un bouton cliqué : empêche les reclics inutiles.
+async function busy(btn,workingLabel,fn){
+  if(!btn||btn.disabled)return;
+  const original=btn.textContent;btn.disabled=true;btn.textContent=t(workingLabel)||"…";
+  try{return await fn()}finally{if(document.body.contains(btn)){btn.disabled=false;btn.textContent=original}}
+}
 
 async function loadPlans(){const d=await api("subscriptions/plans/");plans=Array.isArray(d.data)?d.data:[];applyPlanPrice()}
 function applyPlanPrice(){const chosen=plans.find(p=>p.code===$("#pl").value);$("#am").value=chosen?chosen.price_bif:""}
@@ -74,21 +80,44 @@ async function loadAll(){
   status();rows();hist();rxList();view()
 }
 function rxList(){
-  const u=$("#rxl");if(!u)return;u.innerHTML="";
-  if(!prescriptions.length){u.innerHTML="<li class=\"card\">"+esc(t("rxEmpty"))+"</li>";return}
-  prescriptions.forEach(d=>{
-    const li=document.createElement("li");li.className="card";
-    const a=document.createElement("div");a.textContent=(d.original_name||"Ordonnance")+" · "+(t("rx_"+d.status)||d.status)+(d.note?" · "+d.note:"");
-    const div=document.createElement("div");div.className="ct";
-    const link=document.createElement("a");link.className="b o";link.href=API_BASE+"pharmacies/me/prescriptions/"+d.id+"/file/";
-    link.target="_blank";link.rel="noopener";link.textContent=t("rxView");
-    div.append(link);
-    if(d.status!=="traitee"){
-      const btn=document.createElement("button");btn.type="button";btn.className="b";btn.textContent=t("rxMark");
-      btn.onclick=async()=>{await safe(async()=>{await api("pharmacies/me/prescriptions/"+d.id+"/status/",{method:"PATCH",body:JSON.stringify({status:"lue"})});await loadAll()},"#msg","genericError")};
-      div.append(btn)
-    }
-    li.append(a,div);u.append(li)
+  const targets=[$("#rxl"),$("#rxl2")].filter(Boolean);
+  if(!targets.length)return;
+  const pending=prescriptions.filter(d=>d.status==="envoyee").length;
+  const badge=$("#rxbadge");
+  if(badge){badge.hidden=pending===0;badge.textContent=String(pending);
+    const tab=badge.closest("a");if(tab)tab.classList.toggle("has-new",pending>0)}
+  targets.forEach(u=>{
+    u.innerHTML="";
+    if(!prescriptions.length){u.innerHTML="<li class=\"card\">"+esc(t("rxEmpty"))+"</li>";return}
+    prescriptions.forEach(d=>{
+      const li=document.createElement("li");li.className="card"+(d.status==="envoyee"?" rx-new":"");
+      // Nom de fichier et message facultatif clairement distincts (aucun séparateur improvisé).
+      const title=document.createElement("div");title.className="rx-title";
+      title.textContent=d.original_name||t("rxDefaultName");
+      const meta=document.createElement("p");meta.className="rx-meta";
+      meta.textContent=t("rx_"+d.status)||d.status;
+      const div=document.createElement("div");div.className="ct";
+      const link=document.createElement("a");link.className="b o";link.href=API_BASE+"pharmacies/me/prescriptions/"+d.id+"/file/";
+      link.target="_blank";link.rel="noopener";link.textContent=t("rxView");
+      div.append(link);
+      if(d.status!=="traitee"){
+        const btn=document.createElement("button");btn.type="button";btn.className="b";btn.textContent=t("rxMark");
+        btn.onclick=async()=>{
+          btn.disabled=true;btn.textContent=t("rxMarking");
+          await safe(async()=>{
+            await api("pharmacies/me/prescriptions/"+d.id+"/status/",{method:"PATCH",body:JSON.stringify({status:"lue"})});
+            await loadAll()
+          },"#rxl2","genericError");
+          if(document.body.contains(btn)){btn.disabled=false;btn.textContent=t("rxMark")}
+        };
+        div.append(btn)
+      }
+      li.append(title,meta);
+      if(d.note){const note=document.createElement("p");note.className="rx-note";
+        const lbl=document.createElement("strong");lbl.textContent=t("rxNoteLabel")+" : ";
+        note.append(lbl,document.createTextNode(d.note));li.append(note)}
+      li.append(div);u.append(li)
+    })
   })
 }
 function status(){const n=items.filter(x=>x.available).length;$("#kp").innerHTML="<div><b>"+n+"</b>"+t("k1")+"</div><div><b>"+(items.length-n)+"</b>"+t("k2")+"</div><div><b>"+items.length+"</b>"+t("k3")+"</div>";
@@ -105,8 +134,8 @@ function rows(){
   add.hidden=!q||shown.length>0;
   if(!add.hidden&&$("#nm").value.trim()!==q){$("#nm").value=$("#sq").value.trim();$("#ae").textContent=""}
 }
-function hist(){const u=$("#ph");u.innerHTML="";pays.forEach(p=>{const li=document.createElement("li"),a=document.createElement("div"),b=document.createElement("p");li.className="card";a.textContent=p.method+" · "+nf(p.amount_bif)+" FBu · "+p.reference;b.className="st "+(p.status==="valide"?"ok":"ck");b.textContent=p.status;li.append(a,b);u.prepend(li)})}
-function view(){const needsReg=auth&&!mePharmacy;const h=location.hash.slice(1),v=auth?(["stock","profil","abonnement"].includes(h)?h:"stock"):"connexion";
+function hist(){const u=$("#ph");u.innerHTML="";pays.forEach(p=>{const li=document.createElement("li"),a=document.createElement("div"),b=document.createElement("p");li.className="card";a.textContent=p.method+"  "+nf(p.amount_bif)+" FBu  "+p.reference;b.className="st "+(p.status==="valide"?"ok":"ck");b.textContent=t("pay_"+p.status)||p.status;li.append(a,b);u.prepend(li)})}
+function view(){const needsReg=auth&&!mePharmacy;const h=location.hash.slice(1),v=auth?(["stock","profil","abonnement","ordonnances"].includes(h)?h:"stock"):"connexion";
   $("#connexion").hidden=!!auth;$("#inscription").hidden=!needsReg;$("#app").hidden=!auth||needsReg;
   ["stock","profil","abonnement"].forEach(k=>$("#p-"+k).hidden=k!=v);$$(".tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")=="#"+v?"page":"false"))}
 function lang(){
@@ -148,7 +177,7 @@ function waitGoogle(){
 if(window.google)waitGoogle();else addEventListener("google-ready",waitGoogle,{once:true});
 setTimeout(waitGoogle,800);
 $("#out").onclick=async()=>{try{await api("auth/logout/",{method:"POST",body:"{}"})}catch(e){/* session déjà expirée */}auth=0;mePharmacy=null;location.hash="connexion";view()};
-$("#cf").onclick=touch;
+$("#cf").onclick=e=>busy(e.currentTarget,"working",touch);
 $("#sq").oninput=rows;
 $("#sl").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -205,13 +234,13 @@ $("#imp").onchange=async e=>{
 };
 $("#qf").onsubmit=async e=>{e.preventDefault();
   const lat=$("#flat").value.trim(),lon=$("#flon").value.trim();
-  await safe(()=>api("pharmacies/me/",{method:"PATCH",body:JSON.stringify({
+  await busy(e.target.querySelector("button[type=submit]"),"working",()=>safe(()=>api("pharmacies/me/",{method:"PATCH",body:JSON.stringify({
     name:$("#f1").value,address:$("#f2").value,quarter:$("#f9").value.trim(),
     phone:$("#f3").value,whatsapp:$("#f4").value,
     opening_hour:$("#f5").value||null,closing_hour:$("#f6").value||null,
     on_duty:$("#f7").checked,show_prices:$("#f8").checked,
     latitude:lat===""?null:Number(lat),longitude:lon===""?null:Number(lon),
-  })}).then(()=>{$("#pm").textContent=t("saved")}),"#pm","genericError")
+  })}).then(()=>{$("#pm").textContent=t("saved")}),"#pm","genericError"))
 };
 $("#rf-inscription").onsubmit=async e=>{
   e.preventDefault();
@@ -225,7 +254,7 @@ $("#rf-inscription").onsubmit=async e=>{
   if(f.size>5*1024*1024||!/\.(pdf|jpe?g|png)$/i.test(f.name||"")){
     err.textContent=t("regProofHint");return
   }
-  btn.disabled=true;
+  btn.disabled=true;btn.textContent=t("working")||"…";
   try{
     await api("auth/register/pharmacy/",{method:"POST",body:JSON.stringify({
       pharmacy_name:name,address:$("#ra").value.trim(),quarter:$("#rqr").value.trim(),
@@ -245,19 +274,19 @@ $("#rf-inscription").onsubmit=async e=>{
     if(!ur.ok||!ud.success)throw new ApiError(ur.status,(ud.error&&ud.error.code)||null,errMsg(ud)||"HTTP "+ur.status,ud);
     try{await loadAll()}catch(loadErr){err.textContent=t("regSavedReload");return}
   }catch(ex){err.textContent=errMsg(ex)||t("genericError")}
-  finally{btn.disabled=false}
+  finally{btn.disabled=false;btn.textContent=t("regSubmit")}
 };
 $("#pl").onchange=applyPlanPrice;
 $("#pf").onsubmit=async e=>{
   e.preventDefault();
   const a=+$("#am").value,r=$("#rf").value.trim(),btn=e.target.querySelector("button[type=submit]");
   if(!a||!r){$("#pe").textContent=t("perr");return}
-  $("#pe").textContent="";btn.disabled=true;
+  $("#pe").textContent="";btn.disabled=true;btn.textContent=t("working")||"…";
   try{
     await api("payments/",{method:"POST",body:JSON.stringify({amount_bif:a,method:$("#mt").value,reference:r})});
     $("#rf").value="";hist();await loadAll()
   }catch(ex){$("#pe").textContent=errMsg(ex)||t("genericError")}
-  finally{btn.disabled=false}
+  finally{btn.disabled=false;btn.textContent=t("decl")}
 };
 addEventListener("hashchange",()=>{view();scrollTo(0,0)});
 (async()=>{

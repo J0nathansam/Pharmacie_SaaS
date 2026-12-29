@@ -259,5 +259,14 @@
   "phFiltered": "Résultats filtrés pour",
   "rx_envoyee": "envoyée",
   "rx_lue": "lue",
-  "rx_traitee": "traitée"
+  "rx_traitee": "traitée",
+  "rxTab": "Ordonnances",
+  "rxHint": "Les ordonnances envoyées par les patients à votre pharmacie.",
+  "rxDefaultName": "Ordonnance",
+  "rxNoteLabel": "Message du patient",
+  "rxMarking": "Enregistrement…",
+  "rxAlreadySent": "Votre ordonnance a déjà été envoyée à cette pharmacie. Vous pourrez en envoyer une nouvelle dans quelques heures.",
+  "sending": "Envoi en cours…",
+  "working": "Enregistrement…",
+  "err_already_sent": "Votre ordonnance a déjà été envoyée à cette pharmacie. Vous pourrez en envoyer une nouvelle dans quelques heures."
 }

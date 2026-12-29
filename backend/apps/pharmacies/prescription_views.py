@@ -46,15 +46,37 @@ class PrescriptionSendView(APIView):
         except ValidationError as exc:
             return Response(fail("; ".join(exc.messages), "validation"), status=400)
         note = (request.data.get("note") or "").strip()[:1000]
+        # Référence anonyme anti-doublon (jamais d'identité patient).
+        raw_ref = str(request.data.get("reference") or "").strip()
+        import hashlib
+        patient_ref = hashlib.sha256(
+            f"{pharmacy.pk}:{raw_ref or name}".encode("utf-8")
+        ).hexdigest()[:64]
+        from datetime import timedelta
+
+        cooldown = timezone.now() - timedelta(hours=4)
+        if PrescriptionRequest.objects.filter(
+            pharmacy=pharmacy, patient_ref=patient_ref, created_at__gte=cooldown
+        ).exists():
+            return Response(
+                fail(
+                    "Votre ordonnance a déjà été envoyée à cette pharmacie. "
+                    "Vous pourrez en envoyer une nouvelle dans quelques heures.",
+                    "already_sent",
+                ),
+                status=409,
+            )
         doc = PrescriptionRequest.objects.create(
             pharmacy=pharmacy, file_path=path, original_name=name,
-            mime_type=mime, size_bytes=size, note=note,
+            mime_type=mime, size_bytes=size, note=note, patient_ref=patient_ref,
         )
         AuditLog.objects.create(
             action="prescription_sent", object_type="pharmacy",
             object_id=str(pharmacy.pk), result=f"ordonnance #{doc.pk}",
         )
-        return Response(ok({"id": doc.pk, "pharmacy": pharmacy.name}), status=201)
+        return Response(
+            ok({"id": doc.pk, "pharmacy": pharmacy.name, "cooldown_hours": 4}), status=201
+        )
 
 
 class _PharmacyScoped:

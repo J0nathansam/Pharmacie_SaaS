@@ -46,3 +46,9 @@ main{padding-bottom:32px}
 .kp b{display:block;font-size:1.5rem;color:var(--g)}
 .chip.ok{color:var(--g);border-color:var(--g);background:rgba(11,107,79,.08)}
 .chip.bad{color:var(--red);border-color:var(--red)}
+.tabs a .badge{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:10px;background:var(--red);color:var(--on);font-size:.75rem;font-weight:700;text-align:center}
+.tabs a.has-new{border-color:var(--red);color:var(--red)}
+.rx-new{border-left:4px solid var(--red)}
+.rx-title{font-weight:700}
+.rx-meta{color:var(--mut);font-size:.875rem;margin:2px 0}
+.rx-note{margin:6px 0;font-size:.9rem}
