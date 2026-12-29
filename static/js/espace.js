@@ -78,7 +78,7 @@ function rxList(){
   if(!prescriptions.length){u.innerHTML="<li class=\"card\">"+esc(t("rxEmpty"))+"</li>";return}
   prescriptions.forEach(d=>{
     const li=document.createElement("li");li.className="card";
-    const a=document.createElement("div");a.textContent=(d.original_name||"Ordonnance")+" · "+d.status+(d.note?" · "+d.note:"");
+    const a=document.createElement("div");a.textContent=(d.original_name||"Ordonnance")+" · "+(t("rx_"+d.status)||d.status)+(d.note?" · "+d.note:"");
     const div=document.createElement("div");div.className="ct";
     const link=document.createElement("a");link.className="b o";link.href=API_BASE+"pharmacies/me/prescriptions/"+d.id+"/file/";
     link.target="_blank";link.rel="noopener";link.textContent=t("rxView");

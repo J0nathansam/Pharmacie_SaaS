@@ -3,10 +3,27 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const request=(p,m,b)=>requestApi(p,m,b);
 const post=(p,b)=>request(p,"POST",b||{});
 let T={},L="fr";
-const t=k=>T[k]||"";
+const FALLBACK={
+  adminConfirmPay:"Valider ce paiement et activer l'abonnement ?",
+  adminPayValidated:"Paiement validé — abonnement activé.",
+  adminPayRejected:"Paiement rejeté.",
+  adminRejectReason:"Motif du rejet (obligatoire) :",
+  adminReasonRequired:"Un motif est obligatoire.",
+  adminConfirmLic:"Rejeter cette autorisation d'exercer ?",
+  adminLicApproved:"Autorisation approuvée.",
+  adminLicRejected:"Autorisation rejetée.",
+  adminUnexpected:"Erreur inattendue",
+  adminTarifsInvalid:"Liste des tarifs inattendue",
+  adminTarifsMissing:"Formules mensuelle/annuelle manquantes",
+  adminTarifsLoadErr:"Chargement des tarifs impossible.",
+  adminTarifsPositive:"Les deux montants doivent être positifs.",
+  adminTarifsSaved:"Tarifs enregistrés. Le pharmacien verra ces montants.",
+};
+const t=k=>T[k]||FALLBACK[k]||k;
 async function loadAdminI18n(){
   try{
-    const r=await fetch("/i18n/"+L+"/");if(!r.ok)return;
+    const r=await fetch("/i18n/"+L+"/");
+    if(!r.ok){console.warn("i18n admin HTTP "+r.status);return}
     T=await r.json();
     document.documentElement.lang=L;
     $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));

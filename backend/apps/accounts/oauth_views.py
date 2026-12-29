@@ -14,7 +14,8 @@ logger = logging.getLogger(__name__)
 
 def _throttled(request):
     """Limite les POST au callback (20/min par IP) pour éviter l'abus de verify_oauth2_token."""
-    ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or request.META.get("REMOTE_ADDR", "?")
+    # REMOTE_ADDR uniquement : HTTP_X_FORWARDED_FOR est contrôlable par le client.
+    ip = request.META.get("REMOTE_ADDR", "?")
     key = f"oauth-cb:{ip}"
     n = cache.get(key, 0)
     if n >= 20:

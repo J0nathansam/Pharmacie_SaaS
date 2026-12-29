@@ -150,7 +150,8 @@ $("#q").oninput=()=>{
 $$(".tabs button").forEach(b=>b.onclick=()=>{
   mode=b.dataset.m;$("#q").value="";$("#err").textContent="";nm="";setMode();
   // Clic sur « Pharmacie » : afficher immédiatement les pharmacies enregistrées près du patient.
-  if(mode==="ph"){ran="ph";location.hash="resultats";view(1)}
+  // hashchange déclenche déjà view(1) -> une seule requête search/.
+  if(mode==="ph"){ran="ph";if(location.hash==="#resultats")view(1);else location.hash="resultats"}
 });
 $("#add").onclick=add;
 $("#pz").onclick=()=>{$("#mq").classList.toggle("p");pz2()};

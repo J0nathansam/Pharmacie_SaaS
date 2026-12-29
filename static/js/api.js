@@ -17,7 +17,7 @@ const errMsg=e=>{
   const mapped=code?_tt("err_"+code):"";
   if(mapped)return mapped;
   const d=body&&body.error?body.error:e;
-  return flattenError(d)||(e&&e.status?(_tt("err_http")||"Erreur HTTP "+e.status):"")||""
+  return flattenError(d)||(e&&e.status?(_tt("err_http")||"Erreur HTTP {n}").replace("{n}",e.status):"")||""
 };
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 class ApiError extends Error{

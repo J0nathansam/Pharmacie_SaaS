@@ -256,5 +256,8 @@
   "err_http": "Erreur HTTP {n}",
   "catInvalid": "Catalogue indisponible.",
   "phNearby": "Pharmacies enregistrées près de vous",
-  "phFiltered": "Résultats filtrés pour"
+  "phFiltered": "Résultats filtrés pour",
+  "rx_envoyee": "envoyée",
+  "rx_lue": "lue",
+  "rx_traitee": "traitée"
 }

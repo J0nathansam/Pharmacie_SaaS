@@ -3,6 +3,7 @@ import hashlib
 
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.views import ok
@@ -16,6 +17,8 @@ class SearchView(APIView):
 
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_scope = "search"
+    throttle_classes = [ScopedRateThrottle]
 
     def get(self, request):
         terms_raw = request.query_params.get("medicaments") or request.query_params.get("q") or ""

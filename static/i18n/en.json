@@ -256,5 +256,8 @@
   "err_http": "HTTP error {n}",
   "catInvalid": "Catalogue unavailable.",
   "phNearby": "Registered pharmacies near you",
-  "phFiltered": "Filtered results for"
+  "phFiltered": "Filtered results for",
+  "rx_envoyee": "sent",
+  "rx_lue": "read",
+  "rx_traitee": "processed"
 }

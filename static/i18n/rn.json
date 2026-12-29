@@ -256,5 +256,8 @@
   "err_http": "Ikibazo cya HTTP {n}",
   "catInvalid": "Urutonde rw’imiti ntiruboneka.",
   "phNearby": "Amafarumasi yanditswe hafi yawe",
-  "phFiltered": "Ibisubizo byungurujwe kuri"
+  "phFiltered": "Ibisubizo byungurujwe kuri",
+  "rx_envoyee": "yoherejwe",
+  "rx_lue": "yasomwe",
+  "rx_traitee": "yatunganywe"
 }

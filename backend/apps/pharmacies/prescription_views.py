@@ -104,7 +104,9 @@ class PrescriptionFileView(_PharmacyScoped, APIView):
             fh = open(doc.file_path, "rb")
         except OSError:
             return Response(fail("Fichier indisponible.", "not_found"), status=404)
-        return FileResponse(fh, content_type=doc.mime_type, as_attachment=False, filename=doc.original_name)
+        resp = FileResponse(fh, content_type=doc.mime_type, as_attachment=False, filename=doc.original_name)
+        resp["Cache-Control"] = "private, no-store"
+        return resp
 
 
 class PrescriptionStatusView(_PharmacyScoped, APIView):

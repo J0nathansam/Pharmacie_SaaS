@@ -28,7 +28,7 @@ def test_address_is_displayed_from_broadest_to_most_specific():
 
 def test_pharmacy_tab_lists_immediately_and_filters_as_you_type():
     js = (ROOT / "static/js/interface.js").read_text(encoding="utf-8")
-    assert 'if(mode==="ph"){ran="ph";location.hash="resultats";view(1)}' in js
+    assert 'if(mode==="ph"){ran="ph";if(location.hash==="#resultats")view(1);else location.hash="resultats"}' in js
     assert '$("#q").oninput' in js
     assert 'phNearby' in js and 'phFiltered' in js
     assert 'else url+="pharmacie="+encodeURIComponent(nm||"")' in js
