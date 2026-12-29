@@ -74,7 +74,8 @@ const r=await fetch(url,{credentials:"same-origin"}),d=await r.json();
 if(!d.success)throw new Error("api");const data=d.data;
 if(mode=="med"&&data.ambiguous&&data.ambiguous.length){$("#err").textContent=t("unk")+": "+data.ambiguous.join(", ");}
 RESULTS=data.results||[];
-u.innerHTML=RESULTS.length?RESULTS.map((p,i)=>`<li class="card"><h3>${esc(p.name)}</h3><p>${esc(fullAddress(p))}</p><p>${mode=="med"?t("found")+" : "+esc(p.found)+" "+t("of")+" "+sel.length+" · ":""}${esc(dist(p.d))}${p.h&&p.h[0]?" · "+esc(hhmm(p.h[0])+"–"+hhmm(p.h[1])):""}</p>${fx(p)}<a class="b" href="#pharmacie-${i}">${t("see")}</a></li>`).join(""):`<li class="card">${t(mode=="med"?"none":"nn")}</li>`;
+const header=mode==="ph"?`<li class="card hint">${esc(nm?t("phFiltered"):t("phNearby"))}${geo?" · "+esc(t("geoOk")):""}</li>`:"";
+u.innerHTML=(header+(RESULTS.length?RESULTS.map((p,i)=>`<li class="card"><h3>${esc(p.name)}</h3><p>${esc(fullAddress(p))}</p><p>${mode=="med"?t("found")+" : "+esc(p.found)+" "+t("of")+" "+sel.length+" · ":""}${esc(dist(p.d))}${p.h&&p.h[0]?" · "+esc(hhmm(p.h[0])+"–"+hhmm(p.h[1])):""}</p>${fx(p)}<a class="b" href="#pharmacie-${i}">${esc(t("see"))}</a></li>`).join(""):`<li class="card">${esc(t(mode=="med"?"none":"nn"))}</li>`));
 }catch(e){
   console.warn("Recherche indisponible:",e);
   u.innerHTML=`<li class="card">${esc(t("searchUnavailable")||t("hint2"))}</li>`
@@ -128,7 +129,19 @@ function pz2(){const p=$("#mq").classList.contains("p");$("#pz").textContent=t(p
 function mq(){const c=t("cap").split("|"),f=a=>IC.map((k,i)=>`<div class="mi"${a?' aria-hidden="true"':""}><svg aria-hidden="true"><use href="#${k}"/></svg><span>${c[i]}</span></div>`).join("");$("#mqt").innerHTML=f(0)+f(1);$("#mq").setAttribute("aria-label",t("mql"));pz2()}
 function lang(){document.documentElement.lang=L;mq();$$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));$$(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==L));$("#dl").innerHTML=CATALOG.map(m=>`<option value="${esc(m.name)}">`).join("");setMode();tags();view()}
 $$(".lang button").forEach(b=>b.onclick=async()=>{await loadI18n(b.dataset.l);lang()});
-$$(".tabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;$("#q").value="";$("#err").textContent="";setMode()});
+let phTimer=null;
+// En mode Pharmacie : filtrage progressif à la saisie (nom ou distance), sans toucher au mode Médicament.
+$("#q").oninput=()=>{
+  if(mode!=="ph")return;
+  nm=$("#q").value.trim();
+  clearTimeout(phTimer);
+  phTimer=setTimeout(()=>{if(ran==="ph")runSearch()},250)
+};
+$$(".tabs button").forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;$("#q").value="";$("#err").textContent="";nm="";setMode();
+  // Clic sur « Pharmacie » : afficher immédiatement les pharmacies enregistrées près du patient.
+  if(mode==="ph"){ran="ph";location.hash="resultats";view(1)}
+});
 $("#add").onclick=add;
 $("#pz").onclick=()=>{$("#mq").classList.toggle("p");pz2()};
 $("#f").onsubmit=e=>{e.preventDefault();if(mode=="med"){if($("#q").value.trim()&&!add())return;if(!sel.length){$("#err").textContent=t("need");return}}else nm=$("#q").value.trim();ran=mode;location.hash="resultats";view(1)};
