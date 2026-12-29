@@ -33,6 +33,7 @@ async function loadAll(){
   // 1) La session est la source de vérité : un compte Google sans pharmacie
   //    reçoit 403 sur les endpoints métier, mais doit voir #inscription.
   const me=await api("auth/me/");
+  const gm=$("#globalmsg");if(gm)gm.hidden=true;
   auth=1;const p=me.data.pharmacy||null;mePharmacy=p;
   if(!p){view();return}
   // 2) Données métier : les erreurs remontent et sont affichées dans #app.
@@ -295,7 +296,7 @@ $("#delf").onsubmit=async e=>{
       await api("pharmacies/me/delete/",{method:"DELETE",body:JSON.stringify({confirm:true,reason})});
       auth=0;mePharmacy=null;items=[];pays=[];prescriptions=[];
       location.hash="connexion";view();
-      $("#msg").textContent=t("delDone")
+      const gm=$("#globalmsg");if(gm){gm.textContent=t("delDone");gm.hidden=false}
     }catch(ex){err.textContent=errMsg(ex)||t("genericError")}
   })
 };
