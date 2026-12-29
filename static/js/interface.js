@@ -169,7 +169,15 @@ $$(".tabs button").forEach(b=>b.onclick=()=>{
 });
 $("#add").onclick=add;
 $("#pz").onclick=()=>{$("#mq").classList.toggle("p");pz2()};
-$("#f").onsubmit=e=>{e.preventDefault();if(mode=="med"){if($("#q").value.trim()&&!add())return;if(!sel.length){$("#err").textContent=t("need");return}}else nm=$("#q").value.trim();ran=mode;location.hash="resultats";view(1)};
+$("#f").onsubmit=e=>{
+  e.preventDefault();
+  if(mode=="med"){if($("#q").value.trim()&&!add())return;if(!sel.length){$("#err").textContent=t("need");return}}
+  else nm=$("#q").value.trim();
+  const btn=e.target.querySelector("button[type=submit]");
+  if(btn){btn.disabled=true;const original=btn.innerHTML;btn.textContent=t("processing")||"…";
+    setTimeout(()=>{if(document.body.contains(btn)){btn.disabled=false;btn.innerHTML=original}},400)}
+  ran=mode;location.hash="resultats";view(1)
+};
 addEventListener("hashchange",()=>view(1));
 (async()=>{await loadI18n("fr");await loadCatalog();lang();askGeo()})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/static/sw.js").catch(()=>{});

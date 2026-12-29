@@ -268,5 +268,7 @@
   "rxAlreadySent": "Votre ordonnance a déjà été envoyée à cette pharmacie. Vous pourrez en envoyer une nouvelle dans quelques heures.",
   "sending": "Envoi en cours…",
   "working": "Enregistrement…",
-  "err_already_sent": "Votre ordonnance a déjà été envoyée à cette pharmacie. Vous pourrez en envoyer une nouvelle dans quelques heures."
+  "err_already_sent": "Votre ordonnance a déjà été envoyée à cette pharmacie. Vous pourrez en envoyer une nouvelle dans quelques heures.",
+  "err_network": "Connexion interrompue. Vérifiez votre réseau et réessayez.",
+  "processing": "Traitement…"
 }

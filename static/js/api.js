@@ -17,8 +17,20 @@ const errMsg=e=>{
   const mapped=code?_tt("err_"+code):"";
   if(mapped)return mapped;
   const d=body&&body.error?body.error:e;
-  return flattenError(d)||(e&&e.status?(_tt("err_http")||"Erreur HTTP {n}").replace("{n}",e.status):"")||""
+  // Coupure réseau / serveur injoignable : message explicite, jamais vide.
+  const network=!e||!e.status||e.name==="TypeError"||/fetch|network|Failed to/i.test(e.message||"");
+  if(network&&!flattenError(d))return _tt("err_network")||"Connexion interrompue. Vérifiez votre réseau et réessayez.";
+  return flattenError(d)||(e&&e.status?(_tt("err_http")||"Erreur HTTP {n}").replace("{n}",e.status):"")||_tt("genericError")||"Une erreur est survenue."
 };
+// Retour visuel + protection anti-reclic pour tout bouton déclenchant une action.
+async function busyBtn(btn,workingKey,fn){
+  if(!btn||btn.disabled)return;
+  const original=btn.textContent;
+  btn.disabled=true;btn.textContent=_tt(workingKey)||"Traitement…";
+  try{return await fn()}
+  catch(err){throw err}
+  finally{if(document.body.contains(btn)&&btn.dataset.done!=="1"){btn.disabled=false;btn.textContent=original}}
+}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 class ApiError extends Error{
   constructor(status,code,message,body){super(message);this.name="ApiError";this.status=status;this.code=code;this.body=body;this.auth=status===401}

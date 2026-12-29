@@ -154,8 +154,8 @@ function fillGeo(latId,lonId,msgId){
     {timeout:8000,maximumAge:600000}
   )
 }
-$("#rgeo").onclick=()=>fillGeo("#rlat","#rlon","#re");
-$("#fgeo").onclick=()=>fillGeo("#flat","#flon","#pm");
+$("#rgeo").onclick=e=>busy(e.currentTarget,"processing",()=>fillGeo("#rlat","#rlon","#re"));
+$("#fgeo").onclick=e=>busy(e.currentTarget,"processing",()=>fillGeo("#flat","#flon","#pm"));
 $$(".lang button").forEach(b=>b.onclick=async()=>{try{await loadI18n(b.dataset.l);lang()}catch(e){console.warn(e)}});
 // Connexion Google (mode redirect : le callback serveur ouvre la session).
 function initGoogle(){
@@ -176,21 +176,25 @@ function waitGoogle(){
 }
 if(window.google)waitGoogle();else addEventListener("google-ready",waitGoogle,{once:true});
 setTimeout(waitGoogle,800);
-$("#out").onclick=async()=>{try{await api("auth/logout/",{method:"POST",body:"{}"})}catch(e){/* session déjà expirée */}auth=0;mePharmacy=null;location.hash="connexion";view()};
+$("#out").onclick=e=>busy(e.currentTarget,"processing",async()=>{
+  try{await api("auth/logout/",{method:"POST",body:"{}"})}
+  catch(err){$("#msg").textContent=errMsg(err)||t("err_network")}
+  auth=0;mePharmacy=null;location.hash="connexion";view()
+});
 $("#cf").onclick=e=>busy(e.currentTarget,"working",touch);
 $("#sq").oninput=rows;
 $("#sl").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.classList.contains("del")){
     if(!confirm(t("confirmDel")))return;
-    await safe(async()=>{
+    await busy(b,"processing",()=>safe(async()=>{
       await api("pharmacies/me/stocks/"+b.dataset.k+"/",{method:"DELETE"});
       $("#msg").textContent=t("done");await loadAll()
-    },"#msg","genericError");return
+    },"#msg","genericError"));return
   }
   if(!b.classList.contains("sb"))return;
-  await safe(async()=>{await api("pharmacies/me/stocks/"+b.dataset.k+"/",{method:"PATCH",body:JSON.stringify({available:b.dataset.v==="1"})});
-    b.parentNode.querySelectorAll(".sb:not(.del)").forEach(x=>x.setAttribute("aria-pressed",x==b));$("#msg").textContent=t("done")},"#msg","genericError")
+  await busy(b,"processing",()=>safe(async()=>{await api("pharmacies/me/stocks/"+b.dataset.k+"/",{method:"PATCH",body:JSON.stringify({available:b.dataset.v==="1"})});
+    b.parentNode.querySelectorAll(".sb:not(.del)").forEach(x=>x.setAttribute("aria-pressed",x==b));$("#msg").textContent=t("done")},"#msg","genericError"))
 };
 $("#sl").oninput=async e=>{
   if(e.target.matches(".pi")){const v=e.target.value.trim();
@@ -210,17 +214,18 @@ $("#addm").onsubmit=async e=>{
   const name=$("#nm").value.trim(),dose=$("#nd").value.trim(),price=$("#np").value.trim(),err=$("#ae");
   if(!name){err.textContent=t("regRequired");return}
   err.textContent="";
-  await safe(async()=>{
+  await busy(e.target.querySelector("button[type=submit]"),"processing",()=>safe(async()=>{
     await api("pharmacies/me/stocks/",{method:"POST",body:JSON.stringify({
       new_medicine_name:name,new_dosage:dose,
       price_bif:price===""?null:Number(price),available:true,
     })});
     $("#sq").value="";$("#nm").value="";$("#nd").value="";$("#np").value="";
     $("#msg").textContent=t("done");await loadAll()
-  },"#ae","genericError")
+  },"#ae","genericError"))
 };
 $("#imp").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
+  $("#msg").textContent=t("processing");
   await safe(async()=>{
     const fd=new FormData();fd.append("file",f);
     const r=await fetch(API_BASE+"pharmacies/me/stocks/import/preview/",{method:"POST",body:fd,credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}});

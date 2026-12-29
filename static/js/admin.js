@@ -51,13 +51,16 @@ $("#tf").onsubmit=async e=>{
   e.preventDefault();
   const m=Number($("#pm").value),y=Number($("#pa").value),status=$("#tm");
   if(!(m>0&&y>0)){status.textContent=t("adminTarifsPositive");status.className="st no";return}
-  try{
-    await Promise.all([
-      request("subscriptions/admin/plans/mensuel/","PATCH",{price_bif:m}),
-      request("subscriptions/admin/plans/annuel/","PATCH",{price_bif:y}),
-    ]);
-    status.textContent=t("adminTarifsSaved");status.className="st ok"
-  }catch(err){status.textContent=errMsg(err)||t("adminUnexpected");status.className="st no"}
+  status.textContent=t("processing");status.className="st ck";
+  await busyBtn(e.target.querySelector("button[type=submit]"),"processing",async()=>{
+    try{
+      await Promise.all([
+        request("subscriptions/admin/plans/mensuel/","PATCH",{price_bif:m}),
+        request("subscriptions/admin/plans/annuel/","PATCH",{price_bif:y}),
+      ]);
+      status.textContent=t("adminTarifsSaved");status.className="st ok"
+    }catch(err){status.textContent=errMsg(err)||t("adminUnexpected");status.className="st no"}
+  })
 };
 
 // --- Validation / rejet des déclarations de paiement ---
@@ -69,22 +72,28 @@ function announce(id,text,ok){
 document.querySelectorAll(".pay-validate").forEach(b=>b.onclick=async()=>{
   const id=b.dataset.id;
   if(!confirm(t("adminConfirmPay")))return;
-  try{
-    await post("payments/"+id+"/validate/");
-    announce(id,t("adminPayValidated"),true);b.disabled=true;
-    card(id).querySelector(".pay-reject").disabled=true
-  }catch(err){announce(id,errMsg(err)||t("adminUnexpected"),false)}
+  announce(id,t("processing"),false);
+  await busyBtn(b,"processing",async()=>{
+    try{
+      await post("payments/"+id+"/validate/");
+      announce(id,t("adminPayValidated"),true);b.dataset.done="1";b.disabled=true;
+      card(id).querySelector(".pay-reject").disabled=true
+    }catch(err){announce(id,errMsg(err)||t("adminUnexpected"),false)}
+  })
 });
 document.querySelectorAll(".pay-reject").forEach(b=>b.onclick=async()=>{
   const id=b.dataset.id;
   const reason=prompt(t("adminRejectReason"));
   if(reason===null)return;
   if(!reason.trim()){announce(id,t("adminReasonRequired"),false);return}
-  try{
-    await post("payments/"+id+"/reject/",{reason:reason.trim()});
-    announce(id,t("adminPayRejected"),true);b.disabled=true;
-    card(id).querySelector(".pay-validate").disabled=true
-  }catch(err){announce(id,errMsg(err)||t("adminUnexpected"),false)}
+  announce(id,t("processing"),false);
+  await busyBtn(b,"processing",async()=>{
+    try{
+      await post("payments/"+id+"/reject/",{reason:reason.trim()});
+      announce(id,t("adminPayRejected"),true);b.dataset.done="1";b.disabled=true;
+      card(id).querySelector(".pay-validate").disabled=true
+    }catch(err){announce(id,errMsg(err)||t("adminUnexpected"),false)}
+  })
 });
 
 // --- Autorisations d'exercer ---
@@ -95,14 +104,17 @@ function announceLicense(id,text,ok){
 document.querySelectorAll(".lic-approve, .lic-reject").forEach(b=>b.onclick=async()=>{
   const id=b.dataset.id,approve=b.classList.contains("lic-approve");
   if(!approve&&!confirm(t("adminConfirmLic")))return;
-  try{
-    await request("admin/licenses/"+id+"/review/","PATCH",{
-      status:approve?"approuve":"rejete",
-      reason:approve?"":(prompt(t("adminRejectReason"))||""),
-    });
-    announceLicense(id,approve?t("adminLicApproved"):t("adminLicRejected"),true);
-    document.querySelectorAll('.lic-approve[data-id="'+id+'"], .lic-reject[data-id="'+id+'"]')
-      .forEach(x=>x.disabled=true)
-  }catch(err){announceLicense(id,errMsg(err)||t("adminUnexpected"),false)}
+  announceLicense(id,t("processing"),false);
+  await busyBtn(b,"processing",async()=>{
+    try{
+      await request("admin/licenses/"+id+"/review/","PATCH",{
+        status:approve?"approuve":"rejete",
+        reason:approve?"":(prompt(t("adminRejectReason"))||""),
+      });
+      announceLicense(id,approve?t("adminLicApproved"):t("adminLicRejected"),true);
+      document.querySelectorAll('.lic-approve[data-id="'+id+'"], .lic-reject[data-id="'+id+'"]')
+        .forEach(x=>{x.dataset.done="1";x.disabled=true})
+    }catch(err){announceLicense(id,errMsg(err)||t("adminUnexpected"),false)}
+  })
 });
 loadTarifs();
