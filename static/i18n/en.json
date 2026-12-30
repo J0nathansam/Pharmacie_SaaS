@@ -15,7 +15,7 @@
   "hint": "Add each medicine from your prescription, then search.",
   "hint2": "Stock levels are indicative: call the pharmacy before you go.",
   "unk": "Medicine not recognised.",
-  "need": "Enter the pharmacy name.",
+  "need": "Enter the medicine name.",
   "rt": "Results",
   "edit": "Change search",
   "found": "Medicines found",
@@ -294,5 +294,6 @@
   "rxSeeTab": "View prescriptions",
   "rxNewAlert": "New prescription received",
   "rxNewAlerts": "New prescriptions received",
-  "rxAlertClick": "Open Prescriptions tab"
+  "rxAlertClick": "Open Prescriptions tab",
+  "needPharmacy": "Enter the pharmacy name or a distance (e.g. 500 m, 2 km)."
 }

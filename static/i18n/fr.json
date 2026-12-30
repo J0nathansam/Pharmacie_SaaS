@@ -15,7 +15,7 @@
   "hint": "Ajoutez chaque médicament de votre ordonnance, puis lancez la recherche.",
   "hint2": "Stock indicatif : appelez la pharmacie avant de vous déplacer.",
   "unk": "Médicament non reconnu.",
-  "need": "Indiquez le nom de la pharmacie.",
+  "need": "Indiquez le nom du médicament.",
   "rt": "Résultats",
   "edit": "Modifier la recherche",
   "found": "Médicaments trouvés",
@@ -294,5 +294,6 @@
   "rxSeeTab": "Voir les ordonnances",
   "rxNewAlert": "Nouvelle ordonnance reçue",
   "rxNewAlerts": "Nouvelles ordonnances reçues",
-  "rxAlertClick": "Ouvrir l’onglet Ordonnances"
+  "rxAlertClick": "Ouvrir l’onglet Ordonnances",
+  "needPharmacy": "Indiquez le nom de la pharmacie ou une distance (ex. 500 m, 2 km)."
 }

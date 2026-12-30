@@ -15,7 +15,7 @@
   "hint": "Ongeramwo buri muti wo kuri ordonansi yawe, hanyuma ushakishe.",
   "hint2": "Ibiri mu bubiko ni ibigereranyo: hamagara farumasi imbere yo kugenda.",
   "unk": "Uyu muti ntuzwi.",
-  "need": "Andika izina rya farumasi.",
+  "need": "Andika izina ry’umuti.",
   "rt": "Ibisubizo",
   "edit": "Hindura ivyo ushaka",
   "found": "Imiti yabonetse",
@@ -294,5 +294,6 @@
   "rxSeeTab": "Reba inyandiko",
   "rxNewAlert": "Inyandiko nshya yakiriwe",
   "rxNewAlerts": "Inyandiko nshya zakiriwe",
-  "rxAlertClick": "Fungura umwanya w’inyandiko"
+  "rxAlertClick": "Fungura umwanya w’inyandiko",
+  "needPharmacy": "Andika izina rya farumasi cyangwa intera (urugero: 500 m, 2 km)."
 }
