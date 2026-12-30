@@ -72,3 +72,5 @@ main{padding-bottom:32px}
 .rx-send{margin-top:14px}
 #rxbtn{margin-bottom:10px}
 #rxform{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#rxnote{margin-bottom:10px;display:block;width:100%;box-sizing:border-box}
+#rxform button[type=submit]{margin-top:16px;display:block;width:100%}
