@@ -149,7 +149,7 @@ function rows(){
 function hist(){const u=$("#ph");u.innerHTML="";pays.forEach(p=>{const li=document.createElement("li"),a=document.createElement("div"),b=document.createElement("p");li.className="card";a.textContent=p.method+"  "+nf(p.amount_bif)+" FBu  "+p.reference;b.className="st "+(p.status==="valide"?"ok":"ck");b.textContent=t("pay_"+p.status)||p.status;li.append(a,b);u.prepend(li)})}
 function view(){const needsReg=auth&&!mePharmacy;const h=location.hash.slice(1),v=auth?(["stock","profil","abonnement","ordonnances"].includes(h)?h:"stock"):"connexion";
   $("#connexion").hidden=!!auth;$("#inscription").hidden=!needsReg;$("#app").hidden=!auth||needsReg;
-  ["stock","profil","abonnement"].forEach(k=>$("#p-"+k).hidden=k!=v);$$(".tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")=="#"+v?"page":"false"))}
+  ["stock","profil","abonnement","ordonnances"].forEach(k=>$("#p-"+k).hidden=k!=v);$$(".tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")=="#"+v?"page":"false"))}
 function lang(){
   document.documentElement.lang=L;
   $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
