@@ -39,6 +39,7 @@
 </form>
 </section>
 <section id="app" hidden>
+<div class="rxd-alert" id="rxdalert" role="alert" hidden><span id="rxdalerttxt"></span><button class="b o" type="button" id="rxdalertbtn" data-i="rxSeeTab"></button></div>
 <div class="bar"><div><strong id="pn"></strong> <span class="chip" id="pstat"></span></div><button class="b o" type="button" id="out" data-i="so" style="margin:0"></button></div>
 <nav class="tabs" aria-label="Menu"><a href="#stock" data-i="n1"></a><a href="#profil" data-i="n2"></a><a href="#abonnement" data-i="n3"></a><a href="#ordonnances" data-i="rxTab"><span id="rxbadge" class="badge" hidden>0</span></a>{% if is_staff %}<a href="/administration/" data-i="adminLink"></a>{% endif %}</nav>
 <div id="p-stock">

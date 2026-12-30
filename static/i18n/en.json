@@ -290,5 +290,9 @@
   "rxSentAt": "Sent on",
   "rxState_envoyee": "Prescription sent. Awaiting review by the pharmacy.",
   "rxState_lue": "Prescription received and read by the pharmacy.",
-  "rxState_traitee": "Prescription processed by the pharmacy."
+  "rxState_traitee": "Prescription processed by the pharmacy.",
+  "rxSeeTab": "View prescriptions",
+  "rxNewAlert": "New prescription received",
+  "rxNewAlerts": "New prescriptions received",
+  "rxAlertClick": "Open Prescriptions tab"
 }

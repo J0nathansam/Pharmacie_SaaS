@@ -290,5 +290,9 @@
   "rxSentAt": "Envoyée le",
   "rxState_envoyee": "Ordonnance envoyée. En attente de lecture par la pharmacie.",
   "rxState_lue": "Ordonnance reçue et lue par la pharmacie.",
-  "rxState_traitee": "Ordonnance traitée par la pharmacie."
+  "rxState_traitee": "Ordonnance traitée par la pharmacie.",
+  "rxSeeTab": "Voir les ordonnances",
+  "rxNewAlert": "Nouvelle ordonnance reçue",
+  "rxNewAlerts": "Nouvelles ordonnances reçues",
+  "rxAlertClick": "Ouvrir l’onglet Ordonnances"
 }

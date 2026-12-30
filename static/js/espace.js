@@ -3,7 +3,7 @@ let T={},U={},D={},L="fr";
 async function loadI18n(lang){const r=await fetch("/i18n/"+lang+"/");if(!r.ok)throw new Error("Traductions indisponibles ("+r.status+")");const d=await r.json();T=d;U=d;D=d;L=lang;}
 // Données réelles chargées depuis l'API — plus aucun stock fictif ni date simulée.
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let auth=0,mePharmacy=null,items=[],catalog=[],pays=[],preview=null,plans=[],prescriptions=[];
+let auth=0,mePharmacy=null,items=[],catalog=[],pays=[],preview=null,plans=[],prescriptions=[],lastRxPending=0;
 const t=k=>T[k]||"",nn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(),nf=v=>new Intl.NumberFormat(L).format(v);
 const medOf=id=>catalog.find(x=>String(x.id)===String(id));
 // Nom complet "Paracétamol 500 mg" : priorité aux données renvoyées par le stock
@@ -84,9 +84,18 @@ function rxList(){
   const targets=[$("#rxl"),$("#rxl2")].filter(Boolean);
   if(!targets.length)return;
   const pending=prescriptions.filter(d=>d.status==="envoyee").length;
+  lastRxPending=pending;
   const badge=$("#rxbadge");
   if(badge){badge.hidden=pending===0;badge.textContent=String(pending);
     const tab=badge.closest("a");if(tab)tab.classList.toggle("has-new",pending>0)}
+  const alertBox=$("#rxdalert");
+  if(alertBox){
+    alertBox.hidden=pending===0;
+    if(pending>0){
+      $("#rxdalerttxt").textContent=(pending===1?t("rxNewAlert"):t("rxNewAlerts"))+" ("+pending+")";
+      $("#rxdalertbtn").setAttribute("aria-label",t("rxAlertClick"))
+    }
+  }
   targets.forEach(u=>{
     u.innerHTML="";
     if(!prescriptions.length){u.innerHTML="<li class=\"card\">"+esc(t("rxEmpty"))+"</li>";return}
@@ -294,6 +303,18 @@ $("#rf-inscription").onsubmit=async e=>{
   finally{btn.disabled=false;btn.textContent=t("regSubmit")}
 };
 // Suppression de la pharmacie : confirmation + motif obligatoire + case à cocher.
+$("#rxdalertbtn").onclick=()=>{location.hash="ordonnances";view();scrollTo(0,0)};
+// Vérification légère de nouvelles ordonnances pendant la session (60 s).
+setInterval(async()=>{
+  if(!auth||!mePharmacy)return;
+  try{
+    const d=await api("pharmacies/me/prescriptions/");
+    const list=Array.isArray(d.data)?d.data:[];
+    const n=list.filter(x=>x.status==="envoyee").length;
+    if(n>lastRxPending){prescriptions=list;rxList();loadAll()}
+    lastRxPending=n
+  }catch(e){/* connexion coupée : on réessaiera au prochain tick */}
+},60000);
 $("#del-open").onclick=()=>{$("#delf").hidden=!$("#delf").hidden;$("#delerr").textContent=""};
 $("#delf").onsubmit=async e=>{
   e.preventDefault();

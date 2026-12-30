@@ -290,5 +290,9 @@
   "rxSentAt": "Yoherejwe ku",
   "rxState_envoyee": "Inyandiko yoherejwe. Irategereje gusomwa na farumasi.",
   "rxState_lue": "Inyandiko yakiriwe kandi yasomwe na farumasi.",
-  "rxState_traitee": "Inyandiko yatunganywe na farumasi."
+  "rxState_traitee": "Inyandiko yatunganywe na farumasi.",
+  "rxSeeTab": "Reba inyandiko",
+  "rxNewAlert": "Inyandiko nshya yakiriwe",
+  "rxNewAlerts": "Inyandiko nshya zakiriwe",
+  "rxAlertClick": "Fungura umwanya w’inyandiko"
 }

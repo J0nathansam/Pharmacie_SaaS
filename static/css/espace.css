@@ -64,3 +64,5 @@ main{padding-bottom:32px}
   #rxl2 .b,#rxl .b{padding:0 10px;font-size:.875rem}
 }
 .rx-time{color:var(--mut);font-size:.8rem;margin:0 0 2px}
+.rxd-alert{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:2px solid var(--red);border-radius:8px;background:rgba(220,38,38,.10);color:var(--red);font-weight:700}
+.rxd-alert[hidden]{display:none!important}
